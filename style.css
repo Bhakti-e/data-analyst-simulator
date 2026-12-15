@@ -29,3 +29,5 @@
 @media(max-width:800px){.office-tools{padding:8px 10px}.office-app{padding:12px}.office-tools button{padding:8px 10px}aside.collapsed #leadTalk{display:none}}
 
 .work[hidden],.office-app[hidden],#officeCompose[hidden],#leadTalk[hidden]{display:none!important}
+
+.slide-preview{background:#eef8f6;color:#17343c;border-radius:10px;max-width:680px;padding:clamp(14px,3vw,28px);margin:16px 0;overflow-wrap:anywhere;border-left:7px solid #3a9d8b}.slide-preview h3{font-size:clamp(20px,4vw,32px);margin:10px 0}.slide-preview p{color:#244653;white-space:pre-wrap;margin:.7em 0}.slide-preview #slidePreviewEvidence{font-weight:700}.office-check #brushSize{width:min(140px,28vw);margin:0 5px}#undoSketch:disabled{opacity:.45}
