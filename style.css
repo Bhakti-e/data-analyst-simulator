@@ -1,0 +1,31 @@
+*{box-sizing:border-box}body{margin:0;background:#111d29;color:#e6eff5;font:15px/1.5 system-ui,sans-serif}#scene{position:fixed;inset:0}#scene canvas{display:block}header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:20px 28px;background:linear-gradient(#0b1521ee,transparent);letter-spacing:.06em}header b{font-size:23px;color:#a7f4df}small,.hint,#schema{color:#a8b9c7;font-size:12px}aside{position:fixed;left:22px;top:90px;width:min(350px,calc(100% - 44px));background:#122333ee;border:1px solid #42576a;border-radius:12px;padding:20px;box-shadow:0 12px 40px #0005}h2{margin:8px 0;font-size:23px;line-height:1.2}.eyebrow{font-size:11px;letter-spacing:.12em;color:#9ce2d2}button{border:0;border-radius:6px;background:#91e6ce;color:#12332b;padding:10px 14px;font-weight:650;cursor:pointer;margin:5px 4px 5px 0}button:disabled{opacity:.45;cursor:wait}.subtle{background:#263b4e;color:#e3edf7;border:1px solid #42576a}main{position:fixed;inset:4vh 4vw;background:#101d2b;border:1px solid #557487;border-radius:12px;overflow:auto;box-shadow:0 20px 90px #0009}main[hidden]{display:none}nav{display:flex;justify-content:space-between;align-items:center;background:#203345;padding:12px 20px;position:sticky;top:0;z-index:1}.work{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:22px}.work section{min-width:0}.scroll{overflow:auto;max-height:280px}table{border-collapse:collapse;font-size:12px;width:100%}td,th{padding:7px;border-bottom:1px solid #354a5a;text-align:left;white-space:nowrap}th{color:#9ce2d2}textarea,pre{width:100%;border:1px solid #42576a;border-radius:8px;background:#0b1622;color:#e6eff5;padding:14px;font:14px/1.5 Consolas,monospace}textarea{height:210px;resize:vertical}pre{white-space:pre-wrap;overflow:auto;max-height:300px;min-height:90px}.mobile{display:none}#report{color:#a7f4df}@media(max-width:800px){.work{grid-template-columns:1fr}main{inset:1vh 2vw}aside{top:auto;bottom:14px;width:calc(100% - 44px);padding:12px}aside h2{font-size:18px}aside p{margin:6px 0}.mobile{display:block}.hint{display:none}header small{display:none}}
+/* AVIGHNA mobile integration */
+
+#scene canvas{touch-action:none}
+.mobile button{touch-action:none;user-select:none;-webkit-user-select:none;min-width:48px;min-height:48px}
+#briefToggle{display:none}
+#websiteBack{display:inline-block;color:#a7f4df;font-size:12px;margin-left:12px}
+@media(max-width:800px){
+ header{padding:10px 12px;align-items:flex-start;gap:8px;letter-spacing:0;z-index:2}header b{font-size:18px}header span{font-size:11px;text-align:right}#websiteBack{display:block;margin:0}
+ aside{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-height:48dvh;overflow:auto;padding:10px}
+ #briefToggle{display:inline-block;min-height:44px}aside.collapsed #mission,aside.collapsed #stats,aside.collapsed #missionTitle,aside.collapsed .eyebrow,aside.collapsed #reset,aside.collapsed #myReports{display:none}
+ .mobile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.mobile button{margin:0}
+ main{inset:0;z-index:3;border-radius:0;max-height:100dvh;overscroll-behavior:contain}
+ nav{padding:8px 10px;gap:8px}nav b{font-size:12px}.work{padding:12px;gap:16px}
+ button{min-height:44px}textarea{font-size:16px;min-height:180px}pre{overflow-wrap:anywhere} .scroll{max-height:180px}
+ #reportHistory button{max-width:100%;white-space:normal}
+}
+@media(max-height:480px) and (max-width:950px){aside{max-height:52dvh}header{padding:5px 10px}}
+
+
+/* Virtual workstation additions; scoped to the simulator. */
+.office-tools{display:flex;flex-wrap:wrap;gap:6px;padding:9px 20px;border-bottom:1px solid #364f62;background:#152635}
+.office-tools button[aria-pressed=true]{background:#91e6ce;color:#12332b}
+.office-app{padding:18px 22px;max-width:860px}.office-app label{display:block;margin:12px 0}
+.office-app input:not([type=checkbox],[type=color]),.office-app select{display:block;width:min(100%,560px);min-height:42px;padding:8px;background:#0b1622;color:#e6eff5;border:1px solid #42576a;border-radius:6px;font:inherit}
+.office-app textarea{display:block;min-height:84px;height:100px}.office-app .office-check{display:flex;align-items:center;gap:8px}
+.office-note{border:1px solid #42576a;border-radius:8px;padding:12px;margin:9px 0;background:#192d40}.office-note p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#leadTalk{background:#e8d68d;color:#322b14}#sketchPad{display:block;width:min(100%,640px);height:auto;background:#fff;touch-action:none;border-radius:8px}
+@media(max-width:800px){.office-tools{padding:8px 10px}.office-app{padding:12px}.office-tools button{padding:8px 10px}aside.collapsed #leadTalk{display:none}}
+
+.work[hidden],.office-app[hidden],#officeCompose[hidden],#leadTalk[hidden]{display:none!important}
