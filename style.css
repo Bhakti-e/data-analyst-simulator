@@ -31,3 +31,41 @@
 .work[hidden],.office-app[hidden],#officeCompose[hidden],#leadTalk[hidden]{display:none!important}
 
 .slide-preview{background:#eef8f6;color:#17343c;border-radius:10px;max-width:680px;padding:clamp(14px,3vw,28px);margin:16px 0;overflow-wrap:anywhere;border-left:7px solid #3a9d8b}.slide-preview h3{font-size:clamp(20px,4vw,32px);margin:10px 0}.slide-preview p{color:#244653;white-space:pre-wrap;margin:.7em 0}.slide-preview #slidePreviewEvidence{font-weight:700}.office-check #brushSize{width:min(140px,28vw);margin:0 5px}#undoSketch:disabled{opacity:.45}
+/* Studio HUD refinement, scoped to the analyst simulator. */
+:root{--studio-edge:#456072;--studio-mint:#9cf1d4}
+body{background:#142533}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ffd57b;outline-offset:3px}
+#brief{background:linear-gradient(159deg,#142937fa,#132435f2);border-color:var(--studio-edge);box-shadow:0 13px 38px #0b14275e}
+#brief .eyebrow{display:inline-block;border:1px solid #45695e;background:#23443d;border-radius:999px;padding:4px 9px}
+#brief h2{letter-spacing:-.02em}header b{color:var(--studio-mint)}
+.studio-floor{font-size:10px;border:1px solid #577080;color:#bfe5e1;padding:3px 7px;border-radius:999px;margin-left:9px;white-space:nowrap}
+.qa-clipboard{background:linear-gradient(130deg,#1d3a46,#192d40);border-left:4px solid #89d0b8;margin-top:12px}
+.qa-clipboard h3{margin:3px 0}.qa-clipboard p{margin:.4em 0;color:#cbdeea}
+#desk nav{background:linear-gradient(120deg,#294456,#203345)}
+@media(max-width:800px){.studio-floor{margin-left:4px;padding:2px 4px;font-size:9px}#brief .eyebrow{padding:2px 6px}}
+
+/* Full-screen virtual OS: app launcher, dock and document surface. */
+#desk{inset:0;border-radius:0;border:0;z-index:4;overscroll-behavior:contain}
+#desk nav{min-height:63px;background:#142d3d;box-shadow:0 2px 16px #050f1f7a;z-index:2}
+.desk-nav-main{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+#desktopHome[hidden],#workstationHome[hidden],#workspaceQA[hidden]{display:none!important}
+.desktop-surface{min-height:calc(100dvh - 63px);display:flex;flex-direction:column;background:radial-gradient(ellipse at 110% 80%,#497377 0,transparent 48%),radial-gradient(ellipse at -20% 110%,#458275 0,transparent 54%),linear-gradient(149deg,#19394a,#173052 56%,#142b45);padding:clamp(20px,5vw,68px);color:#f5fbff}
+.desktop-banner{max-width:800px}.desktop-banner span{display:inline-block;color:#a9e4dd;font-size:12px;letter-spacing:.14em}.desktop-banner h2{font-size:clamp(30px,5vw,56px);margin:.25em 0;letter-spacing:-.035em}.desktop-banner p{color:#d4e9ef;margin:0 0 1.2em}
+.desktop-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:14px;max-width:1000px;margin-bottom:28px}
+.desktop-apps button{margin:0;min-height:118px;color:#f2fbff;background:#142b4575;border:1px solid #6594a378;border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;font:650 13px/1.15 system-ui;touch-action:manipulation;user-select:none}
+.desktop-apps button:hover,.desktop-apps button[aria-pressed=true]{background:#376078;border-color:#9ae6d6;box-shadow:0 0 0 2px #9ae6d637}
+.app-icon{width:50px;height:48px;display:grid;place-items:center;background:#447382;border:1px solid #ffffff50;border-radius:11px;font:800 25px/1 system-ui;color:#fff;box-shadow:0 6px 15px #06142454}
+.icon-dashboard{background:#407968}.icon-analysis{background:#304950}.icon-files{background:#9f692d}.icon-slides{background:#a45246}.icon-docs{background:#385e9b}.icon-mail{background:#397d8d}.icon-paint{background:#725784}
+.desktop-taskbar{margin-top:auto;background:#142839bd;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid #7290a2;border-radius:10px;max-width:1000px}
+.desktop-taskbar span{font-size:13px;color:#d4e9ef}.desktop-taskbar button:disabled{cursor:not-allowed}
+#app-dashboard,#app-docs{max-width:1000px;margin:0 auto;padding:clamp(18px,4vw,48px)}
+#app-docs textarea{height:min(45vh,390px);min-height:170px}
+@media(max-width:520px){#desk nav{gap:5px;min-height:58px}#desk nav button{padding:7px 8px;font-size:12px}.desk-nav-main{gap:5px}.studio-floor{display:none}.desktop-surface{padding:19px 13px}.desktop-apps{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.desktop-apps button{font-size:11px;min-height:89px;padding:8px 4px}.app-icon{width:41px;height:39px;font-size:20px}.desktop-taskbar{align-items:flex-start}.desktop-taskbar span{font-size:11px}.desktop-taskbar button{font-size:12px;padding:9px}}
+
+.office-tools[hidden]{display:none!important}
+
+.desktop-apps{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.slide-preview[data-slide-layout=evidence]{background:#eff5fa;border-left-color:#477d9e;color:#17354e}
+.slide-preview[data-slide-layout=evidence] #slidePreviewEvidence{background:#d2e5f4;padding:12px 14px;border-radius:9px;font-size:1.25em}
+.slide-preview[data-slide-layout=action]{background:#fff4e3;border-left-color:#b57b3f;color:#473322}
+.slide-preview[data-slide-layout=action] #slidePreviewAction{background:#f6debd;border:1px solid #e1bd8c;padding:12px 14px;border-radius:7px;font-weight:700}
+@media(max-width:520px){.desktop-apps{grid-template-columns:repeat(3,minmax(0,1fr))}.office-app input,.office-app select{font-size:16px}}
