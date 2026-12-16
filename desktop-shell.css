@@ -1,0 +1,51 @@
+#workstationHome.desktop-surface{
+ position:relative;box-sizing:border-box;padding:20px 25px 0;min-height:calc(100dvh - 63px);
+ color:#edf7ff;
+ background:
+ radial-gradient(ellipse at 79% 69%,#79c5de76 0,transparent 43%),
+ radial-gradient(ellipse at 52% 103%,#90d5df99 0,transparent 47%),
+ linear-gradient(142deg,transparent 47%,#87daee60 47.3%,transparent 48.2%,transparent 65%,#92d2e35c 65.2%,transparent 66%),
+ linear-gradient(139deg,#172e60 0,#254675 44%,#508ea9 78%,#496992 100%);
+}
+#workstationHome .desktop-banner{margin:0 0 12px;padding:0;background:none;border:0;box-shadow:none;max-width:none}
+#workstationHome .desktop-banner>span,#workstationHome .desktop-banner p{color:#e0ecfc;letter-spacing:.03em;font-size:.75rem}
+#workstationHome .desktop-banner h2{color:#f2f7ff;font-size:1rem;margin:.25rem 0 .12rem}
+#workstationHome .desktop-apps{display:grid;grid-template-columns:repeat(3,86px);grid-auto-rows:minmax(63px,auto);gap:8px;margin:4px 0 13px;max-width:none;justify-content:start;align-content:start}
+#workstationHome .desktop-apps button{border:1px solid transparent;border-radius:5px;background:transparent;min-height:66px;font:600 11px/1.13 system-ui;color:#f6faff;text-shadow:0 1px 4px #10274b;gap:5px;padding:5px 3px;box-shadow:none}
+#workstationHome .desktop-apps button:is(:hover,:focus-visible,[aria-pressed=true]){background:#cfe8ff49;border-color:#d9eeffa6}
+#workstationHome .app-icon{width:36px;height:36px;min-height:0;border-radius:6px}
+#workstationHome #daNoteDesktop{margin:0 0 14px;max-width:510px}
+#workstationHome .desktop-taskbar{
+ position:sticky;bottom:0;isolation:isolate;z-index:2;max-width:none;margin:auto -25px 0;padding:5px 14px;min-height:47px;box-sizing:border-box;
+ background:#132334f0;backdrop-filter:blur(14px);border:0;border-top:1px solid #a0bfda59;border-radius:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;
+}
+#workstationHome .desktop-taskbar button{min-height:37px;padding:5px 11px;font-size:.75rem;white-space:normal}
+#workstationHome #desktopHelp{font-size:.73rem;color:#c3d4e4}
+#workstationHome #launchSelected{margin-left:auto}
+#workstationHome .da-shell-name{color:#c2d0e0;font-size:.68rem;letter-spacing:.07em;white-space:nowrap}
+#daStartPanel{position:absolute;bottom:calc(100% + 6px);left:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px;max-width:calc(100% - 20px);border-radius:9px;background:#233752f5;border:1px solid #89aec07a;box-shadow:0 16px 30px #0717288a}
+#daStartPanel[hidden]{display:none!important}#daStartPanel button{color:#ebf3ff;background:#38536a;text-align:left}
+#app-files:not([hidden]){display:block;box-sizing:border-box;width:100%;max-width:none;min-height:calc(100dvh - 63px);background:#202124;color:#f4f4f5;padding:0;border:0;box-shadow:none;border-radius:0}
+#app-files .dax-originals,#app-files .dax-qa-hidden,#app-files .dax-quick[hidden],#app-files [hidden]{display:none!important}
+#app-files .da-explorer{color:#eee;background:#222326}
+.da-explorer .dax-title,.da-explorer .dax-bar,.da-explorer .dax-foot{display:flex;align-items:center;padding:.45rem .75rem;gap:.5rem;background:#292a2f;color:#eee;border-bottom:1px solid #494a52}
+.da-explorer .dax-title span{color:#ffd46b;font-size:1.3rem}.da-explorer .dax-title{background:#202124;font-size:.83rem;min-height:1.6rem}.da-explorer button{background:transparent;color:#eee;padding:.43rem .55rem;margin:0;border:1px solid transparent;border-radius:5px;text-align:left;min-height:36px}
+.da-explorer button:disabled{opacity:.4}.da-explorer button:is(:hover,:focus-visible,[aria-current=page],[aria-pressed=true]){background:#41444d;border-color:#62656f}
+.dax-address,.dax-bar label{background:#24252a;border:1px solid #5a5a64;border-radius:5px;display:flex;align-items:center;min-width:0}
+.dax-address{flex:1 1 60%;color:#fff;font-size:.8rem;min-height:38px}.dax-bar label{margin:0;flex:0 1 30%}.dax-bar label input{display:block;width:100%;min-width:0;background:transparent;color:#fff;box-sizing:border-box;padding:.5rem;border:0;font-size:16px}.dax-bar input::placeholder{color:#bfc1cb}.dax-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dax-layout{display:grid;grid-template-columns:minmax(115px,185px) minmax(0,1fr);min-height:360px}
+.dax-nav{display:flex;flex-direction:column;background:#242529;border-right:1px solid #494a52;padding:.55rem;gap:.25rem}
+.dax-nav button{display:flex;align-items:center;gap:.35rem}.dax-nav button::before{content:'▰';color:#ffd46b}.dax-nav button:first-child::before{content:'⌂';color:#a9c9ff}
+.dax-content{min-width:0;padding:.75rem}.dax-content h2{display:inline-block;color:#f8f8f8;margin:0 .55rem .45rem 0;font-size:1.05rem}.dax-control{display:inline-flex;gap:.2rem}.dax-quick{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.25rem 0 .65rem}.dax-quick button{background:#343740;border-color:#555a61;font-size:.8rem}
+.dax-head,.dax-results .dax-row{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) minmax(0,1fr);gap:.4rem;width:100%;box-sizing:border-box;align-items:center}.dax-head{border-block:1px solid #474953;padding:.45rem .6rem;color:#c7cbd7;font-size:.75rem}.dax-results .dax-row{color:#fafaff;min-height:40px;border-bottom:1px solid #3b3b42;overflow-wrap:anywhere}.dax-row strong{display:flex;align-items:center;gap:.4rem;font-weight:550;font-size:.85rem}.dax-row span{font-size:.72rem;color:#c5c9d4}.dax-file-icon{display:inline-block;width:.85rem;height:1.1rem;flex:none;background:#d5e5f9;border-radius:2px;box-shadow:inset 0 0 0 1px #849cbf}.dax-results p{color:#c5c9d4}.dax-foot{justify-content:space-between;font-size:.72rem}
+.da-explorer[data-view=icons] .dax-head{display:none}.da-explorer[data-view=icons] .dax-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.45rem}.da-explorer[data-view=icons] .dax-row{display:flex;flex-direction:column;justify-content:center;min-height:100px;text-align:center;border:1px solid #4c4f5a;background:#2c2e33}.da-explorer[data-view=icons] .dax-row strong{flex-direction:column}.da-explorer[data-view=icons] .dax-file-icon{width:22px;height:28px}
+@media(max-width:600px){
+ #workstationHome.desktop-surface{padding:11px 12px 0;min-height:calc(100dvh - 58px)}
+ #workstationHome .desktop-apps{grid-template-columns:repeat(3,75px);gap:5px}
+ #workstationHome .desktop-banner p{font-size:.69rem}
+ #workstationHome .desktop-taskbar{margin-inline:-12px;gap:4px;padding:4px 8px}
+ #workstationHome .desktop-taskbar button {min-height:44px}
+ #workstationHome #desktopHelp{max-width:110px;font-size:.6rem}
+ #workstationHome .da-shell-name{display:none}
+ .dax-layout{grid-template-columns:minmax(0,1fr);min-height:290px}.dax-nav{border-right:0;border-bottom:1px solid #4a4b54;flex-direction:row;flex-wrap:wrap;padding:.2rem .45rem}.dax-nav button{padding:.38rem;min-height:43px;font-size:.74rem}.dax-content{padding:.45rem}.dax-bar{padding-inline:.42rem!important}.dax-bar label{flex:1 1 40%}.dax-address{flex:1 1 44%;font-size:.72rem}.dax-row span{font-size:.65rem}
+}
