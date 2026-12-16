@@ -49,13 +49,25 @@
   else{el.textContent='Saved in this browser · no calendar waiting';el.classList.remove('career-warning');}
  }
  function exportCaseLog(){
-  const lines=['AVIGHNA · Analyst career month','Fictional practice case log','Foundation days completed: '+core().validated+'/3','Applied assignments completed: '+count()+'/'+cases.length,''];
+  const c=core(), total=Math.min(c.validated,3)+count();
+  const lines=['AVIGHNA · Data Analyst performance report','Fictional training · not a certificate',new Date().toISOString(),'Workdays validated: '+total+'/20','Foundation days validated: '+c.validated+'/3','Applied assignments validated: '+count()+'/17','', 'FOUNDATION EVIDENCE'];
+  let foundationRecords=[];
+  try{const saved=JSON.parse(localStorage.getItem('avighna-analyst-v1')||'{}');if(Array.isArray(saved.records))foundationRecords=saved.records;}catch{}
+  for(const [i,title] of foundation.entries()){
+   const item=foundationRecords.find(entry=>entry?.day===i);
+   lines.push('Day '+(i+1)+' · '+title+' · '+(item?'Validated':'No saved evidence in this browser'));
+   if(item)lines.push('Tool: '+(item.tool||'Unrecorded'), 'Result: '+JSON.stringify(item.actual??null).slice(0,4000),'Verified at: '+(item.at||'Unrecorded'));
+   if(item?.review)lines.push('Deliverable: '+(item.review.format==='email'?'Audit email':'Presentation'),'Reviewer: '+(item.review.feedback||'Unrecorded'),'Decision: '+(item.review.manager||'Unrecorded'));
+  }
+  lines.push('', 'APPLIED CASE EVIDENCE');
   for(const job of cases){
    const r=state.records[job.day];if(!r)continue;
    lines.push(label(job.day)+' · '+job.title,'Stakeholder: '+job.from,'Decision: '+job.options[r.choice].label);
    if(job.measure)lines.push(job.measure.label+': '+r.measure+(job.measure.unit?' '+job.measure.unit:''));
-   lines.push('Analyst note: '+r.note,'Reviewer: '+r.feedback,'');
+   lines.push('Analyst note: '+r.note,'Reviewer: '+r.feedback,'Attempts recorded: '+(Number.isInteger(r.attempts)?r.attempts:'Not recorded in this save'),'');
   }
+  lines.push('NEXT STEP',c.validated<3?'Continue the foundation work and save evidence from your next assignment.':next()<=20?'Resume '+label(next())+' and use the reviewer feedback to guide your next submission.':'Review your findings and explain how you verified them to a trainer.');
+  lines.push('Only assessed work and available saved evidence are shown. Drafts and older untracked attempts are not graded.');
   const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download='AVIGHNA-analyst-career-log.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
@@ -77,7 +89,7 @@
   const nav=compose('nav',undefined,'career-actions');nav.setAttribute('aria-label','Career progress');
   if(first)nav.append(button('Open foundation work',()=>openApp('analysis'),'career-primary'));
   else if(n<=20)nav.append(button('Resume '+label(n),()=>choose(n),'career-primary'));
-  if(count())nav.append(button('Export case log',exportCaseLog));
+  if(total)nav.append(button('Download performance report',exportCaseLog));
   intro.append(nav);
   for(let i=0;i<weeks.length;i++){
    const section=compose('details',undefined,'career-week');section.open=i===currentWeek||first&&i===0;
@@ -160,8 +172,9 @@
      }
     }
     if(!reason&&!opt.correct)reason=opt.feedback;
+    draft.attempts=(Number.isInteger(draft.attempts)?draft.attempts:0)+1;
     if(reason){draft.feedback=reason;persist();feedback.textContent=reason;noteStatus(status);return;}
-    state.records[job.day]={choice:draft.choice,note:draft.note.trim(),measure,feedback:opt.feedback,at:new Date().toISOString()};
+    state.records[job.day]={choice:draft.choice,note:draft.note.trim(),measure,feedback:opt.feedback,attempts:draft.attempts,at:new Date().toISOString()};
     delete state.drafts[job.day];persist();draw();host.querySelector('.career-feedback')?.scrollIntoView({block:'nearest'});
    };
   }

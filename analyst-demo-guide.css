@@ -1,0 +1,11 @@
+#daDemoGuide{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;border:1px solid #54748c;border-radius:14px;padding:clamp(12px,4vw,26px);color:#eaf4fb;background:#102538;font:inherit}
+#daDemoGuide::backdrop{background:#07121bd9}
+#daDemoGuide .demo-top,#daDemoGuide .demo-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#daDemoGuide .demo-top span{color:#acd7ea;font-size:.8rem;letter-spacing:.06em}
+#daDemoGuide h2,#daDemoGuide h3{margin:.65em 0 .35em}
+#daDemoGuide p,#daDemoGuide li{line-height:1.45}
+#daDemoGuide .demo-controls,#daDemoGuide .demo-safe{background:#1a354a;padding:10px;border-radius:8px}
+#daDemoGuide .demo-controls p{margin:.3em 0}
+#daDemoGuide li{margin:.32em 0}
+#daDemoGuide button,#daDemoGuideOpen{min-height:42px}
+#daDemoGuide button:focus-visible{outline:2px solid white;outline-offset:2px}
