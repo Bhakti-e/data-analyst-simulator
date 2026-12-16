@@ -1,0 +1,62 @@
+window.AvighnaAnalystNotes=(()=>{
+ const key='avighna-da-notepad-files-v1', folders=['Desktop','Documents','Downloads'];
+ const $=id=>document.getElementById(id);
+ let files=[], current=null, home=null, box=null, dirty=false;
+ try {const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))files=saved.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.body==='string'&&folders.includes(f.folder));}catch{}
+ const make=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
+ function status(){
+  const text=box.value.slice(0,box.selectionStart), lines=text.split('\n');
+  $('daNoteStats').textContent='Ln '+lines.length+', Col '+(lines.at(-1).length+1)+' · '+[...box.value].length+' characters';
+  $('daNoteTab').textContent=(current?.name||'Untitled.txt')+(dirty?' •':'');
+ }
+ function set(file){current=file||null;box.value=file?.body||'';dirty=false;status();}
+ function lists(){
+  for(const [id,filter] of [['daNoteDesktop','Desktop'],['daNoteFiles',null]]) {
+   const host=$(id);host.replaceChildren();
+   for(const f of files.filter(f=>!filter||f.folder===filter)){
+    const b=make('button');b.type='button';b.className='da-note-file';b.title='Open '+f.folder+'/'+f.name;
+    let icon=make('span');icon.className='da-paper';icon.setAttribute('aria-hidden','true');
+    b.append(icon,make('span',f.name));if(!filter)b.append(make('small',f.folder));
+    b.onclick=()=>{if(dirty&&!confirm('Discard the unsaved changes in Notepad?'))return;set(f);home('notepad');};host.append(b);
+   }
+   host.hidden=!host.children.length;
+  }
+ }
+ function commit(folder,name){
+  const clean=name.trim().replace(/\.txt$/i,'');
+  if(!clean||/[\\/:*?"<>|\u0000-\u001f]/.test(clean)){ $('daNoteError').textContent='Enter a valid file name.';return false; }
+  const final=clean+'.txt';
+  const existing=files.find(f=>f.folder===folder&&f.name.toLowerCase()===final.toLowerCase());
+  if(existing&&existing.id!==current?.id&&!confirm('Replace '+existing.name+' in '+folder+'?'))return false;
+  const f={id:existing?.id||globalThis.crypto?.randomUUID?.()||Date.now().toString(36),folder,name:final,body:box.value};
+  const next=[...files.filter(x=>x.id!==f.id),f].sort((a,b)=>a.name.localeCompare(b.name));
+  try{localStorage.setItem(key,JSON.stringify(next));}catch{const msg='Could not save. This browser may have run out of storage.';$('daNoteError').textContent=msg;$('daNoteMessage').textContent=msg;return false;}
+  files=next;set(f);lists();$('daNoteMessage').textContent='Saved to '+folder+'.';return true;
+ }
+ function save(as=false){
+  if(current&&!as){commit(current.folder,current.name);return;}
+  $('daNoteFolder').value=current?.folder||'Desktop';$('daNoteName').value=current?.name||'Untitled.txt';$('daNoteError').textContent='';
+  $('daNoteSave').showModal();$('daNoteName').select();
+ }
+ function mount(open){
+  home=open;box=$('daNoteBody');
+  if(!box)return;
+  const panel=$('app-notepad');
+  panel.addEventListener('click',e=>{const b=e.target.closest('[data-note-action]');if(!b)return;const m=b.closest('details');if(m)m.open=false;
+   switch(b.dataset.noteAction){
+    case 'new': if(!dirty||confirm('Discard the unsaved changes in Notepad?')){set(null);$('daNoteMessage').textContent='';box.focus();}break;
+    case 'save':save();break;
+    case 'save-as':save(true);break;
+    case 'all':box.focus();box.select();break;
+    case 'wrap':box.wrap=box.wrap==='off'?'soft':'off';box.classList.toggle('no-wrap',box.wrap==='off');b.setAttribute('aria-pressed',String(box.wrap!=='off'));break;
+    case 'theme':panel.classList.toggle('note-light');b.setAttribute('aria-pressed',String(panel.classList.contains('note-light')));break;
+   }
+  });
+  panel.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!$('daNoteSave').open)save(e.shiftKey);}});
+  box.addEventListener('input',()=>{dirty=true;status();});for(const name of ['select','keyup','pointerup','focus'])box.addEventListener(name,status);
+  $('daNoteForm').onsubmit=e=>{e.preventDefault();if(commit($('daNoteFolder').value,$('daNoteName').value))$('daNoteSave').close();};
+  $('daNoteCancel').onclick=()=>$('daNoteSave').close();
+  lists();status();
+ }
+ return {mount};
+})();
