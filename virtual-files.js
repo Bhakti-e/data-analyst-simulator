@@ -1,7 +1,7 @@
 /* Virtual user-created files only. Providers atomically toggle a browser-local trash flag. */
 window.AVFileShelf=(()=>{
  const providers=new Map();
- const tags=['#daNoteDesktop','#xlDesktopFiles','.dax-results'];
+ const tags=['#daNoteDesktop','#daCodeDesktop','#xlDesktopFiles','.dax-results'];
  const bin=document.querySelector('#app-bin'), list=document.querySelector('#daBinFiles'), notice=document.querySelector('#daBinStatus');
  const drop=document.querySelector('[data-launch="bin"]');
  let selected=null;

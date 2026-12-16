@@ -1,0 +1,17 @@
+#daCode{min-width:0;background:#181818;color:#eee;border:1px solid #444;border-radius:8px;padding:0;overflow:hidden}
+#daCode [hidden]{display:none!important}
+#daCode .dv-title,#daCode .dv-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;padding:9px;background:#202020;border-bottom:1px solid #444}
+#daCode .dv-title span{color:#c3d5eb;overflow-wrap:anywhere}
+#daCode .dv-tools button,#daCodeExercise button,#daCodePractice{margin:0;min-height:36px;background:#292929;color:#eee;border:1px solid #565656;border-radius:4px;font-size:13px;padding:5px 8px}
+#daCodePractice{margin:5px 9px}
+#daCodeNotice,#daCodeWelcome,#daCodeExercise,#daCodeOutput{padding:8px 9px}
+#daCodeWelcome h2,#daCodeWelcome p,#daCodeExercise #schema{color:#ddd}
+#daCodeMount .cm-editor{min-height:220px;max-height:400px;font-size:14px}
+#daCodeMount .cm-scroller{overflow:auto}
+#daCodeStatus{background:#12527e;color:white;padding:3px 8px;font:12px system-ui}
+#daCodeOutput pre{margin:0}
+#daCodeDesktop{display:flex;gap:12px;flex-wrap:wrap}
+#daCodeDesktop[hidden]{display:none}
+#daCode .da-code-picker{width:min(94vw,470px);max-height:80dvh;overflow:auto;background:#202020;color:white;border:1px solid #666;border-radius:8px}
+#daCode .da-code-picker form{display:grid;gap:10px;margin-top:10px}
+@media(max-width:550px){#daCode .dv-tools button,#daCodeExercise button,#daCodePractice{min-height:44px}}

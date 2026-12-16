@@ -48,7 +48,8 @@
     const wordFiles=wordSource?[...wordSource.querySelectorAll('button.da-word-file')].map(action=>({name:action.dataset.fileName,type:'Word document',loc:action.dataset.folder,action})):[];
     const ppts=pptSource?[...pptSource.querySelectorAll('button.da-ppt-file')].map(action=>({name:action.dataset.fileName,type:'PowerPoint presentation',loc:action.dataset.folder,action})):[];
     const csv=window.AvighnaAnalystCsv?.list().map(f=>({name:f.name,type:"CSV summary",loc:f.folder,action:window.AVFileShelf.source(button(f.name,()=>window.AvighnaAnalystCsv.preview(f)),"csv",f)}))||[];
-    const items=[...originals,...saved,...workbooks,...wordFiles,...ppts,...csv].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
+    const code=window.AvighnaAnalystCode?.list().map(f=>({name:f.name,type:"Source file",loc:f.folder,action:window.AvighnaAnalystCode.action(f)}))||[];
+    const items=[...originals,...saved,...workbooks,...wordFiles,...ppts,...csv,...code].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
     results.replaceChildren();
     for(const item of items){
       const row=button('',()=>item.action.click());row.className='dax-row';
@@ -65,6 +66,7 @@
     foot.value=items.length+(items.length===1?' item':' items');
   }
   document.addEventListener("avighna:csv-files-changed",render);
+  document.addEventListener("avighna:analyst-code-files",render);
   search.oninput=()=>{window.AVFileShelf.resetSelection();render();};
   for(const repo of [source,workbookSource,wordSource,pptSource])if(repo)new MutationObserver(render).observe(repo,{childList:true});
   render();
