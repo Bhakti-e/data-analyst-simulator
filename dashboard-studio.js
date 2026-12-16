@@ -134,8 +134,9 @@
   $("export").addEventListener("click",()=>{
     if(!current.length)return;
     const content=escaped(columns[Number($("group").value)])+",Value\r\n"+current.map(r=>escaped(r.key)+","+r.value).join("\r\n");
-    const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="avighna-dashboard-summary.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    $("help").textContent="Summary CSV exported.";
+    const saved=window.AvighnaAnalystCsv?.save(content);
+    const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=saved||"avighna-dashboard-summary.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    $("help").textContent=saved?"Device download started. Also saved "+saved+" in File Explorer → Downloads.":"Device download started. The in-game copy could not be saved.";
   });
   $("group").addEventListener("change",()=>{filterOptions();render()});
   for(const n of ["metric","agg","filter"])$(n).addEventListener("change",render);
