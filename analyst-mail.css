@@ -1,0 +1,40 @@
+#app-mail:not([hidden]){width:100%;max-width:none;box-sizing:border-box;padding:0;background:#f7f9fc;color:#192337;border:0;border-radius:0;min-height:calc(100dvh - 71px)}
+.sim-mail-shell{background:#f6f8fc;min-height:calc(100dvh - 71px)}.sim-mail-top{padding:.85rem 1.1rem;display:flex;align-items:center;gap:1rem;background:#eef3fc;border-bottom:1px solid #d8e2f2;color:#1d3559}.sim-mail-top span{font-size:.76rem;color:#4a5b77}
+.sim-mail-layout{display:grid;grid-template-columns:188px minmax(0,1fr)}
+.sim-mail-sidebar,.sim-mail-main{padding:.65rem;background:#f6f8fc;min-width:0}
+.sim-mail-sidebar{display:flex;flex-direction:column;gap:.28rem;border-right:1px solid #dce4f0;min-height:calc(100dvh - 116px)}
+#app-mail button{border:0;border-radius:7px;background:#e5ecf8;color:#162b4c;font:600 .82rem/1.25 system-ui, sans-serif;padding:.52rem .65rem;margin:0;min-height:37px;white-space:normal}
+#app-mail button:hover{background:#dce7fa}#app-mail button:focus-visible{outline:2px solid #376cc6;outline-offset:2px}
+#app-mail #simMailNew{background:#cde2ff;color:#133761;border-radius:12px;margin-bottom:.45rem}
+#app-mail .sim-mail-sidebar button{text-align:left}
+#app-mail .sim-mail-sidebar button[aria-current=page]{background:#d3e4ff;color:#182d55}
+#app-mail .sim-mail-sidebar button[hidden],#app-mail #officeInbox[hidden],#app-mail #officeCompose[hidden],#app-mail .sim-mail-read[hidden],#app-mail [hidden]{display:none!important}
+.sim-mail-main{position:relative;padding:.8rem 1.1rem}.sim-mail-main h2{margin:0 0 .45rem;color:#192943;font-size:1.14rem}
+.sim-mail-list{display:grid;gap:4px;background:#ecf1f8;padding:.25rem;border-radius:8px}
+#app-mail .sim-mail-row{display:grid;grid-template-columns:minmax(80px,1.1fr) minmax(105px,1.3fr) minmax(80px,1.45fr) auto;align-items:start;gap:.55rem;text-align:left;min-height:44px;background:#fff;border:1px solid #e5ebf3;color:#22324c;overflow-wrap:anywhere;width:100%}
+#app-mail .sim-mail-row:hover{background:#e7efff}.sim-mail-row small{color:#536581;font-weight:400}
+.sim-mail-read{position:absolute;inset:.75rem .9rem auto;z-index:2;min-height:240px;max-height:calc(100dvh - 170px);overflow:auto;padding:.75rem;background:#fff;border:1px solid #d4dfed;border-radius:10px;box-shadow:0 9px 23px #49709c32;color:#172940}.sim-mail-read h3{margin:.8rem 0 .3rem}.sim-mail-read p{white-space:pre-wrap;overflow-wrap:anywhere}.sim-mail-read-file{display:flex;flex-wrap:wrap;gap:.42rem;align-items:center;margin:.4rem 0;padding:.5rem;background:#f1f6ff;border-radius:7px}.sim-mail-read-file strong{overflow-wrap:anywhere}
+#simMailFeedback{position:sticky;top:115px;z-index:3;background:#f8fafd;color:#233d64;padding:.4rem;margin:5px 0;width:max-content;max-width:100%;box-sizing:border-box;border-radius:6px}#simMailFeedback:empty{display:none}
+#app-mail .sim-mail-compose{position:fixed;z-index:6;right:18px;bottom:0;width:min(520px,calc(100% - 25px));max-height:calc(100dvh - 80px);overflow:auto;background:#fff;border:1px solid #b9cbe4;border-radius:13px 13px 0 0;box-shadow:0 7px 27px #213f6b60;color:#203453;box-sizing:border-box}
+.sim-mail-compose-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.4rem .7rem;background:#e8effc;color:#233b63}
+#app-mail .sim-mail-compose-head button{font-size:1.3rem;background:transparent;min-height:34px}
+#simMailForm{padding:.6rem .75rem}
+#simMailForm label{display:flex;align-items:center;gap:.7rem;margin:0;border-bottom:1px solid #dce5f4;color:#2f4b76;font-size:.83rem}
+#simMailForm input:not([type=checkbox]),#simMailForm select,#simMailForm textarea{display:block;min-width:0;width:100%;margin:0;border:0!important;border-radius:0!important;background:#fff!important;color:#1e2d46!important;box-shadow:none!important;font:16px/1.4 system-ui,sans-serif;padding:.5rem;box-sizing:border-box}
+#simMailForm textarea{min-height:165px;resize:vertical}
+#simMailAuditHint,#reviewStatus{font-size:.77rem;color:#27436f;margin:.3rem 0}
+.sim-mail-chips,.sim-mail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.48rem 0}.sim-mail-chips span{max-width:100%;box-sizing:border-box;display:inline-flex;gap:.4rem;align-items:center;padding:0 .3rem 0 .45rem;overflow-wrap:anywhere;background:#e9f1ff;border-radius:16px;color:#1e4380;font-size:.76rem}
+#app-mail .sim-mail-chips button{min-height:31px;background:none;border-radius:15px;padding:.15rem .45rem;font-size:1rem}
+#app-mail #simMailSend{border-radius:18px;padding-inline:1.15rem;background:#225cae;color:#fff}#app-mail #simMailDiscard{margin-left:auto;color:#85273a;background:#f9e9ec}
+#app-mail .sim-mail-picker{background:#f9fbff;color:#22334d;padding:0;border:1px solid #a5b6d2;border-radius:10px;width:min(625px,calc(100% - 18px));max-height:75dvh;overflow:auto}#app-mail .sim-mail-picker::backdrop{background:#17233c78}
+.sim-mail-picker-head,.sim-mail-picker-footer{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.55rem .7rem;background:#e9f0fa;color:#21375b}.sim-mail-picker h2,.sim-mail-picker h3{margin:.3rem 0;color:#1f365b;font-size:1.12rem}
+.sim-mail-picker-content{display:grid;grid-template-columns:120px minmax(0,1fr);min-height:145px}.sim-mail-picker-content>div{padding:.5rem}.sim-mail-picker-nav{display:flex;align-items:stretch;flex-direction:column;gap:.25rem;background:#eaf0f7}
+#app-mail .sim-mail-picker-nav button[aria-current=page]{background:#cfe2ff}.sim-mail-picker-content label{display:flex;gap:6px;align-items:center;padding:.35rem;margin:0;color:#1f365b;font-size:.8rem}.sim-mail-picker-content strong{overflow-wrap:anywhere;min-width:0}.sim-mail-picker input[type=checkbox]{width:17px!important;height:17px!important;margin:0!important;accent-color:#2c65b6}.sim-mail-picker-content small{font-size:.7rem;font-weight:400;color:#54637c}
+.sim-mail-picker-footer span,#simMailPickerStatus{font-size:.75rem}#simMailPickerStatus{margin:.2rem .65rem;color:#85273a}
+#app-mail .sim-mail-preview{padding:.7rem;box-sizing:border-box}.sim-mail-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fd;color:#20344f;padding:.5rem}.sim-mail-preview td{color:#243553}.sim-mail-preview article{padding:.55rem;background:#eaf1fd}.sim-mail-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:610px){
+ .sim-mail-layout{grid-template-columns:minmax(0,1fr)}.sim-mail-sidebar{flex-direction:row;flex-wrap:wrap;min-height:0;border-right:0;border-bottom:1px solid #dce4f0;padding:.45rem}
+ #app-mail .sim-mail-sidebar button{min-height:42px}#app-mail #simMailNew{margin:0}.sim-mail-top{padding:.55rem .65rem}.sim-mail-main{padding:.55rem}
+ #app-mail .sim-mail-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:.35rem}.sim-mail-row small{display:none}
+ #app-mail .sim-mail-compose{right:0;width:100%;max-height:calc(100dvh - 72px)}.sim-mail-picker-content{grid-template-columns:minmax(0,1fr)}.sim-mail-picker-nav{flex-direction:row;flex-wrap:wrap}.sim-mail-read{inset:.4rem;min-height:280px}
+}

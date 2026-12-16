@@ -404,6 +404,17 @@
   root.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&e.target.matches('.xl-resize')&&resizeUndo){e.preventDefault();undoResize();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();by('xlFile').click();by(e.shiftKey?'xlSaveAs':'xlSave').click();}});
   const addr0=(r,c)=>Number.isInteger(r)&&Number.isInteger(c)&&r>=0&&r<count&&c>=0&&c<cols.length?cols[c]+(r+1):'';
   window.AvighnaWorkbook={
+    mailFiles:()=>files.filter(f=>!f.trashed).map(f=>({kind:'xlsx',id:f.id,name:f.name,folder:f.folder,workbook:f.workbook})),
+    mailSave:attachment=>{
+      if(!Array.isArray(attachment?.workbook?.cells)||!attachment.workbook.cells.length)return null;
+      const title=String(attachment.name||'Office workbook.xlsx').replace(/\.xlsx$/i,'').replace(/[\\/:*?"<>|]/g,'_').slice(0,75)||'Office workbook';
+      let name=title+'.xlsx',n=2;
+      while(files.some(f=>!f.trashed&&f.folder==='Downloads'&&f.name.toLowerCase()===name.toLowerCase()))name=title+' ('+n+++').xlsx';
+      const original=attachment.workbook,cells=original.cells.slice(0,12).map(clean),workbook={cells,names:cells.map((_,i)=>typeof original.names?.[i]==='string'?original.names[i].slice(0,28):'Sheet'+(i+1)),meta:cells.map((_,i)=>cleanMeta(original.meta?.[i]))};
+      const f={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),name,folder:'Downloads',updated:Date.now(),workbook};
+      const next=[...files,f];try{localStorage.setItem(fileKey,JSON.stringify(next));}catch{return null;}
+      files=next;filesUI();return name;
+    },
     address:addr0,
     sheet:()=>({cells:book[tab],meta:meta[tab]}),
     range:()=>{const [r,c,y,x]=bounds(active,rangeEnd||active);return {r1:r-1,c1:c,r2:y-1,c2:x};},

@@ -64,5 +64,13 @@ window.AvighnaAnalystNotes=(()=>{
   }});
   lists();status();
  }
- return {mount};
+ function mailSave(attachment){
+  if(typeof attachment?.body!=='string')return null;
+  const title=String(attachment.name||'Office note.txt').replace(/\.txt$/i,'').replace(/[\\/:*?"<>|]/g,'_').slice(0,75)||'Office note';let name=title+'.txt',n=2;
+  while(files.some(f=>!f.trashed&&f.folder==='Downloads'&&f.name.toLowerCase()===name.toLowerCase())) name=title+' ('+n+++').txt';
+  const f={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),folder:'Downloads',name,body:attachment.body.slice(0,50000)};
+  const next=[...files,f];try{localStorage.setItem(key,JSON.stringify(next));}catch{return null;}
+  files=next;lists();return name;
+ }
+ return {mount,mailFiles:()=>files.filter(f=>!f.trashed).map(f=>({kind:'txt',id:f.id,name:f.name,folder:f.folder,body:f.body})),mailSave};
 })();
