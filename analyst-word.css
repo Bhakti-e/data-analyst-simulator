@@ -116,3 +116,55 @@
 #app-docs #devWriterTools [data-format]{min-width:25px;display:inline-grid;place-items:center;font-size:.86rem}
 #app-docs #devWriterTools :is([data-format=undo],[data-format=redo]){font-size:1.01rem}
 #app-docs .writer-pages:not(:focus-within)>.writer-page:only-child:has(>p:only-child>br:only-child):not(:has(>p> :not(br)))::before{content:"Start writing here…";position:absolute;color:#667b93;pointer-events:none}
+
+/* Office ribbon family: slim blue title/tab bands, white active tab and command strip. */
+#app-docs #devWriterDraft .writer-app-bar{color:#fff;background:#18518e;min-height:32px;padding:1px 12px;grid-template-columns:110px minmax(0,350px) 110px}
+#app-docs .writer-quick{gap:6px}
+#app-docs .writer-quick>b{display:inline-grid;place-items:center;font:bold 12px/1 system-ui;width:21px;height:21px;border-radius:3px;background:#f3f7ff;color:#1c579a}
+#app-docs .writer-app-bar #devWriterSave{border:0;background:transparent;padding:2px 4px;display:grid;place-items:center}
+#app-docs .writer-app-bar #devWriterSave:hover{background:#ffffff23}
+#app-docs .writer-app-bar #devWriterName{border:1px solid transparent!important;background:transparent!important;color:white!important}
+#app-docs .writer-app-bar #devWriterName:is(:focus,:hover){border-color:#a2bfe4!important;background:#113d70!important}
+#app-docs #devWriterDraft .writer-ribbon-tabs{gap:2px;padding:0 6px;background:#2260a1}
+#app-docs #devWriterDraft .writer-ribbon-tabs button{border:0;border-radius:0;min-height:28px;padding:4px 12px;background:transparent;font-size:12px;font-weight:500}
+#app-docs #devWriterDraft .writer-ribbon-tabs button[aria-pressed=true]{background:#fbfcfe;color:#153e70;font-weight:700}
+#app-docs #devWriterDraft .writer-ribbon-tabs button:not([aria-pressed=true]):hover{background:#ffffff24}
+#app-docs #devWriterDraft .writer-ribbon{padding:3px 6px;background:#fbfcfe;border-bottom:1px solid #c4ceda}
+#app-docs #devWriterDraft .writer-group{gap:1px;padding:0 6px;border-color:#d7dfe8}
+#app-docs #devWriterDraft .writer-group :is(button,select){min-height:25px;border-radius:3px}
+#devWriterClosePrompt{width:min(390px,calc(100vw - 24px));max-width:none;border:1px solid #a8b7ce;border-radius:8px;background:#fff;color:#163453;padding:0;margin:auto}
+#devWriterClosePrompt::backdrop{background:#13264388}
+.writer-close-content{padding:16px}
+.writer-close-content h2{margin:0 0 8px;color:#174d88;font-size:1.04rem}
+.writer-close-content p{margin:0 0 16px;overflow-wrap:anywhere;color:#17354e}
+.writer-close-buttons{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+#app-docs .writer-close-buttons button{margin:0;border-radius:4px;background:white;color:#16436e;border:1px solid #b4c4d8;font-size:.8rem;box-shadow:none;padding:6px 10px}
+#app-docs #devWriterSaveChanges{background:#1c5798;color:white;border-color:#1c5798}
+@media(max-width:610px){
+ #app-docs #devWriterDraft .writer-app-bar{grid-template-columns:45px minmax(0,1fr) 68px;padding-inline:6px}
+ #app-docs .writer-quick{gap:3px}
+ #app-docs #devWriterDraft .writer-group :is(button,select){min-height:30px}
+}
+#app-docs #devWriterFont{width:115px}
+#app-docs #devWriterSize{width:48px}
+#app-docs #devWriterEdit>.writer-page{font-family:Calibri,'Segoe UI',Arial,sans-serif}
+#app-docs #devWriterEdit font[size="1"]{font-size:8pt}
+#app-docs #devWriterEdit font[size="2"]{font-size:10pt}
+#app-docs #devWriterEdit font[size="3"]{font-size:11pt}
+#app-docs #devWriterEdit font[size="4"]{font-size:14pt}
+#app-docs #devWriterEdit font[size="5"]{font-size:18pt}
+#app-docs #devWriterEdit font[size="6"]{font-size:24pt}
+#app-docs #devWriterEdit font[size="7"]{font-size:36pt}
+/* Do not let the workstation's generic form-label rules inflate the ribbon. */
+#app-docs #devWriterDraft .writer-app-bar>span{font-size:11px;line-height:1;white-space:nowrap}
+#app-docs #devWriterDraft .writer-ribbon-tabs button{line-height:1.15}
+#app-docs #devWriterDraft .writer-group label{margin:0;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:11px;line-height:1.1}
+#app-docs #devWriterDraft .writer-group .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden}
+#app-docs #devWriterFooter{min-height:27px;padding-block:2px}
+#app-docs #devWriterFooter label{display:inline-flex;align-items:center;gap:5px;font-size:inherit}
+#app-docs #devWriterFooter select{min-height:21px;height:21px;width:61px;padding:0 4px;font-size:11px}
+@media(max-width:610px){#app-docs #devWriterDraft .writer-app-bar>span{font-size:9px;text-overflow:ellipsis;overflow:hidden}}
+@media(max-width:610px){
+ #app-docs #devWriterDraft .writer-group small{display:none}
+ #app-docs #devWriterDraft .writer-ribbon{padding-block:2px;scrollbar-width:none}
+}

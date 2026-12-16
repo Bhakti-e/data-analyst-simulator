@@ -7,6 +7,8 @@ window.AvighnaAnalystWord=(()=>{
  const knownName=v=>String(v||'').trim().replace(/\.docx$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,85);
  const filename=(v,fallback)=>knownName(v)||fallback;
  const fileLabel=f=>f.name+'.docx';
+ const fontNames=['Aptos','Calibri','Arial','Georgia','Times New Roman','Courier New'];
+ const sizes={'1':8,'2':10,'3':11,'4':14,'5':18,'6':24,'7':36};
  let virtualOpen=()=>{};
  function allVirtualFiles(){try{const data=JSON.parse(get('files')||'[]');return Array.isArray(data)?data.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.body==='string'&&folders.includes(f.folder)&&f.format==='docx'):[];}catch{return [];}}
  const virtualFiles=()=>allVirtualFiles().filter(f=>!f.trashed);
@@ -27,10 +29,15 @@ window.AvighnaAnalystWord=(()=>{
  }
  function filesUI(){const desk=q('daWordDesktop'),list=q('daWordExplorer'),files=virtualFiles();desk.replaceChildren(...files.filter(f=>f.folder==='Desktop').map(f=>window.AVFileShelf.wrap(fileButton(f))));desk.hidden=!desk.children.length;list.replaceChildren(...files.map(fileButton));}
  function clean(raw){
-  const parsed=document.createElement('template'), result=document.createElement('div'), tags=new Set(['P','DIV','BR','H1','H2','H3','B','STRONG','I','EM','U','UL','OL','LI','BLOCKQUOTE','HR']);
+  const parsed=document.createElement('template'), result=document.createElement('div'), tags=new Set(['P','DIV','BR','H1','H2','H3','B','STRONG','I','EM','U','UL','OL','LI','BLOCKQUOTE','HR','SPAN','FONT']);
   function copy(node,parent){if(node.nodeType===3){parent.append(document.createTextNode(node.textContent));return;}if(node.nodeType!==1||['SCRIPT','STYLE','IFRAME','OBJECT','SVG','MATH'].includes(node.tagName))return;
     const el=tags.has(node.tagName)?document.createElement(node.tagName.toLowerCase()):parent;
-    if(el!==parent){if(['left','center','right'].includes(node.style.textAlign))el.style.textAlign=node.style.textAlign;parent.append(el);}
+    if(el!==parent){if(['left','center','right'].includes(node.style.textAlign))el.style.textAlign=node.style.textAlign;
+     const font=node.getAttribute('face')||node.style.fontFamily.split(',')[0].replace(/["']/g,'').trim();
+     if(fontNames.includes(font))el.style.fontFamily=font;
+     const size=sizes[node.getAttribute('size')]||Number(node.style.fontSize.match(/^(\d+)pt$/)?.[1]);
+     if(Object.values(sizes).includes(size))el.style.fontSize=size+'pt';
+     parent.append(el);}
     for(const child of node.childNodes)copy(child,el);
   }
   parsed.innerHTML=String(raw||'').slice(0,150000);
@@ -204,11 +211,58 @@ window.AvighnaAnalystWord=(()=>{
   new ResizeObserver(()=>reflow()).observe(edit);
   function count(){const words=edit.innerText.trim().split(/\s+/).filter(Boolean).length;q('devWriterWords').textContent=words+(words===1?' word':' words');q('devWriterPages').textContent=pages().length+' '+(pages().length===1?'page':'pages');}
   function layout(){edit.dataset.margin=margin.value;edit.dataset.paper=paper.value;edit.style.setProperty('--document-zoom',zoom.value);reflow(true);count();}
+  const blankBody=/^(?:|<p><br><\/p>|<div><br><\/div>)$/;
+  function state(bodyText=body(),name=title.value,page=paper.value,gap=margin.value){
+   const layoutNeutral=document.createElement('div');layoutNeutral.innerHTML=bodyText;
+   let para=null;
+   for(const node of [...layoutNeutral.childNodes]){
+    if(node.nodeType===1&&node.matches('p,div,h1,h2,h3,ul,ol,blockquote,hr')){para=null;continue;}
+    if(!para){para=document.createElement('p');node.before(para);}para.append(node);
+   }
+   const normalized=layoutNeutral.innerHTML;
+   return JSON.stringify([String(name).trim(),blankBody.test(normalized)?'':normalized,page,gap]);
+  }
+  const initialFile=virtualFiles().find(f=>f.id===virtualId);
+  let savedState=initialFile?state(clean(initialFile.body),initialFile.name,initialFile.paper||'a4',initialFile.margin||'normal'):state('','','a4','normal');
+  let afterSave=null, pendingClose=null, replayClose=false;
+  const closePrompt=q('devWriterClosePrompt'), closeButton=q('daCloseApp');
+  const updateState=()=>{status.textContent=state()!==savedState?'Unsaved changes':virtualId?'Saved to this game':'Ready';};
+  function newDocument(discard=false){
+   clearTimeout(timer);
+   if(discard&&id)library=library.filter(x=>x.id!==id);
+   id='';virtualId='';range=null;undo.length=redo.length=0;
+   title.value='';edit.replaceChildren();paper.value='a4';margin.value='normal';
+   savedState=state('','','a4','normal');layout();persist();tab('home');
+  }
+  function closeDoc(){
+   newDocument(true);
+   replayClose=true;
+   try{closeButton.click();}finally{replayClose=false;}
+  }
+  function confirmClose(action){
+   if(state()===savedState){action();return;}
+   pendingClose=action;
+   q('devWriterCloseMessage').textContent='Save changes to '+(title.value.trim()||'this untitled document')+'?';
+   if(!closePrompt.open)closePrompt.showModal();
+  }
+  closeButton.addEventListener('click',e=>{
+   if(replayClose||panel.hidden)return;
+   e.preventDefault();e.stopImmediatePropagation();confirmClose(closeDoc);
+  },true);
+  q('devWriterKeepEditing').onclick=()=>{pendingClose=null;closePrompt.close();};
+  closePrompt.addEventListener('cancel',()=>{pendingClose=null;});
+  q('devWriterDiscardChanges').onclick=()=>{const next=pendingClose;pendingClose=null;closePrompt.close();next?.();};
+  q('devWriterSaveChanges').onclick=()=>{
+   const next=pendingClose;pendingClose=null;closePrompt.close();afterSave=next;quickSave();
+  };
+  function doneSaving(){
+   const next=afterSave;afterSave=null;if(next)next();
+  }
   function persist(){
    clearTimeout(timer);const cleanBody=body();const records=title.value.trim()||edit.textContent.trim()||edit.querySelector('hr');
    if(records){id=id||crypto.randomUUID();library=[{id,virtualId,title:title.value,body:cleanBody,margin:margin.value,paper:paper.value},...library.filter(x=>x.id!==id)].slice(0,12);}
    const saved=[set('writer-name',title.value),set('writer-draft',cleanBody),set('writer-id',id),set('writer-virtual-id',virtualId),set('writer-margin',margin.value),set('writer-paper',paper.value),set('writer-zoom',zoom.value),set(archiveName,JSON.stringify(library))].every(Boolean);
-   status.textContent=saved?'Draft saved in this game':'Could not save locally; export a copy';
+   if(saved)updateState();else status.textContent='Could not keep a recovery copy; save your document.';
   }
   function tab(name){const file=name==='file';q('devWriterFileRibbon').hidden=!file;q('devWriterCanvas').hidden=file;q('devWriterFooter').hidden=file;for(const b of document.querySelectorAll('[data-writer-ribbon]'))b.setAttribute('aria-pressed',String(b.dataset.writerRibbon===name));for(const p of document.querySelectorAll('[data-writer-pane]'))p.hidden=p.dataset.writerPane!==name;if(file)backstage('recent');else reflow();}
   function backstage(view){
@@ -218,7 +272,7 @@ window.AvighnaAnalystWord=(()=>{
     for(const file of virtualFiles()){const b=document.createElement('button');b.type='button';b.textContent=fileLabel(file);b.onclick=()=>virtualOpen(file);list.append(b);}
     if(!list.children.length)list.textContent='No saved Word files. Use Save As to create an in-game .docx.';
   }
-  const debounce=()=>{clearTimeout(timer);count();status.textContent='Editing…';timer=setTimeout(persist,250);};
+  const debounce=()=>{clearTimeout(timer);count();updateState();timer=setTimeout(persist,250);};
   for(const target of [title,edit]){target.addEventListener('input',debounce);target.addEventListener('blur',persist);}
   for(const control of [paper,margin,zoom])control.onchange=()=>{layout();persist();};
   for(const b of document.querySelectorAll('[data-writer-ribbon]'))b.onclick=()=>{persist();tab(b.dataset.writerRibbon);};
@@ -226,11 +280,16 @@ window.AvighnaAnalystWord=(()=>{
   layout();count();
   document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&edit.contains(s.anchorNode)&&edit.contains(s.focusNode))range=s.getRangeAt(0).cloneRange();});
   function doFormat(command,value){
-   edit.focus({preventScroll:true});if(range&&edit.contains(range.startContainer)){const s=getSelection();s.removeAllRanges();s.addRange(range);}
+   const s=getSelection();
+   const inside=s.rangeCount&&edit.contains(s.anchorNode)&&edit.contains(s.focusNode);
+   const selection=inside?s.getRangeAt(0).cloneRange():range;
+   edit.focus({preventScroll:true});if(selection&&edit.contains(selection.startContainer)&&edit.contains(selection.endContainer)){s.removeAllRanges();s.addRange(selection);}
    if(command==='undo'||command==='redo'){const back=command==='undo';history(back?undo:redo,back?redo:undo);return;}checkpoint();document.execCommand(command,false,value);reflow(true,true);debounce();
   }
   q('devWriterTools').querySelectorAll('[data-format]').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>doFormat(...commands[b.dataset.format]);});
   q('devWriterBlock').onchange=e=>doFormat('formatBlock',e.target.value);
+  q('devWriterFont').onchange=e=>doFormat('fontName',e.target.value);
+  q('devWriterSize').onchange=e=>doFormat('fontSize',e.target.value);
   edit.addEventListener('paste',e=>{e.preventDefault();checkpoint();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));reflow(true,true);debounce();});
   edit.addEventListener('drop',e=>e.preventDefault());
   q('devWriterSave').onclick=quickSave;
@@ -249,11 +308,12 @@ window.AvighnaAnalystWord=(()=>{
     const items=virtualFiles(),file=items.find(x=>x.id===virtualId&&x.kind!=='note');
     if(!file){pickerOpen();return false;}
     const ok=writeVirtual({...file,...payload()});persist();
-    if(ok)filesUI();
+    if(ok){savedState=state();filesUI();}
+    else afterSave=null;
     status.textContent=ok?'Saved in '+file.folder+' as '+fileLabel(file):'Could not update the saved file; download a copy.';
-    return ok;
+    if(ok)doneSaving();return ok;
   }
-  q('devPickerClose').onclick=q('devPickerCancel').onclick=()=>dialog.close();
+  q('devPickerClose').onclick=q('devPickerCancel').onclick=()=>{afterSave=null;dialog.close();};
   q('devPickerForm').onsubmit=e=>{
     e.preventDefault();const name=knownName(pickerName.value),format=pickerFormat.value;
     if(!name||format!=='docx'){pickerStatus.textContent='Enter a valid name and choose a format.';return;}
@@ -261,18 +321,19 @@ window.AvighnaAnalystWord=(()=>{
     if(exists&&exists.id!==virtualId&&!confirm('Replace '+fileLabel(exists)+' in '+pickerFolder+'?')){pickerStatus.textContent='No file was replaced.';return;}
     const file={id:exists?.id||crypto.randomUUID(),name,format,folder:pickerFolder,...payload()};
     if(!writeVirtual(file)){pickerStatus.textContent='Storage is full or unavailable. Download a copy instead.';return;}
-    virtualId=file.id;title.value=name;persist();filesUI();dialog.close();tab('home');status.textContent='Saved in '+pickerFolder+' as '+fileLabel(file);
+    virtualId=file.id;title.value=name;savedState=state();persist();filesUI();dialog.close();tab('home');status.textContent='Saved in '+pickerFolder+' as '+fileLabel(file);doneSaving();
   };
   virtualOpen=f=>{
-    persist();virtualId=f.id;const held=library.find(x=>x.virtualId===f.id);id=held?.id||'file-'+f.id;title.value=f.name;edit.innerHTML=clean(held?.body??f.body);control(margin,held?.margin??f.margin,'normal');control(paper,held?.paper??f.paper,'a4');range=null;undo.length=redo.length=0;layout();persist();tab('home');count();
+    persist();virtualId=f.id;const held=library.find(x=>x.virtualId===f.id);id=held?.id||'file-'+f.id;title.value=held?.title??f.name;edit.innerHTML=clean(held?.body??f.body);savedState=state(clean(f.body),f.name,f.paper||'a4',f.margin||'normal');control(margin,held?.margin??f.margin,'normal');control(paper,held?.paper??f.paper,'a4');range=null;undo.length=redo.length=0;layout();persist();tab('home');count();
   };
   q('devWriterDivider').onclick=()=>{if(range)range.collapse(false);doFormat('insertHorizontalRule');};
-  q('devWriterNew').onclick=()=>{persist();id='';virtualId='';title.value='';edit.replaceChildren();range=null;undo.length=redo.length=0;persist();tab('home');reflow(true);count();edit.focus();};
+  q('devWriterNew').onclick=()=>confirmClose(()=>{newDocument(true);edit.focus();});
   q('devWriterDocx').onclick=()=>{persist();const safe=document.createElement('div');safe.innerHTML=body();window.AvighnaDocx.download(safe,filename(title.value,'document'),{paper:paper.value==='letter'?'Letter':'A4',margins:margin.value});};
   document.addEventListener('keydown',e=>{
    if(e.key.toLowerCase()!=='s'||!(e.ctrlKey||e.metaKey)||panel.hidden||q('desk').hidden)return;
    e.preventDefault();if(!dialog.open&&!document.querySelector('dialog[open]')){if(e.shiftKey)pickerOpen();else if(quickSave())tab('home');}
   });
+  dialog.addEventListener('cancel',()=>{afterSave=null;});
   dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
   window.addEventListener('pagehide',persist);
   new MutationObserver(()=>{if(panel.hidden)persist();}).observe(panel,{attributes:true,attributeFilter:['hidden']});
