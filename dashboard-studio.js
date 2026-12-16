@@ -2,6 +2,7 @@
   "use strict";
   const host = document.getElementById("dashboardStudio");
   if (!host || host.shadowRoot) return;
+  if(host.parentElement?.id==="app-reporting") host.parentElement.style.maxWidth="none";
   const root=host.attachShadow({mode:"open"});
   const demo="Region,Channel,Revenue,Refunds\nSouth,Web,460,4\nSouth,Store,310,3\nWest,Web,390,8\nWest,Store,280,2\nNorth,Web,410,5\nNorth,Store,260,3\nEast,Web,290,1\nEast,Store,200,2\nSouth,Web,230,2\nWest,Store,180,2";
   const sampleLabel="Practice dataset";
@@ -20,12 +21,48 @@
     .tile,.chart{border:1px solid #d2dee8;background:white;border-radius:13px;padding:14px}.tile strong{display:block;color:#19354f;font-size:22px;overflow-wrap:anywhere}
     .chart{padding:clamp(12px,3vw,22px);margin:10px 0}.bars{display:grid;gap:9px;margin-top:14px}.bar{display:grid;grid-template-columns:minmax(65px,1fr) minmax(55px,4fr) minmax(48px,auto);gap:8px;align-items:center;font-size:13px}.name{overflow-wrap:anywhere}.track{position:relative;height:15px;background:#ebf0f6;border-radius:5px;overflow:hidden}.fill{position:absolute;top:0;bottom:0;background:#24796e;border-radius:4px}.fill.neg{background:#a85442}.value{text-align:right;font-variant-numeric:tabular-nums}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     details{background:white;border:1px solid #d2dee8;border-radius:10px;padding:10px 12px;margin-top:14px}summary{cursor:pointer;font-weight:700}textarea{width:100%;min-height:145px;margin:10px 0;padding:10px;border:1px solid #a6b5c5;border-radius:8px;font:13px/1.4 ui-monospace,monospace}#error{color:#a63328;font-size:13px} 
-    </style><div class="studio"><header><div><div class="kicker">AVIGHNA · ANALYTICS WORKSTATION</div><h2>Dashboard Studio</h2><p class="muted">Build a chart from practice data, then export the grouped results.</p></div><span class="muted" id="source"></span></header>
-    <div class="tools"><label>Group by<select id="group"></select></label><label>Metric<select id="metric"></select></label><label>Aggregate<select id="agg"><option>Sum</option><option>Average</option><option>Count</option></select></label><label id="filterLabel">Filter group<select id="filter"><option value="">All groups</option></select></label></div>
-    <div class="tiles"><div class="tile"><span class="muted">Rows in view</span><strong id="rows"></strong></div><div class="tile"><span class="muted">Groups shown</span><strong id="groups"></strong></div><div class="tile"><span class="muted" id="totalTitle">Total</span><strong id="total"></strong></div></div>
-    <section class="chart" aria-labelledby="chartTitle"><h3 id="chartTitle">Chart</h3><div id="bars" class="bars"></div></section>
-    <div class="row"><button class="primary" id="export" type="button">Export summary CSV</button><span class="muted" id="help" aria-live="polite"></span></div>
-    <details><summary>Load a practice CSV</summary><p class="muted">Paste a small sample with a header row. It stays in this tab.</p><label>CSV data<textarea id="csv" spellcheck="false"></textarea></label><div class="row"><button id="load" type="button">Use pasted CSV</button><button id="reset" type="button">Restore sample</button><span id="error" role="status"></span></div></details></div>`;
+    .studio{max-width:none;padding:0;background:#eceef0;border-radius:0;min-height:72vh;overflow:hidden}
+    .bi-title{margin:0;padding:10px 15px;background:#252525;color:white;align-items:center}
+    .bi-title h2{font-size:17px;letter-spacing:0}.bi-title .kicker{color:#f1c93c;letter-spacing:.06em}.bi-title .muted{color:#e4e4e4}
+    .bi-ribbon{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#fafafa;border-bottom:1px solid #ccd0d3}
+    .bi-ribbon button,.bi-panel button{border-radius:4px;color:#212529}.bi-ribbon .primary{background:#f5cf42;border-color:#c4a327;color:#1e1b10}
+    .bi-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,28%);min-height:525px}
+    .bi-canvas{padding:clamp(10px,2vw,24px);min-width:0;background:#e6e8ea}
+    .bi-paper{background:white;border:1px solid #d0d1d2;min-height:390px;padding:clamp(9px,2vw,24px);box-shadow:0 3px 15px #282e3513}
+    .bi-paper h3{font-size:17px}.bi-panel{background:#fafafa;padding:10px;border-left:1px solid #cfd3d5;min-width:0}
+    .bi-panel details{border-radius:3px;margin:0 0 8px;padding:9px}.bi-panel details[open] summary{margin-bottom:8px}.bi-panel label+label{margin-top:7px}.bi-panel select{width:100%;border-radius:4px}
+    .tile,.chart{border-radius:4px}.tile{padding:9px}.tile strong{font-size:19px}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .fill{background:#8e721b}.chart{margin-bottom:0}.bi-titlemark{color:#f5cf42}
+    .bi-ribbon [aria-pressed=true]{border-color:#bd9c26;box-shadow:inset 0 -3px #f5cf42}
+    .bi-source{margin:8px 12px}.bi-source[hidden],.bi-paper [hidden]{display:none}
+    .bi-table{max-height:420px;overflow:auto;margin-top:10px}.bi-table table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}.bi-table th,.bi-table td{border:1px solid #dde1e4;padding:5px 7px;overflow-wrap:anywhere}.bi-table th{background:#f1f2f3}
+    @media(max-width:650px){.bi-body{grid-template-columns:minmax(0,1fr);min-height:0}.bi-panel{border:0;border-top:1px solid #cfd3d5}.bi-paper{min-height:0}.bi-canvas{padding:8px}.bi-title{padding:8px}.bi-ribbon{padding:5px;gap:4px}.bi-ribbon button{padding:5px;font-size:12px}.bi-panel select{min-height:44px}}
+    </style><div class="studio"><header class="bi-title"><div><div class="kicker">AVIGHNA · SIMULATION</div><h2><span class="bi-titlemark" aria-hidden="true">▂▅▇</span> Power BI Practice</h2></div><span class="muted" id="source"></span></header>
+    <div class="bi-ribbon" aria-label="Report controls"><button id="getData" type="button" aria-expanded="false">Get data</button><button id="reportView" type="button" aria-pressed="true">Report</button><button id="tableView" type="button" aria-pressed="false">Data table</button><button class="primary" id="export" type="button">Export summary CSV</button><span class="muted" id="help" aria-live="polite"></span></div>
+    <div class="bi-source" id="dataSource" hidden><p class="muted">Paste a small practice CSV with headers. It stays in this tab.</p><label>CSV data<textarea id="csv" spellcheck="false"></textarea></label><div class="row"><button id="load" type="button">Use pasted CSV</button><button id="reset" type="button">Restore sample</button><span id="error" role="status"></span></div></div>
+    <div class="bi-body"><div class="bi-canvas"><section class="bi-paper" aria-label="Report canvas">
+    <div id="reportCanvas"><div class="kicker">Report canvas</div><div class="tiles"><div class="tile"><span class="muted">Rows in view</span><strong id="rows"></strong></div><div class="tile"><span class="muted">Groups shown</span><strong id="groups"></strong></div><div class="tile"><span class="muted" id="totalTitle">Total</span><strong id="total"></strong></div></div>
+    <section class="chart" aria-labelledby="chartTitle"><h3 id="chartTitle">Chart</h3><div id="bars" class="bars"></div></section></div><div id="tableCanvas" hidden><h3>Filtered data</h3><p class="muted" id="tableNote"></p><div class="bi-table" id="dataTable"></div></div>
+    </section></div><div class="bi-panel" aria-label="Report panes">
+    <details open><summary>Visualizations</summary><label>Aggregate<select id="agg"><option>Sum</option><option>Average</option><option>Count</option></select></label></details>
+    <details open><summary>Filters</summary><label id="filterLabel">Filter group<select id="filter"><option value="">All groups</option></select></label></details>
+    <details open><summary>Data</summary><label>Group by<select id="group"></select></label><label>Metric<select id="metric"></select></label></details>
+    </div></div></div>`;
+  let dataView=false;
+  function chooseTable(on){
+    dataView=on;
+    $("tableView").setAttribute("aria-pressed",String(on));$("reportView").setAttribute("aria-pressed",String(!on));
+    $("tableCanvas").hidden=!on;$("reportCanvas").hidden=on;render();
+  }
+  $("reportView").onclick=()=>chooseTable(false);$("tableView").onclick=()=>chooseTable(true);
+  $("getData").onclick=()=>{const el=$("dataSource");el.hidden=!el.hidden;$("getData").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden)$("csv").focus();};
+  function showTable(selected){
+    const tab=document.createElement("table"),head=tab.createTHead().insertRow(),body=tab.createTBody();
+    for(const label of columns){const th=document.createElement("th");th.scope="col";th.textContent=label;head.append(th);}
+    for(const row of selected.slice(0,100)){const tr=body.insertRow();for(const value of row)tr.insertCell().textContent=value;}
+    $("tableNote").textContent=selected.length>100?"Showing the first 100 of "+selected.length+" matching rows.":selected.length+" matching rows.";
+    $("dataTable").replaceChildren(tab);
+  }
   const fmt=new Intl.NumberFormat("en-IN",{maximumFractionDigits:2});
   let columns=[], rows=[], current=[], csvSource=demo;
   function csvParse(text){
@@ -67,6 +104,7 @@
     const g=Number($("group").value), m=Number($("metric").value), ag=$("agg").value, f=$("filter").value;
     const count=ag==="Count"||m<0; $("metric").disabled=count;
     const selected=f?rows.filter(r=>"v:"+r[g]===f):rows;
+    if(dataView)showTable(selected);
     const bins=new Map();let grandSum=0,valid=0;
     for(const r of selected){
       const key=r[g]||"(blank)";

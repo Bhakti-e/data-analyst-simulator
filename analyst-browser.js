@@ -132,7 +132,7 @@
     }else{
       const section=node('div');section.className='dab-results';
       const found=matching(current.q);section.append(node('h2','Search results'),node('p',found.length?found.length+(found.length===1?' in-game result':' in-game results')+' for “'+current.q+'”':'No local results for “'+current.q+'”. Try Power BI, SQL, Excel or Slides.'));
-      if(found[0]===catalog[0]){const quick=node('section');quick.className='dab-guide';quick.append(node('strong','Quick guide · Power BI practice'),node('p','Pick a practice dataset, group values by one column, then compare the chart to the rows before writing your finding.'),button('Open Power BI practice',()=>launch(catalog[0]),'dab-open'));section.append(quick);}
+      if(found[0]?.title==='Power BI practice · simulation'){const quick=node('section');quick.className='dab-guide';quick.append(node('strong','Quick guide · Power BI practice'),node('p','Pick a practice dataset, group values by one column, then compare the chart to the rows before writing your finding.'),button('Open Power BI practice',()=>launch(found[0]),'dab-open'));section.append(quick);}
       for(const item of found){
         const card=node('article');
         card.append(node('small','AVIGHNA TRAINING RESOURCE'),button(item.title,()=>push(item.coach?{kind:'coach',q:current.q,title:item.title,turns:[]}:{kind:'article',q:current.q,item,title:item.title}),'dab-result-link'),node('p',item.summary));

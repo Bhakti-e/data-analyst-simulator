@@ -1,0 +1,40 @@
+#app-sheets:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - 63px);border:0;border-radius:0;background:#fff;color:#1c281f}
+.xl-title{display:flex;gap:.7rem;align-items:center;padding:.58rem .8rem;background:#16643e;color:#fff;font-size:.8rem}.xl-title output{font-weight:650;font-size:.95rem}.xl-title span:last-child{margin-left:auto;color:#e2f2e9}
+.xl-ribbon{background:#f8faf9;border-bottom:1px solid #c2d0c7}.xl-tabs{display:flex;gap:.15rem;overflow:auto;padding:0 .35rem;white-space:nowrap;background:#23764a}.xl-tabs button{background:transparent;color:white;padding:.45rem .58rem;border:0;border-radius:0;margin:0;font-size:.78rem;flex:none;min-height:36px}.xl-tabs button:hover{background:#386d4f}.xl-tabs button[aria-pressed=true]{background:#f8faf9;color:#123e28;font-weight:650}
+.xl-commands{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;padding:.45rem .55rem;min-height:40px}.xl-commands[hidden]{display:none}.xl-commands button,.xl-commands select,.xl-commands input{background:#fff;color:#143625;border:1px solid #a0b2a6;border-radius:4px;padding:.38rem .52rem;font-size:.78rem;margin:0;min-height:34px;box-sizing:border-box}.xl-commands label{display:flex;align-items:center;gap:.35rem;font-size:.75rem;margin:0}.xl-commands input{width:64px;font-size:16px}.xl-commands button[aria-pressed=true]{background:#d0e9db;border-color:#31825a}
+#app-sheets .studio-formula{flex:none;background:#fcfdfc}#app-sheets .studio-formula output{min-width:4rem;background:#fff;border:1px solid #b8c7bd;border-radius:3px;padding:.28rem;color:#203c2d}
+#app-sheets .studio-grid-scroll{flex:1;max-height:calc(100dvh - 255px);min-height:175px;background:#fff}
+#app-sheets .studio-grid{font-family:system-ui,sans-serif;border-collapse:separate}
+#app-sheets .studio-grid input{min-height:0;height:100%;font-size:16px;font-family:system-ui,sans-serif;color:#202b25;box-sizing:border-box}
+#app-sheets .studio-grid input.xl-bold{font-weight:730}#app-sheets .studio-grid input.xl-fill{background:#f2e9a8}#app-sheets .studio-grid input.selection{border:2px solid #168450}
+#app-sheets .studio-grid :is(td,th){height:inherit}
+#app-sheets .studio-grid th{height:29px;background:#edf4ef;color:#315844}
+#app-sheets .studio-grid tbody th{height:inherit}
+#app-sheets .studio-grid td[hidden]{display:none}#app-sheets.xl-no-grid .studio-grid td{border-color:transparent}
+#app-sheets .studio-tabbar{background:#eef4ef;border-top:1px solid #b8cabb;margin-top:auto}
+#xlSheetTabs{display:flex;gap:.25rem;align-items:center;max-width:70%;overflow:auto;white-space:nowrap}
+#xlSheetTabs button[aria-pressed=true]{background:#fff;color:#09633e;font-weight:700}
+#xlBackstage{padding:1rem;color:#172c22;background:#f6fbf7;border:1px solid #7c9b88;border-radius:10px;max-width:min(500px,calc(100% - 30px));max-height:82vh;overflow:auto}
+#xlBackstage::backdrop{background:#0007}#xlBackstage h2{color:#176940;margin:0 0 .6rem}
+.xl-file-actions,#xlRecent{display:flex;flex-wrap:wrap;gap:.35rem}#xlBackstage button,#xlBackstage input,#xlBackstage select{color:#173529;background:#fff;border:1px solid #8da694;border-radius:5px;padding:.45rem .65rem;min-height:38px;font-size:16px}
+#xlSaveForm{border-top:1px solid #b8c9bd;margin-top:.8rem;padding-top:.65rem}
+#xlSaveForm label{display:flex;flex-direction:column;gap:.25rem;margin:.35rem 0}
+#xlSaveForm input,#xlSaveForm select{box-sizing:border-box;width:100%}
+#xlFileError{color:#9f2020;font-size:.8rem;margin:.25rem 0}
+#xlDesktopFiles .xl-file,#xlRecent .xl-file{display:inline-flex;flex-direction:column;align-items:center;gap:.24rem;min-width:85px;max-width:170px;overflow-wrap:anywhere;white-space:normal;font-size:.76rem}
+.xl-file-icon,.xl-explorer-icon{display:inline-grid!important;place-items:center;width:27px;height:30px;background:#18734a!important;color:white;font:bold 14px/1 system-ui;border-radius:3px;font-style:normal;box-shadow:inset -4px 0 #149865!important}.xl-explorer-icon{width:17px;height:20px;font-size:10px}
+#xlExplorerFiles[hidden],#xlSaveForm[hidden]{display:none!important}
+@media(max-width:600px){#app-sheets:not([hidden]){min-height:calc(100dvh - 58px)}.xl-title{padding:.35rem .48rem}.xl-title span:last-child{font-size:.67rem}.xl-tabs button{min-height:43px}.xl-commands button,.xl-commands select{min-height:41px}.xl-commands label{flex-wrap:wrap}#app-sheets .studio-grid-scroll{max-height:calc(100dvh - 245px)}}
+/* Override base workstation input chrome only inside the workbook. */
+#app-sheets .studio-grid .selection,
+#app-sheets .studio-grid input,
+#app-sheets #sheetFormula,
+#app-sheets .xl-commands input,
+#app-sheets .xl-commands select {
+ background:#fff!important;color:#17291f!important;border-radius:0!important;box-shadow:none!important;margin:0!important;
+}
+#app-sheets .studio-grid input{border:0!important;outline-offset:-2px!important;min-height:0!important;height:auto!important;line-height:1.25!important;padding:3px 5px!important;font-size:16px!important}
+#app-sheets .studio-grid input.xl-fill{background:#f2e9a8!important}
+#app-sheets .studio-grid input.selection{box-shadow:inset 0 0 0 2px #168450!important}
+#app-sheets #sheetFormula,#app-sheets .xl-commands input,#app-sheets .xl-commands select{border:1px solid #adbcaf!important;min-height:32px!important;padding:.32rem .45rem!important}
+#app-sheets #sheetFormula::placeholder{color:#586b5d!important}

@@ -14,7 +14,7 @@
   footer.prepend(start);footer.append(menu);
   const deskName=document.createElement('span');deskName.className='da-shell-name';deskName.textContent='AVIGHNA OS';
   footer.append(deskName);
-  const oldHead=files.querySelector('h2'), oldCopy=files.querySelector('p'), ledger=$('workspaceQA'), source=$('daNoteFiles');
+  const oldHead=files.querySelector('h2'), oldCopy=files.querySelector('p'), ledger=$('workspaceQA'), source=$('daNoteFiles'), workbookSource=$('xlExplorerFiles');
   const exports=['workspaceCSV','workspaceReport','workspaceSlide'].map($).filter(Boolean);
   const homeNames=['Home','Desktop','Downloads','Documents','Work files'];
   const shell=document.createElement('div');shell.className='da-explorer';
@@ -34,7 +34,7 @@
   const titles=[['orders.csv','CSV dataset'],['My Reports','Report history'],['Ledger audit slide','HTML export']];
   const originals=exports.map((action,i)=>({name:titles[i][0],type:titles[i][1],loc:'Work files',action}));
   for(const action of exports){action.hidden=true;action.setAttribute('aria-hidden','true');}
-  if(source)source.classList.add('dax-originals');
+  for(const repo of [source,workbookSource])if(repo)repo.classList.add('dax-originals');
   function render(){
     navBtns.forEach((b,i)=>b.setAttribute('aria-current',homeNames[i]===folder?'page':'false'));
     back.disabled=!history.length;crumb.textContent=folder==='Home'?'':' › '+folder;
@@ -44,12 +44,13 @@
     shell.dataset.view=view;
     shell.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(view===b.dataset.view)));
     const saved=source?[...source.querySelectorAll('button.da-note-file')].map(action=>({name:action.querySelector('span:not(.da-paper)')?.textContent||'Text document',type:'Text document',loc:action.querySelector('small')?.textContent||'Documents',action})): [];
-    const items=[...originals,...saved].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
+    const workbooks=workbookSource?[...workbookSource.querySelectorAll('button.xl-file')].map(action=>({name:action.dataset.fileName,type:'Excel workbook',loc:action.dataset.folder,action})):[];
+    const items=[...originals,...saved,...workbooks].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
     results.replaceChildren();
     for(const item of items){
       const row=button('',()=>item.action.click());row.className='dax-row';
       const icon=document.createElement('i');icon.className='dax-file-icon';icon.setAttribute('aria-hidden','true');
-      const name=document.createElement('strong');name.append(icon,document.createTextNode(item.name));
+      const name=document.createElement('strong');if(item.type==='Excel workbook'){icon.classList.add('xl-explorer-icon');icon.textContent='X';} name.append(icon,document.createTextNode(item.name));
       const type=document.createElement('span');type.textContent=item.type;
       const loc=document.createElement('span');loc.textContent=item.loc;
       row.append(name,type,loc);results.append(row);
@@ -59,6 +60,6 @@
     foot.value=items.length+(items.length===1?' item':' items');
   }
   search.oninput=render;
-  if(source)new MutationObserver(render).observe(source,{childList:true});
+  for(const repo of [source,workbookSource])if(repo)new MutationObserver(render).observe(repo,{childList:true});
   render();
 })();
