@@ -17,7 +17,7 @@
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify({draft,sent}));return true;}catch{display('Mail storage is full. This change is not saved after reload.');return false;}};
  const roster=new Map([...to.options].filter(v=>v.value).map(v=>[v.value,v.textContent]));
  const available=()=>compose.dataset.handoffAvailable==='true';
- const typeName={txt:'Text document',xlsx:'Excel workbook',slide:'Audit slide preview'};
+ const typeName={txt:'Text document',xlsx:'Excel workbook',docx:'Word document',slide:'Audit slide preview'};
  function auditSlide(){
    const name=$('slideTitle').value.trim();if(!name)return null;
    return {kind:'slide',id:'audit-slide',folder:'Work files',name:name+'.slide',title:name,body:$('slideNotes').value,evidence:$('slidePreviewEvidence').textContent,action:$('slideAction').selectedOptions[0]?.textContent||'',actionCode:$('slideAction').value};
@@ -26,7 +26,7 @@
   const slide=auditSlide();if(slide)draft.attachments.push(slide);
  }
  function files(){
-   return [...(window.AvighnaAnalystNotes?.mailFiles()||[]),...(window.AvighnaWorkbook?.mailFiles()||[]),auditSlide()].filter(Boolean);
+   return [...(window.AvighnaAnalystNotes?.mailFiles()||[]),...(window.AvighnaWorkbook?.mailFiles()||[]),...(window.AvighnaAnalystWord?.mailFiles()||[]),auditSlide()].filter(Boolean);
  }
  function currentRecord(){
    if(!draft)return;
@@ -63,6 +63,7 @@
    if(!viewer){viewer=node('dialog');viewer.className='sim-mail-picker sim-mail-preview';viewer.setAttribute('aria-label','Attachment preview');panel.append(viewer);}
    viewer.replaceChildren(node('h2',a.name),button('Close preview',()=>viewer.close()));
    if(a.kind==='txt')viewer.append(node('pre',a.body));
+   else if(a.kind==='docx')viewer.append(node('pre',a.plain||'This Word attachment has no plain-text preview. Save it to open it in Word.'));
    else if(a.kind==='slide'){const article=node('article');article.append(node('h3',a.title),node('p',a.evidence),node('p',a.action),node('p',a.body));viewer.append(article);}
    else if(a.kind==='xlsx'){
      const sheet=a.workbook?.cells?.[0];
@@ -78,8 +79,8 @@
    viewer.showModal();
  }
  function saveIncoming(a){
-   const name=a.kind==='txt'?window.AvighnaAnalystNotes?.mailSave(a):a.kind==='xlsx'?window.AvighnaWorkbook?.mailSave(a):null;
-   display(name?'Saved '+name+' in File Explorer → Downloads.':a.kind==='txt'||a.kind==='xlsx'?'Could not save the attachment to your virtual Downloads.':'This format has no Downloads adapter. You can preview it in Mail.');
+   const name=a.kind==='txt'?window.AvighnaAnalystNotes?.mailSave(a):a.kind==='xlsx'?window.AvighnaWorkbook?.mailSave(a):a.kind==='docx'?window.AvighnaAnalystWord?.mailSave(a):null;
+   display(name?'Saved '+name+' in File Explorer → Downloads.':a.kind==='txt'||a.kind==='xlsx'||a.kind==='docx'?'Could not save the attachment to your virtual Downloads.':'This format has no Downloads adapter. You can preview it in Mail.');
  }
  function read(entry){
    active=entry;const e=$('simMailRead');e.hidden=false;e.replaceChildren();
@@ -87,7 +88,7 @@
    if(entry.subject==='Your first shift'&&available())e.append(button('Write audit handoff',()=>openComposer('audit')));
    for(const file of entry.attachments||[]){
      const row=node('div');row.className='sim-mail-read-file';row.append(node('strong',file.name),button('Preview',()=>attachmentPreview(file)));
-     if(file.kind==='xlsx'||file.kind==='txt')row.append(button('Download to virtual Downloads',()=>saveIncoming(file)));
+     if(file.kind==='xlsx'||file.kind==='txt'||file.kind==='docx')row.append(button('Download to virtual Downloads',()=>saveIncoming(file)));
      e.append(row);
    }
  }

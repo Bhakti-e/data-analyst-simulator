@@ -49,7 +49,7 @@ window.AVFileShelf=(()=>{
   checkbox.setAttribute('aria-label','Select '+name);
   checkbox.checked=selected?.id===id&&selected?.kind===kind;
   checkbox.onchange=()=>select(checkbox.checked?record:null);
-  button.addEventListener('focus',()=>select(record));
+  button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))select(record);});
   holder.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-avighna-virtual-file',JSON.stringify(record));select(record);});
   selectLabel.append(checkbox);holder.append(button,selectLabel);
   if(contextual){const action=element('button','Move to Recycle Bin');action.type='button';action.className='da-bin-context';action.dataset.vkind=kind;action.dataset.vid=id;action.hidden=!checkbox.checked;action.setAttribute('aria-label','Move '+name+' to Recycle Bin');action.onclick=()=>trash(record);holder.append(action);}
