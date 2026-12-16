@@ -14,7 +14,7 @@
   footer.prepend(start);footer.append(menu);
   const deskName=document.createElement('span');deskName.className='da-shell-name';deskName.textContent='AVIGHNA OS';
   footer.append(deskName);
-  const oldHead=files.querySelector('h2'), oldCopy=files.querySelector('p'), ledger=$('workspaceQA'), source=$('daNoteFiles'), workbookSource=$('xlExplorerFiles'), wordSource=$('daWordExplorer');
+  const oldHead=files.querySelector('h2'), oldCopy=files.querySelector('p'), ledger=$('workspaceQA'), source=$('daNoteFiles'), workbookSource=$('xlExplorerFiles'), wordSource=$('daWordExplorer'), pptSource=$('dapExplorer');
   const exports=['workspaceCSV','workspaceReport','workspaceSlide'].map($).filter(Boolean);
   const homeNames=['Home','Desktop','Downloads','Documents','Work files'];
   const shell=document.createElement('div');shell.className='da-explorer';
@@ -31,10 +31,10 @@
   shell.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render();});
   const sourceLabel=button('Home',()=>go('Home'));address.append(sourceLabel);
   const crumb=document.createElement('span');address.append(crumb);
-  const titles=[['orders.csv','CSV dataset'],['My Reports','Report history'],['Ledger audit slide','HTML export']];
+  const titles=[['orders.csv','CSV dataset'],['My Reports','Report history'],['Ledger audit presentation','PowerPoint presentation']];
   const originals=exports.map((action,i)=>({name:titles[i][0],type:titles[i][1],loc:'Work files',action}));
   for(const action of exports){action.hidden=true;action.setAttribute('aria-hidden','true');}
-  for(const repo of [source,workbookSource,wordSource])if(repo)repo.classList.add('dax-originals');
+  for(const repo of [source,workbookSource,wordSource,pptSource])if(repo)repo.classList.add('dax-originals');
   function render(){
     navBtns.forEach((b,i)=>b.setAttribute('aria-current',homeNames[i]===folder?'page':'false'));
     back.disabled=!history.length;crumb.textContent=folder==='Home'?'':' › '+folder;
@@ -46,12 +46,13 @@
     const saved=source?[...source.querySelectorAll('button.da-note-file')].map(action=>({name:action.querySelector('span:not(.da-paper)')?.textContent||'Text document',type:'Text document',loc:action.querySelector('small')?.textContent||'Documents',action})): [];
     const workbooks=workbookSource?[...workbookSource.querySelectorAll('button.xl-file')].map(action=>({name:action.dataset.fileName,type:'Excel workbook',loc:action.dataset.folder,action})):[];
     const wordFiles=wordSource?[...wordSource.querySelectorAll('button.da-word-file')].map(action=>({name:action.dataset.fileName,type:'Word document',loc:action.dataset.folder,action})):[];
-    const items=[...originals,...saved,...workbooks,...wordFiles].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
+    const ppts=pptSource?[...pptSource.querySelectorAll('button.da-ppt-file')].map(action=>({name:action.dataset.fileName,type:'PowerPoint presentation',loc:action.dataset.folder,action})):[];
+    const items=[...originals,...saved,...workbooks,...wordFiles,...ppts].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
     results.replaceChildren();
     for(const item of items){
       const row=button('',()=>item.action.click());row.className='dax-row';
       const icon=document.createElement('i');icon.className='dax-file-icon';icon.setAttribute('aria-hidden','true');
-      const name=document.createElement('strong');if(item.type==='Excel workbook'){icon.classList.add('xl-explorer-icon');icon.textContent='X';} if(item.type==='Word document'){icon.classList.add('da-word-file-icon');icon.textContent='W';} name.append(icon,document.createTextNode(item.name));
+      const name=document.createElement('strong');if(item.type==='Excel workbook'){icon.classList.add('xl-explorer-icon');icon.textContent='X';} if(item.type==='Word document'){icon.classList.add('da-word-file-icon');icon.textContent='W';} if(item.type==='PowerPoint presentation'){icon.classList.add('dap-file-icon');icon.textContent='P';} name.append(icon,document.createTextNode(item.name));
       const type=document.createElement('span');type.textContent=item.type;
       const loc=document.createElement('span');loc.textContent=item.loc;
       row.append(name,type,loc);const shelf=window.AVFileShelf;
@@ -63,6 +64,6 @@
     foot.value=items.length+(items.length===1?' item':' items');
   }
   search.oninput=()=>{window.AVFileShelf.resetSelection();render();};
-  for(const repo of [source,workbookSource,wordSource])if(repo)new MutationObserver(render).observe(repo,{childList:true});
+  for(const repo of [source,workbookSource,wordSource,pptSource])if(repo)new MutationObserver(render).observe(repo,{childList:true});
   render();
 })();
