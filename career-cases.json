@@ -1,0 +1,535 @@
+[
+  {
+    "day": 4,
+    "title": "Agree on the KPI",
+    "problem": "March had 120 distinct completed orders, 9 distinct completed orders with a settled refund, and 13 settled refund events. Finance wants the share of completed orders with a settled refund. An order can have multiple partial refunds.",
+    "deliverable": "Write the numerator, denominator, reporting period and treatment of partial refunds.",
+    "tool": "Sheets",
+    "prompt": "What grain should this KPI use?",
+    "options": [
+      {
+        "label": "Use every settled refund event as a separate numerator row.",
+        "correct": false,
+        "feedback": "Check what happens when the same order appears twice."
+      },
+      {
+        "label": "Use one row per completed order and flag it if a refund settled.",
+        "correct": true,
+        "feedback": "Correct. The measure describes orders, not refund events."
+      },
+      {
+        "label": "Use the rupee value of refunds divided by the number of orders.",
+        "correct": false,
+        "feedback": "Check the units: this produces rupees per order, not a share."
+      }
+    ],
+    "from": "Ananya · Analytics Lead",
+    "measure": {
+      "label": "March refunded-order rate",
+      "answer": 7.5,
+      "unit": "%",
+      "tolerance": 0.01
+    },
+    "csv": "period,completed_orders,orders_with_settled_refund,settled_refund_events\nMarch,120,9,13"
+  },
+  {
+    "day": 5,
+    "title": "Find the join fan-out",
+    "problem": "Three tickets belong to O101 (two events) and O102 (one event). Completed orders are O101, O102 and O103. A left join from orders to tickets returns four rows.",
+    "deliverable": "Report the number of unique completed orders and recommend a join design that preserves that grain.",
+    "tool": "SQL",
+    "prompt": "How should the analyst join support data?",
+    "options": [
+      {
+        "label": "Summarize tickets by order ID before joining to the order ledger.",
+        "correct": true,
+        "feedback": "Correct. One summarized row per order prevents fan-out."
+      },
+      {
+        "label": "Switch the left join to an inner join.",
+        "correct": false,
+        "feedback": "Which order with no matching ticket would disappear?"
+      },
+      {
+        "label": "Keep four rows and divide the count by the number of channels.",
+        "correct": false,
+        "feedback": "The extra row is tied to a key, not the number of channels."
+      }
+    ],
+    "from": "Arjun · Developer",
+    "measure": {
+      "label": "Distinct completed orders",
+      "answer": 3,
+      "unit": "orders",
+      "tolerance": 0
+    },
+    "csv": "order_id,ticket_id\nO101,T1\nO101,T2\nO102,T3\nO103,"
+  },
+  {
+    "day": 6,
+    "title": "Quarantine unmatched IDs",
+    "problem": "In a cross-check of 200 refund events, 186 match exactly and 9 more match after trim and uppercase with a unique order ID. The remaining events are unmatched or ambiguous.",
+    "deliverable": "Compute how many need review and document the normalization rule.",
+    "tool": "SQL",
+    "prompt": "How do you handle the remaining events?",
+    "options": [
+      {
+        "label": "Join them by a similar-looking ID and proceed.",
+        "correct": false,
+        "feedback": "A near match does not prove that two records refer to the same order."
+      },
+      {
+        "label": "Delete unmatched events from the raw file.",
+        "correct": false,
+        "feedback": "Preserve original evidence and a record of unresolved rows."
+      },
+      {
+        "label": "Keep them in an exceptions table and tell the lead they are excluded pending review.",
+        "correct": true,
+        "feedback": "Correct. Known-safe fixes and uncertain matches are handled separately."
+      }
+    ],
+    "from": "Arjun · Developer",
+    "measure": {
+      "label": "Events needing review",
+      "answer": 5,
+      "unit": "events",
+      "tolerance": 0
+    },
+    "csv": "match_status,event_count\nExact,186\nUnique after normalization,9\nUnmatched or ambiguous,5"
+  },
+  {
+    "day": 7,
+    "title": "Separate blank from zero",
+    "problem": "Five settled-refund records show amounts ₹100, blank, ₹80, ₹0 and blank. Zero is a documented amount; blank means the amount was not provided.",
+    "deliverable": "Report the known total and clearly mark missingness.",
+    "tool": "Sheets",
+    "prompt": "Which analysis rule should you apply?",
+    "options": [
+      {
+        "label": "Convert blanks to zero so they look complete.",
+        "correct": false,
+        "feedback": "Zero already has a distinct meaning."
+      },
+      {
+        "label": "Sum recorded amounts, retain genuine zero, and report two missing amounts separately.",
+        "correct": true,
+        "feedback": "Correct. The sum describes known amounts and does not hide missingness."
+      },
+      {
+        "label": "Drop all rows whose amount is blank or zero, then report there were only two records.",
+        "correct": false,
+        "feedback": "That would hide both a legitimate zero and the missing-data problem."
+      }
+    ],
+    "from": "Vikram · Senior Analyst",
+    "measure": {
+      "label": "Known settled refund total",
+      "answer": 180,
+      "unit": "INR",
+      "tolerance": 0
+    },
+    "csv": "refund_id,amount\nR1,100\nR2,\nR3,80\nR4,0\nR5,"
+  },
+  {
+    "day": 8,
+    "title": "Build the regional dashboard",
+    "problem": "North settled refunds: 12 of 240 completed orders. West: 18 of 600. Both come from the same completed month and use the same KPI definition.",
+    "deliverable": "Propose the default chart and explain which region has the higher rate.",
+    "tool": "Power BI",
+    "prompt": "What should the main comparison show?",
+    "options": [
+      {
+        "label": "Show settled refund counts only and call West the higher-risk region.",
+        "correct": false,
+        "feedback": "Count and risk are not interchangeable when exposure differs."
+      },
+      {
+        "label": "Average both regional counts together and show only the result.",
+        "correct": false,
+        "feedback": "A single count hides different completed-order volumes."
+      },
+      {
+        "label": "Show refunded-order rates by region with completed-order counts as context.",
+        "correct": true,
+        "feedback": "Correct. Rates compare the share of completed orders across regions."
+      }
+    ],
+    "from": "Ananya · Analytics Lead",
+    "measure": {
+      "label": "North refunded-order rate",
+      "answer": 5,
+      "unit": "%",
+      "tolerance": 0.01
+    },
+    "csv": "region,refunded_orders,completed_orders\nNorth,12,240\nWest,18,600"
+  },
+  {
+    "day": 9,
+    "title": "Read the refund spike",
+    "problem": "Previous comparable promo week: 48 refunded orders out of 800. Current promo week: 60 out of 1,000. Both windows are complete. A manager called the 12 extra refunds a quality problem.",
+    "deliverable": "Report the rate change in percentage points and a sensible next breakdown.",
+    "tool": "Power BI",
+    "prompt": "What can you conclude?",
+    "options": [
+      {
+        "label": "Refund count went up, but the rate is unchanged. Check product/channel mix before claiming a quality problem.",
+        "correct": true,
+        "feedback": "Correct. The volume change does not show an overall rate deterioration."
+      },
+      {
+        "label": "Quality worsened by 12 percentage points.",
+        "correct": false,
+        "feedback": "A difference in event counts is not a difference in rates."
+      },
+      {
+        "label": "The promotion caused refund rates to improve.",
+        "correct": false,
+        "feedback": "A comparison of two periods alone cannot demonstrate causation."
+      }
+    ],
+    "from": "Vikram · Senior Analyst",
+    "measure": {
+      "label": "Current minus prior rate",
+      "answer": 0,
+      "unit": "percentage points",
+      "tolerance": 0.01
+    },
+    "csv": "window,refunded_orders,completed_orders\nPrior promo,48,800\nCurrent promo,60,1000"
+  },
+  {
+    "day": 10,
+    "title": "Check before the Monday refresh",
+    "problem": "It is Monday 10:00 IST. The dashboard should be no more than four hours behind. The latest successfully loaded timestamp is Sunday 19:00 IST. Import completed rows only through that time.",
+    "deliverable": "Calculate pipeline lag and write a short status update for stakeholders.",
+    "tool": "Mail",
+    "prompt": "What should go in the status message?",
+    "options": [
+      {
+        "label": "Say the dashboard is current because the chart loads.",
+        "correct": false,
+        "feedback": "A functioning chart is not proof of a fresh data load."
+      },
+      {
+        "label": "Mark the dashboard stale, name the cutoff, and ask engineering to investigate the missed refresh.",
+        "correct": true,
+        "feedback": "Correct. Readers can see the exact boundary and understand the limitation."
+      },
+      {
+        "label": "Hide the timestamp and tell everyone to estimate missing activity.",
+        "correct": false,
+        "feedback": "Readers need the freshness flag to avoid making unsupported decisions."
+      }
+    ],
+    "from": "Arjun · Developer",
+    "measure": {
+      "label": "Monday pipeline lag",
+      "answer": 15,
+      "unit": "hours",
+      "tolerance": 0
+    },
+    "csv": "event,local_timestamp\nLatest successful load,Sunday 19:00 IST\nReview time,Monday 10:00 IST"
+  },
+  {
+    "day": 11,
+    "title": "Sample without cherry-picking",
+    "problem": "There are 120 online and 80 store refunds. QA can review 20. The aim is a proportional sample with randomized selection from each channel, not a high-risk spot check.",
+    "deliverable": "State the online quota and describe a repeatable random selection plan.",
+    "tool": "Sheets",
+    "prompt": "How should you draw the sample?",
+    "options": [
+      {
+        "label": "Pick the first 20 online rows, because that queue is larger.",
+        "correct": false,
+        "feedback": "Which channel would this approach leave out?"
+      },
+      {
+        "label": "Take 10 largest refund amounts from each channel.",
+        "correct": false,
+        "feedback": "Large cases are useful for targeted checks but not for this sample goal."
+      },
+      {
+        "label": "Allocate the sample by channel share, then draw randomly within each channel.",
+        "correct": true,
+        "feedback": "Correct. This matches the stated sampling design."
+      }
+    ],
+    "from": "Isha · Test Engineer",
+    "measure": {
+      "label": "Online cases in the sample",
+      "answer": 12,
+      "unit": "cases",
+      "tolerance": 0
+    },
+    "csv": "channel,refund_count\nOnline,120\nStore,80"
+  },
+  {
+    "day": 12,
+    "title": "Tie totals back to Finance",
+    "problem": "Finance control total is ₹10,000. Your processed rows total ₹9,930. Two records for ₹40 and ₹30 appear in Finance but are flagged pending in your extract. The date cutoff is the same but settlement statuses may differ.",
+    "deliverable": "Record the reconciliation gap and the evidence you need before calling it explained.",
+    "tool": "SQL",
+    "prompt": "What is the next QA step?",
+    "options": [
+      {
+        "label": "Add an adjustment row so the numbers match.",
+        "correct": false,
+        "feedback": "An unexplained adjustment hides the underlying discrepancy."
+      },
+      {
+        "label": "Compare status rules and confirm both record IDs and amounts with Finance before documenting the bridge.",
+        "correct": true,
+        "feedback": "Correct. A matching amount suggests a hypothesis, not proof of scope."
+      },
+      {
+        "label": "Report the smaller total as correct because the dashboard generated it.",
+        "correct": false,
+        "feedback": "A dashboard result does not override the reconciliation check."
+      }
+    ],
+    "from": "Isha · Test Engineer",
+    "measure": {
+      "label": "Finance less processed total",
+      "answer": 70,
+      "unit": "INR",
+      "tolerance": 0
+    },
+    "csv": "line,amount,status\nFinance control total,10000,Included\nProcessed total,9930,Included\nPending A,40,Pending\nPending B,30,Pending"
+  },
+  {
+    "day": 13,
+    "title": "Push back on a causal claim",
+    "problem": "West’s monthly rate rose from 3% to 4%. During the same period, the share of electronics orders rose from 15% to 35%. We do not yet have refund rates within each product category.",
+    "deliverable": "Write two sentences for Operations: a defensible claim and the next cut of data.",
+    "tool": "Mail",
+    "prompt": "How should you respond to “West staff caused this”?",
+    "options": [
+      {
+        "label": "State the observed rise, flag product mix as a plausible factor, and compare within like-for-like categories.",
+        "correct": true,
+        "feedback": "Correct. This neither blames staff nor assumes the alternative explanation is true."
+      },
+      {
+        "label": "Blame staff because the rate went up after the roster changed.",
+        "correct": false,
+        "feedback": "Timing alone does not establish the cause."
+      },
+      {
+        "label": "Say electronics definitely caused the increase.",
+        "correct": false,
+        "feedback": "The category-specific rates needed to evaluate this claim are missing."
+      }
+    ],
+    "from": "Ananya · Analytics Lead"
+  },
+  {
+    "day": 14,
+    "title": "Protect the customer fields",
+    "problem": "Operations asked for an emailed list of suspected duplicate refunds. The ledger has customer names, phone numbers, bank references, case IDs and reason codes. The approved internal team already has a case system that resolves case IDs.",
+    "deliverable": "Draft a minimized handoff and explain which details are omitted.",
+    "tool": "Mail",
+    "prompt": "What should the attachment contain?",
+    "options": [
+      {
+        "label": "Send the full ledger to everyone in Operations for convenience.",
+        "correct": false,
+        "feedback": "That would disclose fields not needed to investigate the cases."
+      },
+      {
+        "label": "Send only needed case IDs, finding categories and relevant amounts to the authorized reviewer.",
+        "correct": true,
+        "feedback": "Correct. Reviewers can investigate in the approved system without moving raw contact data."
+      },
+      {
+        "label": "Replace names with initials but keep phones and bank references for context.",
+        "correct": false,
+        "feedback": "Removing names alone does not make customer information safe to share."
+      }
+    ],
+    "from": "Vikram · Senior Analyst"
+  },
+  {
+    "day": 15,
+    "title": "Correct a misleading metric",
+    "problem": "Your slide says “refunds are 2.4%” without defining it. The numerator is ₹12,000 in settled refund value. The denominator is ₹500,000 in gross completed-order value for the same period.",
+    "deliverable": "Rewrite the KPI label for a nontechnical audience and explain why it is not the percentage of customers refunded.",
+    "tool": "PowerPoint",
+    "prompt": "Which title is accurate?",
+    "options": [
+      {
+        "label": "2.4% of customers requested a refund.",
+        "correct": false,
+        "feedback": "No customer-level counts appear in the inputs."
+      },
+      {
+        "label": "Refund processing got 2.4% faster.",
+        "correct": false,
+        "feedback": "The calculation measures value, not elapsed time."
+      },
+      {
+        "label": "Settled refund value as a share of gross completed-order value: 2.4%.",
+        "correct": true,
+        "feedback": "Correct. Both the numerator and denominator are monetary."
+      }
+    ],
+    "from": "Ananya · Analytics Lead",
+    "measure": {
+      "label": "Settled refund value share",
+      "answer": 2.4,
+      "unit": "%",
+      "tolerance": 0.01
+    },
+    "csv": "measure,amount_inr\nSettled refund value,12000\nGross completed order value,500000"
+  },
+  {
+    "day": 16,
+    "title": "Establish a severity threshold",
+    "problem": "A documented quality standard says a daily extract is blocked if more than 0.5% of records have invalid IDs. Today 11 out of 2,000 records have invalid IDs.",
+    "deliverable": "Calculate the error rate and document whether to block the release.",
+    "tool": "Sheets",
+    "prompt": "What release decision follows the stated policy?",
+    "options": [
+      {
+        "label": "Release because fewer than 20 records are affected.",
+        "correct": false,
+        "feedback": "The documented rule is a percentage, not an absolute count."
+      },
+      {
+        "label": "Block the release, log the exception count, and request a corrected extract.",
+        "correct": true,
+        "feedback": "Correct. This applies the published limit instead of substituting a new one."
+      },
+      {
+        "label": "Remove the bad records silently and release.",
+        "correct": false,
+        "feedback": "That would hide a failure and change the reporting population."
+      }
+    ],
+    "from": "Isha · Test Engineer",
+    "measure": {
+      "label": "Invalid ID rate",
+      "answer": 0.55,
+      "unit": "%",
+      "tolerance": 0.001
+    },
+    "csv": "extract,total_rows,invalid_ids\nToday,2000,11"
+  },
+  {
+    "day": 17,
+    "title": "Handle a late arrival",
+    "problem": "The published March file is version 1. Two qualifying March refunds settled before cutoff but landed during April replay, totals ₹250 and ₹150. The dashboard is already in a leadership deck and its policy allows traceable corrections.",
+    "deliverable": "Calculate the increase and draft a restatement note with date and version.",
+    "tool": "Word",
+    "prompt": "How should you apply the correction?",
+    "options": [
+      {
+        "label": "Publish v2 with the prior figure, adjustment and reason; notify affected readers.",
+        "correct": true,
+        "feedback": "Correct. A traceable restatement preserves both auditability and the corrected figure."
+      },
+      {
+        "label": "Edit the published March figure silently in place.",
+        "correct": false,
+        "feedback": "Readers lose a reliable record of which number they used."
+      },
+      {
+        "label": "Put both refunds into April regardless of the documented reporting rule.",
+        "correct": false,
+        "feedback": "Arrival time does not change the assigned reporting period in this scenario."
+      }
+    ],
+    "from": "Arjun · Developer",
+    "measure": {
+      "label": "March restatement increase",
+      "answer": 400,
+      "unit": "INR",
+      "tolerance": 0
+    },
+    "csv": "refund_id,amount_inr,settled_before_cutoff,landed\nA,250,yes,April\nB,150,yes,April"
+  },
+  {
+    "day": 18,
+    "title": "Measure operational workload",
+    "problem": "The month has 80 refunded orders: 20 took more than 48 hours between request and settled timestamps. Five other refunded orders have missing settled timestamps; none of those five are included in the 20. The KPI uses only complete timestamps.",
+    "deliverable": "Compute the share missing the service target and state that the five incomplete records are excluded.",
+    "tool": "SQL",
+    "prompt": "What population belongs in the main KPI?",
+    "options": [
+      {
+        "label": "Use all 80 and assume missing durations met the service target.",
+        "correct": false,
+        "feedback": "An absent timestamp cannot establish whether the target was met."
+      },
+      {
+        "label": "Count incomplete durations as confirmed breaches.",
+        "correct": false,
+        "feedback": "Missing data is an exception category, not a measured duration."
+      },
+      {
+        "label": "Use the 75 complete cases, and report five missing timestamps separately.",
+        "correct": true,
+        "feedback": "Correct. The denominator matches the stated KPI while missingness remains visible."
+      }
+    ],
+    "from": "Vikram · Senior Analyst",
+    "measure": {
+      "label": "Complete-case share over 48 hours",
+      "answer": 26.6667,
+      "unit": "%",
+      "tolerance": 0.02
+    },
+    "csv": "cohort,refunded_orders\nComplete over 48h,20\nComplete within 48h,55\nMissing settled timestamps,5"
+  },
+  {
+    "day": 19,
+    "title": "Test the handoff",
+    "problem": "A reviewer needs to rerun your audit. Your folder has a dated CSV snapshot, a query, a KPI definition and a signed-off reconciliation note, but your draft handoff says only “Results look correct.”",
+    "deliverable": "Write the minimum run order, expected result and location of validation evidence.",
+    "tool": "Word",
+    "prompt": "What makes the handoff reproducible?",
+    "options": [
+      {
+        "label": "Attach only a screenshot showing the final chart.",
+        "correct": false,
+        "feedback": "A screenshot cannot reproduce the calculation or identify the input version."
+      },
+      {
+        "label": "Name the input version and query, expected checks, known exceptions and owner/contact.",
+        "correct": true,
+        "feedback": "Correct. Another analyst can rerun the work and investigate differences."
+      },
+      {
+        "label": "Send a raw data dump and let the reviewer infer the logic.",
+        "correct": false,
+        "feedback": "That shifts work to the reviewer and doesn’t document the intended procedure."
+      }
+    ],
+    "from": "Isha · Test Engineer"
+  },
+  {
+    "day": 20,
+    "title": "Close the refunds project",
+    "problem": "QA approved March figures after the reconciliation and the v2 update. The dashboard now shows source cutoff. One open issue remains: 5 older cases lack settled timestamps and were excluded from the duration KPI. Operations needs a concise final decision.",
+    "deliverable": "Draft a final handoff that separates released findings, limitations and an action owner.",
+    "tool": "Mail",
+    "prompt": "What can you tell Operations at project close?",
+    "options": [
+      {
+        "label": "Say all metrics are complete and delete the exception list.",
+        "correct": false,
+        "feedback": "An unresolved data limitation needs an owner and a record."
+      },
+      {
+        "label": "Send the approved version and definition, disclose the five exclusions, and agree who tracks resolution.",
+        "correct": true,
+        "feedback": "Correct. This closes the work without overstating data quality."
+      },
+      {
+        "label": "Withhold every approved figure until every historical record is repaired.",
+        "correct": false,
+        "feedback": "Treat the approved dashboard and a separately disclosed limitation as different decisions."
+      }
+    ],
+    "from": "Ananya · Analytics Lead"
+  }
+]

@@ -49,7 +49,7 @@
 #daCode .dv-breadcrumb{justify-content:space-between;flex-wrap:wrap;min-height:33px;padding:5px 9px;border-bottom:1px solid var(--dv-line);font-size:12px;color:#b8b8b8}
 #daCodeExercise,#daCode .dv-language-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
 #daCodeExercise button{min-height:29px;padding:3px 7px;border:1px solid #464649;background:#262628;color:#dedede;border-radius:4px}
-#daCodeExercise #run{background:#165575;color:#fff}
+#daCodeExercise #run,#daRunCareerSql{background:#165575;color:#fff}
 #daCodeExercise #run:hover{background:#206e94}
 #daCodeMount .cm-editor{height:clamp(330px,58vh,850px);font:14px/1.55 Consolas,ui-monospace,monospace;background:#151516}
 #daCodeMount .cm-gutters{background:#151516;border-right:1px solid #282828;color:#afb3b7}
