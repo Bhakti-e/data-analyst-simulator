@@ -1,0 +1,17 @@
+#app-prep{background:#f2f7f5;color:#12302a}
+#app-prep .dp-title{display:flex;flex-wrap:wrap;gap:12px;padding:12px;background:#154e42;color:#fff}
+#app-prep .dp-ribbon{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#e7f2ee}
+#app-prep .dp-ribbon label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-weight:600}
+#app-prep input{max-width:210px}
+#app-prep .dp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,240px);gap:12px;padding:12px}
+#app-prep .dp-table{overflow:auto;max-height:48vh}
+#app-prep table{width:100%;border-collapse:collapse;background:white}
+#app-prep th,#app-prep td{padding:8px;border:1px solid #b4d0c6;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+#app-prep th{position:sticky;top:0;background:#d5e9df}
+#app-prep aside{background:white;padding:8px;border:1px solid #b4d0c6}
+#app-prep ol{max-height:220px;overflow:auto;padding-left:20px}
+#app-prep button{min-height:42px}
+#app-prep [aria-current=step]{outline:2px solid #246958}
+#dp-status{margin:12px;font-weight:600}
+@media(max-width:640px){#app-prep .dp-layout{grid-template-columns:minmax(0,1fr)}}
+#app-prep aside{position:static;inset:auto;width:auto;max-height:none;overflow:visible;box-shadow:none;border-radius:0}
