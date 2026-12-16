@@ -90,3 +90,29 @@
 @media(max-width:610px){#app-docs .writer-app-bar input{font-size:16px}#app-docs .writer-ribbon-tabs button{min-height:42px}#app-docs .writer-backstage .da-writer-file-nav button{min-height:42px}}
 #app-docs .writer-app-bar,#app-docs #devPickerForm>header{position:static;inset:auto;z-index:auto;letter-spacing:normal}
 #app-docs :is(.writer-app-bar,.writer-ribbon-tabs,.writer-ribbon,.da-writer-file-nav) :is(button,input,select){scroll-margin-top:80px}
+
+/* Edit one continuous document across fixed-ratio sheets. */
+#devWriterDraft .writer-pages{--page-ratio:210 / 297;--page-cap:794px;--mark-margin:11.9%;container-type:inline-size;max-width:calc(var(--page-cap) * var(--document-zoom,1));width:100%;margin:auto;outline:none}
+#devWriterDraft .writer-pages[data-paper=letter]{--page-ratio:8.5 / 11;--page-cap:816px}
+#devWriterDraft .writer-pages[data-margin=narrow]{--mark-margin:6%}
+#devWriterDraft .writer-pages[data-margin=wide]{--mark-margin:16%}
+#app-docs #devWriterEdit>.writer-page{width:100%;margin:0 0 17px;min-height:0;height:calc(100cqw / (var(--page-ratio)));aspect-ratio:var(--page-ratio);overflow:hidden;padding:min(var(--mark-margin),12cqw) var(--mark-margin);font:clamp(12px,2.1cqw,calc(16px * var(--document-zoom,1)))/1.45 Georgia,serif;display:flow-root;box-sizing:border-box}
+#app-docs #devWriterEdit[data-margin=wide]>.writer-page{padding-block:16%}
+#app-docs #devWriterEdit>.writer-page :is(p,div,blockquote){margin:0}
+#app-docs #devWriterEdit>.writer-page :is(h1,h2,h3,ol,ul){margin-top:0;margin-bottom:.35em}
+#app-docs #devWriterEdit>.writer-page:last-child{margin-bottom:0}
+#app-docs #devWriterEdit>.writer-page:empty::before{content:none}
+#app-docs #devWriterEdit [data-word-caret]{display:none}
+#devWriterDraft .writer-app-bar{min-height:27px;padding-block:1px}
+#app-docs .writer-app-bar input,#app-docs .writer-app-bar button{height:24px;min-height:24px}
+#app-docs .writer-ribbon-tabs{padding-block:0}
+#app-docs .writer-ribbon-tabs button{min-height:26px;padding-block:2px}
+#app-docs .writer-ribbon{display:flex;flex-wrap:nowrap;min-height:0;padding:2px 8px;overflow-x:auto;scrollbar-width:thin}
+#app-docs .writer-group{padding:1px 5px;gap:1px;flex:none}
+#app-docs .writer-group>div{flex-wrap:nowrap}
+#devWriterDraft .writer-group :is(button,select){min-height:23px;height:23px;line-height:1.1;padding:2px 5px}
+#devWriterDraft .writer-group small{font-size:9px;line-height:1.15}
+@media(max-width:610px){#app-docs .writer-ribbon-tabs button{min-height:31px}#app-docs .writer-group :is(button,select){min-height:30px;height:30px}#devWriterFooter small{max-width:135px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+#app-docs #devWriterTools [data-format]{min-width:25px;display:inline-grid;place-items:center;font-size:.86rem}
+#app-docs #devWriterTools :is([data-format=undo],[data-format=redo]){font-size:1.01rem}
+#app-docs .writer-pages:not(:focus-within)>.writer-page:only-child:has(>p:only-child>br:only-child):not(:has(>p> :not(br)))::before{content:"Start writing here…";position:absolute;color:#667b93;pointer-events:none}
