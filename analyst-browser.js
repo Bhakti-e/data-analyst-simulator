@@ -3,18 +3,21 @@
   const panel=document.querySelector('#app-browser');
   if(!panel)return;
   const catalog=[
-    {title:'Work Coach · Simulation',terms:['chatgpt','chat gpt','gpt','work coach','analytics coach'],summary:'Ask the local analyst coach about your current work. This is not ChatGPT and does not connect to an online AI service.',coach:true},
+    {title:'ChatGPT · Simulation',terms:['chatgpt','chat gpt','gpt','work coach','analytics coach'],summary:'Ask the local analyst coach about your current work. Scripted replies only, not an OpenAI service.',coach:true},
     {title:'Power BI practice · simulation',terms:['power bi','powerbi','dashboard','dashboard studio','charts','visualization','visualisation','reporting'],summary:'Build and filter charts with practice data or pasted CSV in Dashboard Studio.',body:'Choose a data source, group rows by a category, then select a measure to compare. Check the resulting bar chart against the source rows before using it as evidence.',app:'reporting',label:'Open Power BI practice'},
     {title:'Power BI download · unavailable here',terms:['power bi','powerbi','software downloads','install powerbi','install power bi'],summary:'This training browser cannot download or install real software. Use the built-in practice instead.',body:'No software is installed on your device. The practice app opens from this workstation and lets you build charts, apply filters and explore sample data.',app:'reporting',label:'Open Power BI practice'},
-    {title:'SQL / Python workbook',terms:['sql','python','query','duplicate rows','data cleaning','pandas','refunds'],summary:'Find the code editor and learn how the workspace checks results.',body:'Open your assigned dataset. Run a small query first to understand the table and then compare a normal run with a check on changed input. Keep evidence for your handoff.',app:'analysis',label:'Open SQL / Python'},
+    {title:'VS Code practice · SQL and Python',terms:['sql','python','vs code','code editor','query','duplicate rows','data cleaning','pandas','refunds'],summary:'Find the code editor and learn how the workspace checks results.',body:'Open your assigned dataset. Run a small query first to understand the table and then compare a normal run with a check on changed input. Keep evidence for your handoff.',app:'analysis',label:'Open SQL / Python practice'},
     {title:'Refunds spreadsheet',terms:['excel','spreadsheet','sheets','workbook','formula','csv'],summary:'Edit cells, use practice formulas and compare results in Sheets.',body:'Select a cell to edit its contents in the formula bar. This training workbook supports cell references, basic arithmetic and common aggregates such as SUM and AVERAGE.',app:'sheets',label:'Open Sheets'},
-    {title:'Analyst presentation guide',terms:['powerpoint','power point','presentation','slides','slide','briefing'],summary:'Create a handoff slide that connects your recommendation to evidence.',body:'Choose a layout and state your finding clearly. Use the result you verified in your workbook, then explain what action you recommend and why.',app:'slides',label:'Open Slides'}
+    {title:'Analyst presentation guide',terms:['powerpoint','power point','presentation','slides','slide','briefing'],summary:'Create a handoff slide that connects your recommendation to evidence.',body:'Choose a layout and state your finding clearly. Use the result you verified in your workbook, then explain what action you recommend and why.',app:'slides',label:'Open PowerPoint practice'},
+    {title:'Word practice · analyst reports',terms:['word','docx','word processor','memo','write a report'],summary:'Draft and save a local .docx report in the simulated Word app.',body:'State the question, summarize the result and record the decision or next step. In File, choose Save As to name the report inside this game.',app:'docs',label:'Open Word practice'},
+    {title:'Mail practice · analyst handoff',terms:['mail','email','handoff','attachment','attach','inbox','send to vikram'],summary:'Attach a saved work file to simulated Mail and send it to a fictional colleague.',body:'Open Mail, write a subject and a brief explanation, then use the paperclip to browse in-game files. Check Sent for your message or Inbox for reviewer feedback.',app:'mail',label:'Open Mail practice'},
+    {title:'File Explorer · training files',terms:['file explorer','downloads','documents','dataset location','datasets'],summary:'Browse this game’s training and saved files.',body:'Open Downloads for summaries saved by Dashboard Studio, or Work files for the ledger and assignment materials. This does not access your device folders.',app:'files',label:'Open File Explorer'}
   ];
-  const topics=[['Work Coach','ChatGPT'],['Power BI practice','Power BI'],['Power BI download','Download Power BI'],['Build a chart','How do I build a chart?'],['Run a SQL query','How do I run a SQL query?']];
+  const topics=[['ChatGPT · Simulation','ChatGPT'],['Power BI practice','Power BI'],['Power BI download','Download Power BI'],['Build a chart','How do I build a chart?'],['Run a SQL query','How do I run a SQL query?']];
   panel.innerHTML=`<div class="dab-tabbar"><div class="dab-tabs" aria-label="Browser tabs"></div><button type="button" class="dab-newtab" aria-label="New tab">＋</button></div>
     <div class="dab-toolbar"><button type="button" class="dab-back" aria-label="Back">‹</button><button type="button" class="dab-next" aria-label="Forward">›</button><button type="button" class="dab-home" aria-label="Browser home">⌂</button>
     <form class="dab-address"><label class="dab-sr" for="daBrowserAddress">Address and search bar</label><input id="daBrowserAddress" type="search" maxlength="240" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search training resources or enter an address"><button type="submit" aria-label="Search from address bar">↵</button></form><span class="dab-badge">Training browser</span></div>
-    <div class="dab-body"></div><p class="dab-foot">In-game resources only. No real websites, sign-ins or software downloads.</p>`;
+    <div class="dab-body"></div><p class="dab-foot">Training resources and optional Wikipedia lookup. No external website navigation, sign-ins or software downloads.</p>`;
   const $=s=>panel.querySelector(s), tabs=$('.dab-tabs'), body=$('.dab-body'), address=$('#daBrowserAddress');
   const empty=()=>({kind:'home'}), newState=()=>({pages:[empty()],i:0});
   let active=0;const states=[newState()];
@@ -60,7 +63,7 @@
   }
   function coachScreen(cur){
     const form=node('form'), prompt=node('input');prompt.type='text';prompt.maxLength=400;prompt.autocomplete='off';prompt.placeholder='Ask an analyst-work question';
-    prompt.setAttribute('aria-label','Message Work Coach');
+    prompt.setAttribute('aria-label','Message the simulated assistant');
     form.className='dab-coach-compose';
     const submit=node('button','Send');submit.type='submit';
     const area=node('section');area.className='dab-coach';
@@ -71,7 +74,7 @@
       turn.append(node('strong',name),node('p',message));turns.append(turn);
     }
     function meter(){const remaining=limit-useQuota().count;status.textContent=remaining?remaining+' of '+limit+' guided replies left today':'Daily free practice limit reached. Come back tomorrow; paid access isn’t available in this playtest.';submit.disabled=!remaining;prompt.disabled=!remaining;}
-    add('Work Coach','I can guide you through analyst work in this simulator. Ask about SQL, Sheets, charts, or your handoff. I won’t do the assignment for you.');
+    add('ChatGPT · Simulation','I can guide you through analyst work in this simulator. Ask about SQL, Sheets, charts, or your handoff. I won’t do the assignment for you.');
     cur.turns.forEach(t=>add(...t));
     form.onsubmit=e=>{
       e.preventDefault();
@@ -81,14 +84,14 @@
       const response=answer(message);
       if(response){current.count++;try{localStorage.setItem(quotaKey,JSON.stringify(current));}catch{}}
       const reply=response||'I only cover analyst work inside this simulator. Ask about SQL, Sheets, Power BI practice, Python, or a work handoff.';
-      for(const turn of [['You',message],['Work Coach',reply]]){cur.turns.push(turn);add(...turn);}
+      for(const turn of [['You',message],['ChatGPT · Simulation',reply]]){cur.turns.push(turn);add(...turn);}
       if(cur.turns.length>28){cur.turns.splice(0,2);turns.removeChild(turns.children[1]);turns.removeChild(turns.children[1]);}
       prompt.value='';meter();
       turns.scrollTop=turns.scrollHeight;
       if(!prompt.disabled)prompt.focus();
     };
     form.append(prompt,submit);
-    area.append(node('h2','Work Coach · Simulation'),node('p','Local guided replies for your Analyst role. Not ChatGPT. This conversation stays in this tab and clears when you close it or reload.'),status,turns,form);
+    area.append(node('h2','ChatGPT · Simulation'),node('p','Scripted Analyst practice, not OpenAI’s ChatGPT service. This conversation stays in this tab and clears when you close it or reload.'),status,turns,form);
     meter();body.append(area);
     turns.scrollTop=turns.scrollHeight;
   }
@@ -112,7 +115,7 @@
       const main=node('div');main.className='dab-welcome';
       const mark=node('span','◉');mark.className='dab-mark';mark.setAttribute('aria-hidden','true');
       const title=node('h2','Training search');
-      const hint=node('p','Search the resources available inside your workstation.');
+      const hint=node('p','Find workstation resources or choose to look up a topic on Wikipedia.');
       const form=node('form');form.className='dab-main-search';
       const field=node('input');field.type='search';field.maxLength=240;field.autocomplete='off';field.spellcheck=false;field.placeholder='Search training resources';field.setAttribute('aria-label','Search training resources');
       const submit=node('button','Search');submit.type='submit';form.onsubmit=e=>{e.preventDefault();search(field.value);};
@@ -137,6 +140,12 @@
         const card=node('article');
         card.append(node('small','AVIGHNA TRAINING RESOURCE'),button(item.title,()=>push(item.coach?{kind:'coach',q:current.q,title:item.title,turns:[]}:{kind:'article',q:current.q,item,title:item.title}),'dab-result-link'),node('p',item.summary));
         section.append(card);
+      }
+      const reference=window.AvighnaBrowserReference;
+      if(reference?.blocked(current.q)){
+        const notice=node('p','Software and file downloads are blocked in this browser. The practice tools above are available inside the game.');notice.className='dab-guide';section.append(notice);
+      }else if(reference){
+        reference.offer(section,current.q,()=>page()===current&&section.isConnected&&!panel.hidden);
       }
       body.append(section);
     }
