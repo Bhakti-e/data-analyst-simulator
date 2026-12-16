@@ -18,7 +18,7 @@
   const exports=['workspaceCSV','workspaceReport','workspaceSlide'].map($).filter(Boolean);
   const homeNames=['Home','Desktop','Downloads','Documents','Work files'];
   const shell=document.createElement('div');shell.className='da-explorer';
-  shell.innerHTML='<div class="dax-title"><span aria-hidden="true">▰</span> File Explorer</div><div class="dax-bar"><button type="button" data-explorer-back aria-label="Back to previous folder">‹</button><div class="dax-address" aria-label="Current folder"></div><label><span class="dax-sr">Search current folder</span><input type="search" placeholder="Search Home"></label></div><div class="dax-layout"><div class="dax-nav" role="navigation" aria-label="Virtual folders"></div><div class="dax-content"><h2>Home</h2><div class="dax-control"><button type="button" data-file-delete disabled>Delete selected file</button><button type="button" data-view="details" aria-pressed="true">Details</button><button type="button" data-view="icons" aria-pressed="false">Icons</button></div><div class="dax-quick"></div><div class="dax-head"><span>Name</span><span>Type</span><span>Location</span></div><div class="dax-results"></div></div></div><div class="dax-foot"><output aria-live="polite"></output><span>In-game files only</span></div>';
+  shell.innerHTML='<div class="dax-title"><span aria-hidden="true">▰</span> File Explorer</div><div class="dax-bar"><button type="button" data-explorer-back aria-label="Back to previous folder">‹</button><div class="dax-address" aria-label="Current folder"></div><label><span class="dax-sr">Search current folder</span><input type="search" placeholder="Search Home"></label></div><div class="dax-layout"><div class="dax-nav" role="navigation" aria-label="Virtual folders"></div><div class="dax-content"><h2>Home</h2><div class="dax-control"><button type="button" data-view="details" aria-pressed="true">Details</button><button type="button" data-view="icons" aria-pressed="false">Icons</button></div><div class="dax-quick"></div><div class="dax-head"><span>Name</span><span>Type</span><span>Location</span></div><div class="dax-results"></div></div></div><div class="dax-foot"><output aria-live="polite"></output><span>In-game files only</span></div>';
   files.prepend(shell);
   if(oldHead)oldHead.hidden=true;if(oldCopy)oldCopy.hidden=true;
   const nav=shell.querySelector('.dax-nav'), quick=shell.querySelector('.dax-quick'), search=shell.querySelector('input'), back=shell.querySelector('[data-explorer-back]'), results=shell.querySelector('.dax-results'), address=shell.querySelector('.dax-address'), foot=shell.querySelector('output'), history=[];
@@ -47,7 +47,6 @@
     const workbooks=workbookSource?[...workbookSource.querySelectorAll('button.xl-file')].map(action=>({name:action.dataset.fileName,type:'Excel workbook',loc:action.dataset.folder,action})):[];
     const items=[...originals,...saved,...workbooks].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
     results.replaceChildren();
-    shell.querySelector('[data-file-delete]').onclick=()=>{const old=document.querySelector('#daDesktopActions [data-file-delete]');old.click();};
     for(const item of items){
       const row=button('',()=>item.action.click());row.className='dax-row';
       const icon=document.createElement('i');icon.className='dax-file-icon';icon.setAttribute('aria-hidden','true');
@@ -56,7 +55,7 @@
       const loc=document.createElement('span');loc.textContent=item.loc;
       row.append(name,type,loc);const shelf=window.AVFileShelf;
       if(item.action.dataset.vkind)shelf.source(row,item.action.dataset.vkind,{id:item.action.dataset.vid,name:item.name});
-      results.append(shelf.wrap(row));
+      results.append(shelf.wrap(row,true,true));
     }
     if(!items.length){const empty=document.createElement('p');empty.textContent=search.value?'No matching files.':'This folder is empty.';results.append(empty);}
     if(ledger)ledger.classList.toggle('dax-qa-hidden',folder!=='Home'&&folder!=='Work files');

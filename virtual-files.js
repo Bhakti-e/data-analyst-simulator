@@ -24,7 +24,7 @@ window.AVFileShelf=(()=>{
   for(const input of document.querySelectorAll('.da-file-select input')){
    const checked=input.dataset.vkind===record?.kind&&input.dataset.vid===record?.id;input.checked=checked;
   }
-  for(const button of document.querySelectorAll('[data-file-delete]'))button.disabled=!record;
+  for(const button of document.querySelectorAll('.da-bin-context'))button.hidden=button.dataset.vkind!==record?.kind||button.dataset.vid!==record?.id;
  }
  function trash(record=selected){
   if(!record)return;
@@ -39,7 +39,7 @@ window.AVFileShelf=(()=>{
   b.dataset.vkind=kind;b.dataset.vid=f.id;b.dataset.vname=f.name;
   return b;
  }
- function wrap(button,visible=true){
+ function wrap(button,visible=true,contextual=false){
   if(!visible)return button;
   const {vkind:kind,vid:id,vname:name}=button.dataset; if(!kind||!id)return button;
   const record={kind,id};
@@ -51,12 +51,13 @@ window.AVFileShelf=(()=>{
   checkbox.onchange=()=>select(checkbox.checked?record:null);
   button.addEventListener('focus',()=>select(record));
   holder.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('application/x-avighna-virtual-file',JSON.stringify(record));select(record);});
-  selectLabel.append(checkbox);holder.append(button,selectLabel);return holder;
+  selectLabel.append(checkbox);holder.append(button,selectLabel);
+  if(contextual){const action=element('button','Move to Recycle Bin');action.type='button';action.className='da-bin-context';action.dataset.vkind=kind;action.dataset.vid=id;action.hidden=!checkbox.checked;action.setAttribute('aria-label','Move '+name+' to Recycle Bin');action.onclick=()=>trash(record);holder.append(action);}
+  return holder;
  }
- for(const control of document.querySelectorAll('[data-file-delete]'))control.onclick=()=>trash();
  document.addEventListener('keydown',e=>{
   if(e.key!=='Delete'||!selected||document.querySelector('dialog[open]')||e.target?.matches('textarea,input:not([type="checkbox"]),[contenteditable]'))return;
-  if(!e.target?.closest(tags.join(','))&&!e.target?.matches('[data-file-delete]'))return;
+  if(!e.target?.closest(tags.join(',')))return;
   e.preventDefault();trash();
  });
  const types=e=>Array.from(e.dataTransfer?.types||[]).includes('application/x-avighna-virtual-file');
