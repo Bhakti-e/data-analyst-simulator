@@ -3959,7 +3959,29 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
  const $=Y, dialog=$('coachDialog'), field=$('coachQuestion');
  const roles={vikram:'Vikram · Senior analyst',ananya:'Ananya · Team lead',isha:'Isha · QA / test engineer',arjun:'Arjun · Developer',dev:'Dev · Manager'};
  const appTitles={files:'Files',analysis:'VS Code',slides:'Slides',mail:'Mail',dashboard:'Work Dashboard',reporting:'Dashboard Studio',docs:'Docs'};
- let current='',hint=null,arrived=false;
+ let current='',hint=null,arrived=false,stage=0,tipApp='';
+ function nextSteps(){
+  if($e===0&&!Ze.evidence)return [
+   ['files','Start with the source. Open Files and inspect orders.csv. Which field identifies one order? Keep the original data unchanged.'],
+   ['analysis','Now open VS Code and select SQL. Check which IDs repeat, then count the rows beyond one row per order. Run the query to have the game validate it.']
+  ];
+  if($e===0&&!Ze.approved)return [
+   ['mail','Your SQL evidence passed. Open Mail and choose Audit handoff. Explain what your count means and recommend what the team should verify before changing the report.'],
+   ['mail','Check your Inbox for my response. If I asked for a revision, address that feedback and send a new handoff. You do not need to attach a file.']
+  ];
+  if($e===0)return [['analysis','Your audit was approved. Open VS Code and choose the next working day. You can download your validated performance report from Work Dashboard.']];
+  if($e>=3)return [['dashboard','Open Work Dashboard and read your current case. Start with the business question, identify the evidence you need, and explain your recommendation before you submit.']];
+  return [
+   ['dashboard','Open Work Dashboard and read the current assignment. Note the required result and verify which ledger you are using.'],
+   ['analysis',$e===1?'Open VS Code and select Python. Identify how repeated orders affect the refund analysis, then test your calculation on a small subset.':'Open VS Code and select SQL. Check repeated order IDs before comparing totals. Validate the result against the briefing.']
+  ];
+ }
+ $('coachNext').onclick=()=>{
+  const choices=nextSteps(), i=Math.min(stage,choices.length-1), [app,message]=choices[i];
+  tipApp=app;$('coachNextText').textContent=message;$('coachNextApp').textContent='Open '+appTitles[app];$('coachNextApp').hidden=false;
+  stage=(i+1)%choices.length;$('coachNext').textContent=choices.length>1?(stage?'Show another hint':'Repeat first hint'):'Repeat hint';
+ };
+ $('coachNextApp').onclick=()=>{if(current!=='vikram'||!tipApp)return;dialog.close();document.dispatchEvent(new CustomEvent('avighna:open-coached-app',{detail:tipApp}));};
  const steps=(text,day)=>{
   const q=text.toLowerCase().replace(/[’']/g,'');
   const mission=rn[day]?.title||'report review';
@@ -3982,7 +4004,7 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
  };
  const controller={requested:false,
    nearby(id){current=id;$('coachInteract').hidden=!id;$('coachInteract').textContent=id?'Talk to '+roles[id].split(' · ')[0]+' [E]':'Talk [E]';
-    if(!hint)$('coachStatus').textContent=id?'Nearby: '+roles[id]: 'Vikram sits at the back-right desk. Walk closer to talk.';},
+    if(!hint)$('coachStatus').textContent=id?'Nearby: '+roles[id]: 'Stuck? Walk to Vikram at the back-right desk and talk to him.';},
    arrival(){arrived=true;$('coachStatus').textContent='Vikram is at your workstation. Open the coaching note.';$('coachOpen').hidden=false;},
    interact(){if(!current||dialog.open)return false;open();return true;}
  };
@@ -3997,10 +4019,11 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
   if(!current)return;
   $('coachName').textContent=roles[current];
   const isSenior=current==='vikram';
-  $('coachForm').hidden=!isSenior;
+  $('coachForm').hidden=!isSenior;$('coachNextTools').hidden=!isSenior;
+  stage=0;tipApp='';$('coachNext').textContent='Show my next step';$('coachNextText').textContent='';$('coachNextApp').hidden=true;
   $('coachDialogue').textContent=isSenior?'Tell me what you tried and where you got stuck. I’ll help you choose the next action.':talk[current]?.()||'Check today’s briefing before continuing.';
   dialog.showModal();
-  if(isSenior)field.focus(); else $('coachDismiss').focus();
+  if(isSenior)$('coachNext').focus(); else $('coachDismiss').focus();
  }
  $('coachInteract').onclick=open;
  $('coachDismiss').onclick=()=>dialog.close();
