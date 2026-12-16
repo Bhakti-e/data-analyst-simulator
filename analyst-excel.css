@@ -84,3 +84,9 @@
 .wb-dialog{max-width:min(540px,94vw);color:#20352a;background:#fff;border:1px solid #adc2b4;padding:18px}
 .wb-dialog .wb-dialog-form{display:grid;gap:8px}
 .wb-dialog textarea{width:100%;min-height:105px}
+
+/* Range shading stays visible over both blank cells and custom cell fills. */
+#app-sheets #sheetBody td.xl-range-cell>input{background-image:linear-gradient(#21734640,#21734640)!important;box-shadow:inset 0 0 0 1px #258054!important}
+#app-sheets #sheetBody td.xl-range-cell>input.selection{box-shadow:inset 0 0 0 2px #105e37!important}
+#app-sheets #sheetBody td.xl-merged>input{text-align:center!important}
+#app-sheets #xlRangeFeedback{display:block;min-height:1.4em;padding:0 8px;color:#174830;font-size:.84rem;font-weight:650}

@@ -15,7 +15,7 @@
   let rangeEnd=null,resizeUndo=null;
 
   const folders=['Desktop','Documents','Downloads'], draftKey='avighna-analyst-workbook-draft-v2', fileKey='avighna-analyst-workbooks-v2';
-  let book=[{...sample},{}], names=['Refunds','Notes'], meta=[{},{}], files=[], currentId=null, tab=0, active='A1', dirty=false;
+  let book=[{}], names=['Sheet1'], meta=[{}], files=[], currentId=null, tab=0, active='A1', dirty=false, openedSample=false;
   const copy=v=>JSON.parse(JSON.stringify(v));
   function clean(cells) {return Object.fromEntries(Object.entries(cells||{}).filter(([a,v])=>valid.has(a)&&typeof v==='string').map(([a,v])=>[a,v.slice(0,160)]));}
   function cleanMeta(m){
@@ -47,8 +47,15 @@
     const library=JSON.parse(localStorage.getItem(fileKey));
     if(Array.isArray(library))files=library.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&folders.includes(f.folder)&&Array.isArray(f.workbook?.cells));
     const draft=JSON.parse(localStorage.getItem(draftKey));
-    if(read(draft?.workbook)){currentId=files.some(f=>f.id===draft.id)?draft.id:null;dirty=!!draft.dirty;tab=Math.max(0,Math.min(Number(draft.tab)||0,book.length-1));}
+    if(read(draft?.workbook)){openedSample=draft.sample===true;currentId=files.some(f=>f.id===draft.id)?draft.id:null;dirty=!!draft.dirty;tab=Math.max(0,Math.min(Number(draft.tab)||0,book.length-1));}
   }catch{}
+  // Older builds silently saved an untouched starter. Only replace that exact
+  // anonymous fixture; never scrub a saved file, edited draft, or chosen sample.
+  const sameStarter=Object.keys(book[0]).length===Object.keys(sample).length&&Object.keys(sample).every(a=>book[0][a]===sample[a]);
+  const pristine=meta.every(m=>m.grid!==false&&['format','widths','heights','merge','rich'].every(k=>!Object.keys(m[k]||{}).length));
+  if(!currentId&&!dirty&&!openedSample&&book.length===2&&names.join('|')==='Refunds|Notes'&&sameStarter&&!Object.keys(book[1]).length&&pristine){
+    book=[{}];names=['Sheet1'];meta=[{}];tab=0;
+  }
   meta=book.map((_,i)=>cleanMeta(meta[i]));
   const nodes = new Map(), cells=new Map();
   const bar = by('sheetFormula'), status = by('sheetStatus');
@@ -57,7 +64,7 @@
   let saveTimer;
   function flush(){
     clearTimeout(saveTimer);
-    try{localStorage.setItem(draftKey,JSON.stringify({workbook:wb(),id:currentId,tab,dirty}));}
+    try{localStorage.setItem(draftKey,JSON.stringify({workbook:wb(),id:currentId,tab,dirty,sample:openedSample}));}
     catch{status.textContent='Local storage unavailable. Download a copy to keep your work.';}
   }
   function save(changed=true){
@@ -201,6 +208,8 @@
       const f=m.format[a]||0, sty=styles[a]||{};
       if(node!==document.activeElement){const v=formatDisplay(show(a,cache),sty);if(node.value!==v)node.value=v;}
       node.classList.toggle('selection',a===active);node.classList.toggle('xl-in-range',!!rangeEnd&&picked.has(a));
+      const td=cells.get(a);
+      td.classList.toggle('xl-range-cell',!!rangeEnd&&picked.has(a));
       node.classList.toggle('xl-bold',!!(f&1)||!!sty.bold);node.classList.toggle('xl-fill',!!(f&2)||/^#[a-f0-9]{6}$/i.test(sty.fill||''));
       if(/^#[a-f0-9]{6}$/i.test(sty.fill||''))node.style.setProperty('background-color',sty.fill,'important');else node.style.removeProperty('background-color');
       if(/^#[a-f0-9]{6}$/i.test(sty.color||''))node.style.setProperty('color',sty.color,'important');else node.style.removeProperty('color');
@@ -216,6 +225,7 @@
     const n=by('sheetAddress'), addr=rangeEnd?active+':'+rangeEnd:active;
     if(n instanceof HTMLInputElement){if(n!==document.activeElement)n.value=addr;}else n.textContent=addr;
     if(bar!==document.activeElement)bar.value=book[tab][active]||'';
+    rangeStatus.textContent=rangeEnd?addr+' · '+picked.size+' cells selected':m.merge[active]?active+':'+m.merge[active]+' · merged and centered':'';
     selectedTools();event();
   }
   function setRaw(a,v){if(!valid.has(a))return;const text=String(v??'').slice(0,160);if(text)book[tab][a]=text;else delete book[tab][a];}
@@ -224,9 +234,11 @@
   function undoResize(){if(!resizeUndo||resizeUndo.sheet!==tab)return;const a=resizeUndo;resizeUndo=null;const m=meta[tab];for(const [axis,k,before] of a.changes){if(before==null)delete m[axis][k];else m[axis][k]=before;}layout();paint();save();}
   const undo=el('button','Undo resize');undo.type='button';undo.id='xlUndoResize';undo.onclick=undoResize;
   by('xlApply').after(undo);
+  const rangeStatus=el('output');rangeStatus.id='xlRangeFeedback';rangeStatus.setAttribute('aria-live','polite');
+  by('sheetAddress').parentElement.after(rangeStatus);
   const rangeForm=el('label','Select range ');const rangeBox=el('input');rangeBox.placeholder='A1:B3';rangeBox.setAttribute('aria-label','Select range');rangeBox.maxLength=12;
   const rangeSelect=el('button','Select');rangeSelect.type='button';rangeForm.append(rangeBox);by('xlMerge').before(rangeForm,rangeSelect);
-  rangeSelect.onclick=()=>{const [a,b]=rangeBox.value.toUpperCase().trim().split(/\s*:\s*/);if(!valid.has(a)||!valid.has(b)){status.textContent='Enter a range such as A1:B3.';return;}active=a;rangeEnd=b===a?null:b;paint();};
+  rangeSelect.onclick=()=>{const [a,b]=rangeBox.value.toUpperCase().trim().split(/\s*:\s*/);if(!valid.has(a)||!valid.has(b)){status.textContent='Enter a range such as A1:B3.';return;}selectAddress(a,b);};
   function addResizer(h,axis,k){
     const handle=el('button');handle.type='button';handle.className='xl-resize xl-resize-'+axis;handle.setAttribute('aria-label','Resize '+(axis==='widths'?'column ':'row ')+k);h.append(handle);
     const vertical=axis==='heights',def=vertical?27:112,min=vertical?24:64,max=vertical?85:260;
@@ -281,6 +293,15 @@
       const rr=Math.max(1,Math.min(count,r+(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0))),cc=Math.max(0,Math.min(cols.length-1,x+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)));
       rangeEnd=cols[cc]+rr;if(rangeEnd===active)rangeEnd=null;
       nodes.get(rangeEnd||active)?.scrollIntoView({block:'nearest',inline:'nearest'});paint();return;
+    }
+    // Arrow keys move the selection when a cell is selected. During a typed
+    // edit, leave plain arrows available to move the insertion caret.
+    if(!editRemembered&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault();let [r,c]=rc(a);const span=meta[tab].merge[a];
+      if(span&&(e.key==='ArrowDown'||e.key==='ArrowRight')){const [y,x]=rc(span);if(e.key==='ArrowDown')r=y;else c=x;}
+      const dr=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0,dc=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+      do{r+=dr;c+=dc;if(r<1||r>count||c<0||c>=cols.length)return;}while(cells.get(cols[c]+r).hidden);
+      nodes.get(cols[c]+r)?.focus();return;
     }
     if(e.key==='Enter'){e.preventDefault();const [r,c]=rc(a);if(r<count)nodes.get(cols[c]+(r+1))?.focus();else e.target.blur();}
   });
@@ -344,16 +365,19 @@
   };
   by('xlMerge').onclick=()=>{
     const m=meta[tab];
-    if(m.merge[active]&&!rangeEnd){remember();delete m.merge[active];}
+    let feedback;
+    if(m.merge[active]&&!rangeEnd){const span=active+':'+m.merge[active];remember();delete m.merge[active];feedback='Unmerged '+span+'.';}
     else {
       if(!rangeEnd)return;
       const [r,c,y,x]=bounds(active,rangeEnd), top=cols[c]+r, end=cols[x]+y;
       const selected=range(top,end),occupied=new Set(Object.entries(m.merge).flatMap(([a,b])=>range(a,b)));
-      if(selected.some((v,i)=>occupied.has(v)||(i>0&&(book[tab][v]||m.format[v]||m.rich?.styles?.[v]||m.rich?.notes?.[v])))){status.textContent='The other cells must be empty and unformatted. No data changed.';return;}
-      remember();m.merge[top]=end;active=top;
+      if(selected.some(v=>occupied.has(v))){rangeStatus.textContent='Already merged cells overlap this range. Unmerge them first.';return;}
+      const blocked=selected.find((v,i)=>i>0&&(book[tab][v]||m.format[v]||m.rich?.styles?.[v]||m.rich?.notes?.[v]));
+      if(blocked){rangeStatus.textContent='Cannot merge: '+blocked+' contains data, formatting, or a note. Nothing was changed.';return;}
+      remember();m.merge[top]=end;active=top;feedback='Merged and centered '+top+':'+end+'.';
     }
     rangeEnd=null;
-    layout();paint();save();
+    layout();paint();save();status.textContent=feedback;
   };
   by('xlInsertFormula').onclick=()=>{
     remember();bar.value='='+by('xlFormula').value+'()';bar.focus();bar.setSelectionRange(bar.value.length-1,bar.value.length-1);
@@ -362,7 +386,7 @@
   const backstage=by('xlBackstage'), saveForm=by('xlSaveForm');
   function openSaved(file){
     if(dirty&&file.id!==currentId&&!confirm('Open this saved workbook? Unsaved changes to the current workbook will be replaced.'))return;
-    if(file.id!==currentId||!dirty){read(copy(file.workbook));history.length=0;currentId=file.id;dirty=false;tab=0;active='A1';rangeEnd=null;resizeUndo=null;refreshTabs();layout();paint();save(false);}
+    if(file.id!==currentId||!dirty){read(copy(file.workbook));history.length=0;currentId=file.id;dirty=false;openedSample=false;tab=0;active='A1';rangeEnd=null;resizeUndo=null;refreshTabs();layout();paint();save(false);}
     if(backstage.open)backstage.close();
     if(root.hidden)document.querySelector('[data-launch="sheets"]').click();
   }
@@ -389,10 +413,17 @@
     const results=[...files.filter(f=>f.id!==next.id),next];
     try{localStorage.setItem(fileKey,JSON.stringify(results));}
     catch{warn.textContent='Workbook could not be saved. Download an XLSX copy instead.';return false;}
-    files=results;currentId=next.id;dirty=false;save(false);status.textContent='Saved to '+folder+'.';filesUI();return true;
+    files=results;currentId=next.id;dirty=false;openedSample=false;save(false);status.textContent='Saved to '+folder+'.';filesUI();return true;
   }
   by('xlFile').onclick=()=>{saveForm.hidden=true;filesUI();backstage.showModal();};
   by('xlFileClose').onclick=()=>backstage.close();
+  const sampleButton=el('button','Open refunds practice sample');sampleButton.type='button';by('xlFileNew').after(sampleButton);
+  sampleButton.onclick=()=>{
+   if(dirty&&!confirm('Open the practice sample? Unsaved changes to the current workbook will be replaced.'))return;
+   read({cells:[{...sample},{}],names:['Refunds','Notes'],meta:[{},{}]});
+   currentId=null;dirty=false;openedSample=true;history.length=0;tab=0;active='A1';rangeEnd=resizeUndo=null;
+   refreshTabs();layout();paint();save(false);backstage.close();
+  };
   by('xlSaveAs').onclick=startSave;
   by('xlSave').onclick=()=>{const f=current();if(!f){startSave();return;}if(write(f.folder,f.name))backstage.close();else saveForm.hidden=false;};
   saveForm.onsubmit=e=>{e.preventDefault();if(write(by('xlFolder').value,by('xlName').value))backstage.close();};
@@ -435,7 +466,7 @@
   document.dispatchEvent(new Event('avighna:workbook-ready'));
   if(by('xlFileNew'))by('xlFileNew').onclick=()=>{
     if(dirty&&!confirm('Create a blank workbook? Unsaved changes to the current workbook will be replaced.'))return;
-    read({cells:[{}],names:['Sheet1'],meta:[{}]});currentId=null;dirty=false;history.length=0;tab=0;active='A1';rangeEnd=resizeUndo=null;
+    read({cells:[{}],names:['Sheet1'],meta:[{}]});currentId=null;dirty=false;openedSample=false;history.length=0;tab=0;active='A1';rangeEnd=resizeUndo=null;
     refreshTabs();layout();paint();save(false);backstage.close();
   };
   window.AVFileShelf.register('workbooks',{list:()=>files,change(id,trashed){
