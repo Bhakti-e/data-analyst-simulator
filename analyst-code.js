@@ -165,7 +165,16 @@ root.addEventListener('keydown',e=>{if(dialog?.open||!(e.ctrlKey||e.metaKey))ret
 },true);
 window.AVFileShelf.register('code',{list:()=>files,change(id,trashed){const f=files.find(v=>v.id===id);if(!f||(!trashed&&available().some(v=>v.id!==id&&v.folder===f.folder&&v.name.toLowerCase()===f.name.toLowerCase())))return false;return persist(files.map(v=>v.id===id?{...v,trashed}:v));}});
 function action(file){return window.AVFileShelf.source(btn(file.name,()=>activate(file)),'code',file);}
-window.AvighnaAnalystCode={list:available,action,openLedger,openCsv,mailFiles:()=>available().filter(f=>ext(f)==='csv').map(f=>({...f,kind:'csv'}))};
+function mailSave(a){
+ if(a?.kind!=='sql'||typeof a.body!=='string'||a.body.length>450000||typeof a.name!=='string')return null;
+ const folder='Downloads', base=cleanName(a.name).replace(/\.sql$/i,'').trim().slice(0,78)||'query';
+ const taken=new Set(available().filter(f=>f.folder===folder).map(f=>f.name.toLowerCase()));
+ let name=base+'.sql',suffix=2;
+ while(taken.has(name.toLowerCase()))name=base+' ('+(suffix++)+').sql';
+ const file={id:crypto.randomUUID(),name,folder,body:a.body,kind:'code',trashed:false};
+ return persist([...files,file])?name:null;
+}
+window.AvighnaAnalystCode={list:available,action,openLedger,openCsv,mailFiles:()=>available().filter(f=>['csv','sql'].includes(ext(f))).map(f=>({...f,kind:ext(f)})),mailSave};
 function desktop(){
  const host=$('daCodeDesktop');host.replaceChildren();
  for(const f of available().filter(f=>f.folder==='Desktop'))host.append(window.AVFileShelf.wrap(action(f),true,true));

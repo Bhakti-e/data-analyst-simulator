@@ -15,7 +15,7 @@
   const deskName=document.createElement('span');deskName.className='da-shell-name';deskName.textContent='AVIGHNA OS';
   footer.append(deskName);
   const oldHead=files.querySelector('h2'), oldCopy=files.querySelector('p'), ledger=$('workspaceQA'), source=$('daNoteFiles'), workbookSource=$('xlExplorerFiles'), wordSource=$('daWordExplorer'), pptSource=$('dapExplorer');
-  const exports=['workspaceCSV','workspaceReport','workspaceSlide'].map($).filter(Boolean);
+  const exports=['workspaceCSV','workspaceReport'].map($).filter(Boolean);
   const homeNames=['Home','Desktop','Downloads','Documents','Work files'];
   const shell=document.createElement('div');shell.className='da-explorer';
   shell.innerHTML='<div class="dax-title"><span aria-hidden="true">▰</span> File Explorer</div><div class="dax-bar"><button type="button" data-explorer-back aria-label="Back to previous folder">‹</button><div class="dax-address" aria-label="Current folder"></div><label><span class="dax-sr">Search current folder</span><input type="search" placeholder="Search Home"></label></div><div class="dax-layout"><div class="dax-nav" role="navigation" aria-label="Virtual folders"></div><div class="dax-content"><h2>Home</h2><div class="dax-control"><button type="button" data-view="details" aria-pressed="true">Details</button><button type="button" data-view="icons" aria-pressed="false">Icons</button></div><div class="dax-quick"></div><div class="dax-head"><span>Name</span><span>Type</span><span>Location</span></div><div class="dax-results"></div></div></div><div class="dax-foot"><output aria-live="polite"></output><span>In-game files only</span></div>';
@@ -31,7 +31,7 @@
   shell.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render();});
   const sourceLabel=button('Home',()=>go('Home'));address.append(sourceLabel);
   const crumb=document.createElement('span');address.append(crumb);
-  const titles=[['orders.csv','CSV dataset'],['My Reports','Report history'],['Ledger audit presentation','PowerPoint presentation']];
+  const titles=[['orders.csv','CSV dataset'],['My Reports','Report history']];
   const originals=exports.map((action,i)=>({name:titles[i][0],type:titles[i][1],loc:'Work files',action:i===0?button(titles[i][0],()=>window.AvighnaAnalystCode?.openLedger()):action}));
   for(const action of exports){action.hidden=true;action.setAttribute('aria-hidden','true');}
   for(const repo of [source,workbookSource,wordSource,pptSource])if(repo)repo.classList.add('dax-originals');
