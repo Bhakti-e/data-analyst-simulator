@@ -81,3 +81,6 @@
 }
 /* The mission-card styles target every <aside>; keep the Explorer inside its editor grid. */
 #daCode .dv-side{position:static;inset:auto;width:auto;max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0;border-top:0;border-bottom:0;border-left:0}
+#daCode .dv-open-tabs{display:flex}
+#daCode .dv-csv{color:#7acb9a}
+#daCodeBriefPane #data[hidden]{display:none!important}

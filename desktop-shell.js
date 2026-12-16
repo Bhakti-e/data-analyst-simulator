@@ -32,7 +32,7 @@
   const sourceLabel=button('Home',()=>go('Home'));address.append(sourceLabel);
   const crumb=document.createElement('span');address.append(crumb);
   const titles=[['orders.csv','CSV dataset'],['My Reports','Report history'],['Ledger audit presentation','PowerPoint presentation']];
-  const originals=exports.map((action,i)=>({name:titles[i][0],type:titles[i][1],loc:'Work files',action}));
+  const originals=exports.map((action,i)=>({name:titles[i][0],type:titles[i][1],loc:'Work files',action:i===0?button(titles[i][0],()=>window.AvighnaAnalystCode?.openLedger()):action}));
   for(const action of exports){action.hidden=true;action.setAttribute('aria-hidden','true');}
   for(const repo of [source,workbookSource,wordSource,pptSource])if(repo)repo.classList.add('dax-originals');
   function render(){
@@ -47,7 +47,7 @@
     const workbooks=workbookSource?[...workbookSource.querySelectorAll('button.xl-file')].map(action=>({name:action.dataset.fileName,type:'Excel workbook',loc:action.dataset.folder,action})):[];
     const wordFiles=wordSource?[...wordSource.querySelectorAll('button.da-word-file')].map(action=>({name:action.dataset.fileName,type:'Word document',loc:action.dataset.folder,action})):[];
     const ppts=pptSource?[...pptSource.querySelectorAll('button.da-ppt-file')].map(action=>({name:action.dataset.fileName,type:'PowerPoint presentation',loc:action.dataset.folder,action})):[];
-    const csv=window.AvighnaAnalystCsv?.list().map(f=>({name:f.name,type:"CSV summary",loc:f.folder,action:window.AVFileShelf.source(button(f.name,()=>window.AvighnaAnalystCsv.preview(f)),"csv",f)}))||[];
+    const csv=window.AvighnaAnalystCsv?.list().map(f=>({name:f.name,type:"CSV summary",loc:f.folder,action:window.AVFileShelf.source(button(f.name,()=>window.AvighnaAnalystCode?.openCsv(f)||window.AvighnaAnalystCsv.preview(f)),"csv",f)}))||[];
     const code=window.AvighnaAnalystCode?.list().map(f=>({name:f.name,type:"Source file",loc:f.folder,action:window.AvighnaAnalystCode.action(f)}))||[];
     const items=[...originals,...saved,...workbooks,...wordFiles,...ppts,...csv,...code].filter(item=>(folder==='Home'||folder===item.loc)&&[item.name,item.loc,item.type].some(s=>s.toLowerCase().includes(search.value.toLowerCase().trim())));
     results.replaceChildren();

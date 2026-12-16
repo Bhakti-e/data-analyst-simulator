@@ -27,10 +27,14 @@
   d.append(title,close,pre);document.querySelector('#app-files').append(d);
   d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
  }
+ function update(id,body){
+  const f=available().find(r=>r.id===id);if(!f||typeof body!=='string')return false;
+  return persist(records.map(r=>r===f?{...f,body}:r));
+ }
  window.AVFileShelf.register('csv',{list:()=>records,change(id,trashed){
   const f=records.find(v=>v.id===id);
   if(!f||(!trashed&&available().some(v=>v.id!==id&&v.name.toLowerCase()===f.name.toLowerCase())))return false;
   return persist(records.map(v=>v===f?{...v,trashed}:v));
  }});
- window.AvighnaAnalystCsv={save,preview,list:available,mailFiles:available,mailSave:a=>a?.kind==='csv'?save(a.body,a.name):null};
+ window.AvighnaAnalystCsv={save,update,preview,list:available,mailFiles:available,mailSave:a=>a?.kind==='csv'?save(a.body,a.name):null};
 })();

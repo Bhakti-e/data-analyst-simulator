@@ -17,7 +17,7 @@
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify({draft,sent}));return true;}catch{display('Mail storage is full. This change is not saved after reload.');return false;}};
  const roster=new Map([...to.options].filter(v=>v.value).map(v=>[v.value,v.textContent]));
  const available=()=>compose.dataset.handoffAvailable==='true';
- const typeName={txt:'Text document',xlsx:'Excel workbook',docx:'Word document',pptx:'PowerPoint presentation',csv:'CSV summary',slide:'Audit slide preview'};
+ const typeName={txt:'Text document',xlsx:'Excel workbook',docx:'Word document',pptx:'PowerPoint presentation',csv:'CSV file',slide:'Audit slide preview'};
  function auditSlide(){
    if(window.AvighnaAnalystSlides)return window.AvighnaAnalystSlides.auditSnapshot();
    const name=$('slideTitle').value.trim();if(!name)return null;
@@ -27,7 +27,7 @@
   const slide=auditSlide();if(slide)draft.attachments.push(slide);
  }
  function files(){
-   return [...(window.AvighnaAnalystNotes?.mailFiles()||[]),...(window.AvighnaWorkbook?.mailFiles()||[]),...(window.AvighnaAnalystWord?.mailFiles()||[]),...(window.AvighnaAnalystSlides?.mailFiles()||[]),...(window.AvighnaAnalystCsv?.mailFiles()||[]),auditSlide()].filter(Boolean);
+   return [...(window.AvighnaAnalystNotes?.mailFiles()||[]),...(window.AvighnaWorkbook?.mailFiles()||[]),...(window.AvighnaAnalystWord?.mailFiles()||[]),...(window.AvighnaAnalystSlides?.mailFiles()||[]),...(window.AvighnaAnalystCsv?.mailFiles()||[]),...(window.AvighnaAnalystCode?.mailFiles()||[]),auditSlide()].filter(Boolean);
  }
  function currentRecord(){
    if(!draft)return;
