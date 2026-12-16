@@ -1,0 +1,26 @@
+#desk nav .da-programmatic-home{display:none!important}
+.da-window-controls{display:flex;gap:5px;align-items:center}
+#desk nav #daMinimize,#desk nav #daCloseApp{padding:0;min-width:42px;min-height:39px;font-size:1.32rem;background:#233e50;color:#f4fbff;border:1px solid #567082;border-radius:5px}
+#desk nav #daCloseApp:hover{background:#ac3749;border-color:#bd6070}
+#desk nav #daMinimize[hidden],#desk nav #daCloseApp[hidden]{display:none!important}
+#daRunningApps{display:flex;gap:.3rem;max-width:45%;overflow:auto;min-width:0;scrollbar-width:thin}
+#daRunningApps:empty{display:none}
+#workstationHome #daRunningApps button{font-size:.72rem;white-space:nowrap;background:#3a5670;border:1px solid #7793a966}
+#daDesktopActions{display:flex;align-items:center;gap:.65rem;font-size:.78rem;margin-bottom:10px;min-height:35px}
+#daDesktopActions button{font-size:.75rem;min-height:33px;margin:0}
+.da-file-select{position:relative;min-width:0}
+.da-file-select>label{position:absolute;z-index:1;top:2px;right:2px;padding:4px;margin:0}
+.da-file-select>label input{display:block!important;appearance:auto!important;position:static!important;cursor:pointer;accent-color:#20947b;width:17px!important;height:17px!important;margin:0!important}
+.da-file-select>button{padding-right:29px!important}
+.dax-results .da-file-select label{top:50%;transform:translateY(-50%);right:3px}
+.da-explorer[data-view=icons] .dax-results .da-file-select label{top:3px;transform:none}
+[data-launch="bin"].da-bin-drop{outline:2px solid #8deacf;outline-offset:3px;background:#467080!important}
+#app-bin:not([hidden]){background:#24272d;color:#eef1f5;min-height:calc(100dvh - 74px);padding:1rem;border:0;width:100%;max-width:none;box-sizing:border-box}
+#app-bin h2{color:#f2f6ff}.da-bin-row{display:flex;gap:.7rem;align-items:center;justify-content:space-between;border-block-end:1px solid #555d6b;padding:.55rem .4rem}.da-bin-row small{display:block;color:#b7c6d7}
+@media(max-width:600px){
+ #desk nav #daMinimize,#desk nav #daCloseApp{min-width:39px;min-height:43px}
+ #workstationHome .desktop-taskbar{flex-wrap:wrap}
+ #workstationHome #daRunningApps{order:3;width:100%;max-width:none}
+ .da-file-select>label{padding:6px}
+ #daDesktopActions button{min-height:42px}
+}
