@@ -48,3 +48,39 @@
 #app-sheets .xl-merged input{text-align:center;display:block;width:100%;height:100%}
 #app-sheets .xl-merged{vertical-align:middle}
 #app-sheets input[aria-label="Select range"]{width:84px;min-width:0}
+#app-sheets .xl-commands{background:#f6f7f6;align-items:stretch;gap:0;padding:5px 7px;min-height:83px;overflow-x:auto}
+#app-sheets .xl-group{flex:0 0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:0 9px;border-right:1px solid #d7ddd9}
+#app-sheets .xl-group:last-child{border-right:0}
+#app-sheets .xl-controls{display:flex;align-items:center;gap:4px;min-height:51px}
+#app-sheets .xl-group small{text-align:center;font-size:11px;color:#4e5752;white-space:nowrap}
+#app-sheets .xl-controls button{display:grid;place-items:center;white-space:nowrap;min-height:44px;padding:3px 7px;gap:2px;border-color:transparent;background:transparent;color:#20352a}
+#app-sheets .xl-controls button:hover,#app-sheets .xl-controls button[aria-pressed=true]{background:#e0ede4;border-color:#adc8b6}
+#app-sheets .xl-controls button:focus-visible,#app-sheets .xl-controls select:focus-visible{outline:2px solid #217346;outline-offset:-2px}
+#app-sheets .xl-controls button[disabled]{opacity:.55;cursor:not-allowed}
+#app-sheets .xl-ico{font-size:17px;color:#216449;line-height:1;font-weight:bold}
+#app-sheets .xl-controls label{white-space:nowrap;display:grid;margin:0;font-size:11px;gap:2px}
+#app-sheets .xl-controls input[type=color]{inline-size:40px;block-size:27px;background:white;border:1px solid #bccac0}
+#app-sheets #sheetAddress{flex:0 0 95px;width:95px;color:#1e3525;background:#fff;border:1px solid #b7c4ba;padding:3px 7px}
+#app-sheets.xl-headings-off #sheetHead,#app-sheets.xl-headings-off #sheetBody th{visibility:hidden}
+#app-sheets .studio-grid{zoom:var(--xl-view-zoom,1)}
+#app-sheets #workbook-ribbon-output:not([hidden]){padding:12px;background:#fff;color:#20352a;overflow:auto;border:1px solid #bdd3c5}
+#xlBackstage[open]{display:grid;grid-template-columns:132px minmax(0,1fr);padding:0;overflow:hidden;max-height:90vh;width:min(800px,95vw)}
+.xl-file-nav{display:grid;align-content:start;gap:2px;padding:8px;background:#166440}
+#xlBackstage .xl-file-nav button{text-align:left;min-height:42px;border:0;background:transparent;color:white;border-radius:3px;padding:5px 8px}
+#xlBackstage .xl-file-nav button:hover,#xlBackstage .xl-file-nav button:focus-visible{background:#277c54}
+#xlBackstage .xl-file-content{background:#f5f7f6;padding:clamp(12px,3vw,28px);overflow:auto}
+#xlPrintPreview{width:min(900px,92vw);max-height:94vh;color:#202b25;background:#eff3ef;border:1px solid #b1c8ba}
+.xl-print-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.xl-print-tools h2{margin:0 auto 0 0}
+#xlPrintPage{background:#fff;padding:var(--xl-preview-padding,20px);border:1px solid #ccd6cd;overflow:auto;min-height:230px;margin:auto;max-width:var(--xl-preview-width,680px)}
+#xlPrintPage table{border-collapse:collapse;width:100%;color:#14241c}
+#xlPrintPage td{padding:5px 8px;border:1px solid #c8d5c9;max-width:220px;overflow-wrap:anywhere}
+@media(max-width:600px){#app-sheets .xl-commands{min-height:73px}#app-sheets .xl-group{padding:0 5px}#app-sheets .xl-controls button{font-size:12px;padding:3px 5px}#xlBackstage[open]{grid-template-columns:105px minmax(0,1fr)}}
+#xlSaveForm:not([hidden]) + #xlRecent{display:none}
+#app-sheets .wb-chart-card{margin:0;padding:12px;border:1px solid #c6d5cb;border-radius:5px;color:#163425;background:#f8fbf8}
+#app-sheets .wb-chart-card svg{display:block;max-width:100%;height:auto}
+#app-sheets td.wb-table-head input,#app-sheets .wb-table-head{background:#1d7049;color:#fff;font-weight:bold}
+#app-sheets td.wb-table-band input,#app-sheets .wb-table-band{background:#e6f2e9}
+.wb-dialog{max-width:min(540px,94vw);color:#20352a;background:#fff;border:1px solid #adc2b4;padding:18px}
+.wb-dialog .wb-dialog-form{display:grid;gap:8px}
+.wb-dialog textarea{width:100%;min-height:105px}

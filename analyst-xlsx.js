@@ -21,7 +21,7 @@ window.AvighnaSheetXlsx=(()=>{
   return new Blob([...blocks,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  }
  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main', rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships', pack='http://schemas.openxmlformats.org/package/2006/relationships';
- function build(workbook, calc){
+ function build(workbook, calc, isSafeFormula){
   const sheets=workbook.cells;
   const overrides=sheets.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('');
   const entries={
@@ -33,23 +33,27 @@ window.AvighnaSheetXlsx=(()=>{
   };
   const numeric=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
   // Only elements produced by the simulator's formula grammar become XLSX formula nodes.
-  const safeFormula=/^=(?:(?:SUM|AVERAGE|COUNT|MIN|MAX)|[A-H][1-9]\d?|[\d.+*\/,()\-:\s])+$/i;
+  const columns=Array.from({length:100},(_,i)=>{let a='';for(i++;i>0;i=Math.floor((i-1)/26))a=String.fromCharCode(65+(i-1)%26)+a;return a;});
   sheets.forEach((cells,index)=>{
    const meta=workbook.meta[index]||{}, rows=[];
-   for(let row=1;row<=24;row++){
+   for(let row=1;row<=100;row++){
     const content=[];
-    for(const col of 'ABCDEFGH'){
+    for(const col of columns){
      const a=col+row, data=cells[a]??'', style=(Number(meta.format?.[a])||0)+(meta.merge?.[a]?4:0);
      if(!data&&!style)continue;
      const att=' r="'+a+'"'+(style?' s="'+style+'"':'');
-     if(data&&safeFormula.test(data)){
-      const v=calc(index,a);if(numeric.test(v)){content.push('<c'+att+'><f>'+escape(data.slice(1))+'</f><v>'+escape(v)+'</v></c>');continue;}
+     if(data.startsWith('=')&&isSafeFormula?.(data)){
+      const v=calc(index,a);
+      if(!['#FORMULA!','#VALUE!','#DIV/0!','#CYCLE!','#REF!'].includes(v)){
+       const type=numeric.test(v)?'':v==='TRUE'||v==='FALSE'?' t="b"':' t="str"';
+       content.push('<c'+att+type+'><f>'+escape(data.slice(1))+'</f><v>'+escape(type===' t="b"'?(v==='TRUE'?'1':'0'):v)+'</v></c>');continue;
+      }
      }
      content.push(numeric.test(data)&&Number.isFinite(Number(data))?'<c'+att+'><v>'+escape(data)+'</v></c>':'<c'+att+' t="inlineStr"><is><t xml:space="preserve">'+escape(data)+'</t></is></c>');
     }
     if(content.length||meta.heights?.[row])rows.push('<row r="'+row+'"'+(meta.heights?.[row]?' ht="'+Math.round(meta.heights[row]*.75)+'" customHeight="1"':'')+'>'+content.join('')+'</row>');
    }
-   const widths=Object.entries(meta.widths||{}).map(([col,px])=>{const i='ABCDEFGH'.indexOf(col)+1;return '<col min="'+i+'" max="'+i+'" width="'+Math.round(px/7)+'" customWidth="1"/>';});
+   const widths=Object.entries(meta.widths||{}).map(([col,px])=>{const i=columns.indexOf(col)+1;return '<col min="'+i+'" max="'+i+'" width="'+Math.round(px/7)+'" customWidth="1"/>';});
    const merged=Object.entries(meta.merge||{}).map(([a,b])=>'<mergeCell ref="'+a+':'+b+'"/>');
    entries['xl/worksheets/sheet'+(index+1)+'.xml']=xml('<worksheet xmlns="'+ns+'">'+(widths.length?'<cols>'+widths.join('')+'</cols>':'')+'<sheetData>'+rows.join('')+'</sheetData>'+(merged.length?'<mergeCells count="'+merged.length+'">'+merged.join('')+'</mergeCells>':'')+'</worksheet>');
   });
