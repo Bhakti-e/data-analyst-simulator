@@ -1,0 +1,44 @@
+#app-browser:not([hidden]){background:#151618;color:#f0f1f4;max-width:none;width:100%;box-sizing:border-box;display:flex;flex-direction:column;min-height:calc(100dvh - 63px);padding:0;border:0;border-radius:0;overflow:hidden}
+#app-browser button,#app-browser input{font-family:system-ui,sans-serif}
+#app-browser button{color:#e7e8ec;cursor:pointer;background:#2e3037;border:1px solid transparent;border-radius:6px;padding:.37rem .7rem;margin:0;min-height:36px;font-size:.8rem}
+#app-browser button:hover{background:#42454e}
+#app-browser button:disabled{opacity:.4;cursor:not-allowed}
+#app-browser input{background:transparent;color:#fff;border:0;border-radius:20px;min-width:0;width:100%;box-sizing:border-box;font-size:16px;padding:.45rem .7rem;margin:0}
+#app-browser input::placeholder{color:#aeb1bd}
+.dab-tabbar,.dab-toolbar{display:flex;align-items:center;gap:.3rem;padding:.32rem .6rem;background:#23252a;min-width:0}
+.dab-tabbar{background:#1b1c20}
+.dab-tabs{display:flex;gap:3px;overflow:auto}
+.dab-tab{display:flex;min-width:120px;max-width:225px}
+#app-browser .dab-tab button{border-radius:8px 0 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
+#app-browser .dab-tab button[aria-current=page]{background:#3c3d46}
+#app-browser .dab-tab button+button{border-radius:0 8px 0 0;flex:none;min-width:29px;padding:.3rem .4rem;text-align:center}
+.dab-toolbar{border-bottom:1px solid #454650}
+.dab-address,.dab-main-search{display:flex;align-items:center;gap:4px;min-width:0;border-radius:23px;background:#333640;border:1px solid #626571;padding:1px 4px;flex:1}
+#app-browser .dab-address button,#app-browser .dab-main-search button{border-radius:19px}
+.dab-badge{font-size:.73rem;background:#3d445c;color:#e1e8ff;padding:.4rem;border-radius:10px;white-space:nowrap}
+.dab-body{display:block;min-height:400px;overflow:visible}
+.dab-welcome{text-align:center;max-width:620px;margin:0 auto;padding:clamp(35px,11vh,130px) 12px 38px}
+.dab-mark{color:#adc6ff;font-size:3rem;line-height:1}
+#app-browser h2{color:#f0f3ff;margin:.7rem 0}
+.dab-welcome h2{font-size:clamp(1.4rem,5vw,2.6rem);font-weight:550}
+.dab-welcome p,.dab-results p,.dab-message p{color:#c5c9d4}
+.dab-main-search{max-width:515px;margin:1.4rem auto 0}
+.dab-suggestions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:.7rem}
+.dab-results,.dab-message{box-sizing:border-box;max-width:760px;margin:1.25rem auto;padding:0 .8rem}
+.dab-results article,.dab-guide{margin:.75rem 0;padding:.8rem;border:1px solid #444951;border-radius:10px;background:#22252c}
+.dab-results article small{display:block;color:#c8cee1;font-size:.62rem;letter-spacing:.12em}
+#app-browser .dab-result-link{background:transparent;color:#aecdff;text-align:left;padding:.25rem 0;font-size:1rem}
+.dab-results article p,.dab-guide p{margin:.15rem 0}
+.dab-guide{background:#242e47}
+#app-browser .dab-open{background:#244884;margin-top:.4rem}
+.dab-foot{margin:auto 0 0!important;padding:.6rem .75rem;font-size:.72rem;color:#c5c8d2;background:#23252a}
+.dab-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:600px){
+ #app-browser:not([hidden]){min-height:calc(100dvh - 58px)}
+ .dab-tabbar,.dab-toolbar{padding:.25rem .35rem;flex-wrap:wrap}
+ .dab-tabs{max-width:calc(100% - 38px)}
+ .dab-address{flex:1 0 calc(100% - 2px);order:2}
+ .dab-badge{margin-left:auto}
+ .dab-welcome{padding-top:35px}
+ #app-browser button{min-height:42px}
+}
