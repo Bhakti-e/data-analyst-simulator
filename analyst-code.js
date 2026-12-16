@@ -43,13 +43,41 @@ function refresh(){
   if(viewKey!==identity||view.state.doc.toString()!==current){
    view.setState(editorState(current,x));viewKey=identity;
   }else view.dispatch({effects:docState.reconfigure(EditorState.readOnly.of(!source&&original.disabled))});
-  langInfo(view,x);$('daCodeFile').textContent=source?.name||(x==='py'?'analysis.py':'analysis.sql');
+  langInfo(view,x);const name=source?.name||(x==='py'?'analysis.py':'analysis.sql');$('daCodeFile').textContent=name;
+  $('daCodeBreadcrumb').textContent=(source?.folder||'Sales Ledger')+' › '+name;
  }finally{flushing=false;}
 }
 const native=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
 Object.defineProperty(original,'value',{configurable:true,get(){return native.get.call(this);},set(v){native.set.call(this,v);if(!source&&!flushing)queueMicrotask(refresh);}});
 new MutationObserver(()=>{if(!source)refresh();}).observe(original,{attributes:true,attributeFilter:['disabled']});
-function enter(){ $('daCodeWelcome').hidden=true;$('daCodeEditor').hidden=false;refresh();view.requestMeasure(); }
+function enter(){ $('daCodeWelcome').hidden=true;$('daCodeEditor').hidden=false;$('daCodeActiveTab').hidden=false;$('daCodeActiveTab').setAttribute('aria-current','page');$('daCodeWelcomeTab').removeAttribute('aria-current');refresh();view.requestMeasure(); }
+function welcome(){
+ $('daCodeWelcome').hidden=false;$('daCodeEditor').hidden=true;$('daCodeOutput').hidden=true;$('daCodeTerminal').setAttribute('aria-expanded','false');
+ $('daCodeWelcomeTab').setAttribute('aria-current','page');$('daCodeActiveTab').removeAttribute('aria-current');
+}
+function tree(){
+ const host=$('daCodeTreeFiles');host.replaceChildren();
+ for(const f of available())host.append(btn(f.name,()=>activate(f)));
+ if(!host.childElementCount)host.append(el('small','No saved source files yet.'));
+}
+root.addEventListener('click',e=>{
+ const control=e.target.closest('button');if(!control)return;
+ control.closest('.dv-menu')?.removeAttribute('open');
+ if(control.dataset.dvClick){$(control.dataset.dvClick)?.click();return;}
+ const kind=control.dataset.dvAction;
+ if(kind==='sql')sql.click();
+ if(kind==='python')py.click();
+ if(kind==='welcome')welcome();
+ if(kind==='editor')enter();
+ if(kind==='brief'){const pane=$('daCodeBriefPane');pane.open=!pane.open;if(pane.open)$('daCodeBriefSummary').scrollIntoView({block:'nearest'});}
+ if(kind==='explorer'){
+  const panel=$('daCodeSidebar');panel.hidden=!panel.hidden;root.dataset.sidebar=panel.hidden?'closed':'open';
+  root.querySelector('.dv-activity [data-dv-action="explorer"]').setAttribute('aria-pressed',String(!panel.hidden));view.requestMeasure();
+ }
+ if(kind==='close-output'){$('daCodeOutput').hidden=true;$('daCodeTerminal').setAttribute('aria-expanded','false');}
+});
+document.addEventListener('click',e=>{for(const menu of root.querySelectorAll('.dv-menu[open]'))if(!menu.contains(e.target))menu.open=false;});
+
 function leaveSource(){
  if(source?.dirty&&!confirm('Discard the unsaved changes to this source file?'))return false;
  source=null;$('daCodeExercise').hidden=false;message('');refresh();return true;
@@ -104,7 +132,9 @@ $('daCodePractice').onclick=()=>{if(leaveSource())enter();};
 for(const tab of [sql,py])tab.addEventListener('click',()=>{if(leaveSource())enter();});
 $('daCodeTerminal').onclick=()=>{const pane=$('daCodeOutput');pane.hidden=!pane.hidden;$('daCodeTerminal').setAttribute('aria-expanded',String(!pane.hidden));};
 $('run').addEventListener('click',()=>{enter();$('daCodeOutput').hidden=false;$('daCodeTerminal').setAttribute('aria-expanded','true');});
-root.addEventListener('keydown',e=>{if(dialog?.open)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopPropagation();e.shiftKey?saveAs():save();}},true);
+root.addEventListener('keydown',e=>{if(dialog?.open||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+ if(['s','o','n'].includes(k)){e.preventDefault();e.stopPropagation();if(k==='s'){e.shiftKey?saveAs():save();}if(k==='o')chooseOpen();if(k==='n')$('daCodeNew').click();}
+},true);
 window.AVFileShelf.register('code',{list:()=>files,change(id,trashed){const f=files.find(v=>v.id===id);if(!f||(!trashed&&available().some(v=>v.id!==id&&v.folder===f.folder&&v.name.toLowerCase()===f.name.toLowerCase())))return false;return persist(files.map(v=>v.id===id?{...v,trashed}:v));}});
 function action(file){return window.AVFileShelf.source(btn(file.name,()=>activate(file)),'code',file);}
 window.AvighnaAnalystCode={list:available,action};
@@ -113,4 +143,4 @@ function desktop(){
  for(const f of available().filter(f=>f.folder==='Desktop'))host.append(window.AVFileShelf.wrap(action(f),true,true));
  host.hidden=!host.childElementCount;
 }
-document.addEventListener('avighna:analyst-code-files',desktop);desktop();refresh();
+document.addEventListener('avighna:analyst-code-files',()=>{desktop();tree();});desktop();tree();refresh();

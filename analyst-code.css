@@ -1,17 +1,83 @@
-#daCode{min-width:0;background:#181818;color:#eee;border:1px solid #444;border-radius:8px;padding:0;overflow:hidden}
+.da-ide-work{display:block!important;width:min(100%,1680px);margin:auto;padding:clamp(4px,1vw,13px)!important}
+.da-ide-work[hidden]{display:none!important}
+#daCode{--dv-line:#333337;--dv-accent:#58a6da;min-width:0;background:#17202a;color:#d6d6d6;border:1px solid var(--dv-line);border-radius:7px;padding:0;overflow:hidden}
 #daCode [hidden]{display:none!important}
-#daCode .dv-title,#daCode .dv-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0;padding:9px;background:#202020;border-bottom:1px solid #444}
-#daCode .dv-title span{color:#c3d5eb;overflow-wrap:anywhere}
-#daCode .dv-tools button,#daCodeExercise button,#daCodePractice{margin:0;min-height:36px;background:#292929;color:#eee;border:1px solid #565656;border-radius:4px;font-size:13px;padding:5px 8px}
-#daCodePractice{margin:5px 9px}
-#daCodeNotice,#daCodeWelcome,#daCodeExercise,#daCodeOutput{padding:8px 9px}
-#daCodeWelcome h2,#daCodeWelcome p,#daCodeExercise #schema{color:#ddd}
-#daCodeMount .cm-editor{min-height:220px;max-height:400px;font-size:14px}
+#daCode :is(.dv-title,.dv-tabs,.dv-breadcrumb,.dv-terminal-bar,.dv-status){display:flex;align-items:center;gap:8px;min-width:0}
+#daCode .dv-title{position:relative;display:grid;grid-template-columns:24px auto minmax(0,1fr) auto;gap:9px;height:41px;background:#19191a;border-bottom:1px solid var(--dv-line);padding:0 10px;z-index:2}
+#daCode .dv-title-icon{display:grid;place-items:center}
+#daCode .dv-menubar{display:flex;gap:3px}
+#daCode .dv-menu{position:relative;padding:0;margin:0;background:none;border:0}
+#daCode :is(.dv-menu summary,.dv-side summary,.dv-brief summary){cursor:pointer}
+#daCode .dv-menu summary{font-size:13px;color:#c5c5c5;padding:5px 8px;list-style:none;border-radius:4px}
+#daCode .dv-menu summary::-webkit-details-marker{display:none}
+#daCode .dv-menu[open] summary,#daCode .dv-menu summary:hover{background:#303030}
+#daCode .dv-menu-panel{position:absolute;left:0;top:100%;min-width:232px;background:#252526;border:1px solid #48484b;box-shadow:0 7px 22px #0008;padding:4px;border-radius:5px}
+#daCode button{font:13px/1.4 system-ui,sans-serif;margin:0;box-shadow:none;text-transform:none}
+#daCode :is(.dv-menu-panel,.dv-activity,.dv-side,.dv-tabs,.dv-start,.dv-terminal-bar) button{color:#d5d5d5;background:transparent;border:1px solid transparent;min-height:30px;border-radius:3px;padding:4px 7px}
+#daCode :is(.dv-menu-panel,.dv-side,.dv-tabs,.dv-start) button:hover{background:#2b2d30;color:#fff}
+#daCode .dv-menu-panel button{display:flex;width:100%;justify-content:space-between;text-align:left;gap:12px;white-space:nowrap}
+#daCode kbd{font:inherit;color:#a9a9aa}
+#daCode .dv-command{width:min(100%,520px);justify-self:center;background:#232325;border:1px solid #3c3c3d;color:#bdbdbd;border-radius:5px;padding:3px 8px;min-height:26px;white-space:nowrap}
+#daCode .dv-product{font-size:10px;letter-spacing:.08em;color:#9fa3a9;white-space:nowrap}
+#daCode .dv-body{display:grid;grid-template-columns:49px 231px minmax(0,1fr);min-height:clamp(470px,68vh,930px);background:#151516}
+#daCode[data-sidebar=closed] .dv-body{grid-template-columns:49px minmax(0,1fr)}
+#daCode .dv-activity{background:#1b1b1c;border-right:1px solid var(--dv-line);display:flex;flex-direction:column;align-items:stretch;gap:4px;padding-top:3px}
+#daCode .dv-activity button{font-size:22px;min-height:43px;padding:2px;border-radius:0;border-left:2px solid transparent}
+#daCode .dv-activity button[aria-pressed=true]{border-left-color:#64b8ef;background:#292d34;color:#f5f5f5}
+#daCode .dv-side{background:#1b1b1c;border-right:1px solid var(--dv-line);min-width:0;color:#e0e0e0}
+#daCode .dv-side-head{font-size:11px;font-weight:650;letter-spacing:.06em;padding:7px 11px;display:flex;align-items:center;justify-content:space-between}
+#daCode .dv-side summary{background:#202021;font-size:11px;letter-spacing:.06em;padding:5px 8px;font-weight:700}
+#daCode .dv-side button:not(.dv-side-head button){display:block;width:100%;text-align:left;padding-left:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#daCode .dv-side button span{margin-right:5px}
+#daCode .dv-side small{display:block;padding:8px 12px;color:#a3a3a3}
+#daCode :is(.dv-db,.dv-md){color:#78b4df}
+#daCode .dv-py{color:#fad368}
+#daCode .dv-center{min-width:0}
+#daCode .dv-tabs{min-height:36px;gap:0;background:#202021;border-bottom:1px solid var(--dv-line);overflow:auto}
+#daCode .dv-tabs button{display:flex;align-items:center;gap:6px;border-radius:0;border-right:1px solid #363638;min-height:36px;padding:0 13px;white-space:nowrap}
+#daCode .dv-tabs button[aria-current=page]{background:#151516;border-top:2px solid #68afd6;color:white}
+#daCode .dv-tabs svg{width:17px;height:17px}
+#daCode .dv-welcome{max-width:1000px;margin:auto;padding:clamp(18px,5vw,65px);background:#151516}
+#daCode .dv-welcome h2{font-size:clamp(25px,4vw,37px);font-weight:550;margin:0;color:#ddd}
+#daCode .dv-welcome-subtitle{margin:0 0 18px;color:#a5a5a5}
+#daCode .dv-welcome-banner{background:#262627;border:1px solid #333337;border-radius:6px;padding:16px 18px;margin-bottom:22px}
+#daCode .dv-welcome-banner p{margin:4px 0 0;color:#bebebe}
+#daCode .dv-start{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#daCode .dv-start h3{font-size:19px;margin:0 0 9px}
+#daCode .dv-start button{display:block;color:#69b9e5;text-align:left;max-width:100%;min-height:34px}
+#daCode .dv-start .dv-card{width:100%;background:#242425;padding:8px;margin-bottom:6px;border-bottom:2px solid #2d83b1;color:#ddd}
+#daCode .dv-breadcrumb{justify-content:space-between;flex-wrap:wrap;min-height:33px;padding:5px 9px;border-bottom:1px solid var(--dv-line);font-size:12px;color:#b8b8b8}
+#daCodeExercise,#daCode .dv-language-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0}
+#daCodeExercise button{min-height:29px;padding:3px 7px;border:1px solid #464649;background:#262628;color:#dedede;border-radius:4px}
+#daCodeExercise #run{background:#165575;color:#fff}
+#daCodeExercise #run:hover{background:#206e94}
+#daCodeMount .cm-editor{height:clamp(330px,58vh,850px);font:14px/1.55 Consolas,ui-monospace,monospace;background:#151516}
+#daCodeMount .cm-gutters{background:#151516;border-right:1px solid #282828;color:#afb3b7}
 #daCodeMount .cm-scroller{overflow:auto}
-#daCodeStatus{background:#12527e;color:white;padding:3px 8px;font:12px system-ui}
-#daCodeOutput pre{margin:0}
+#daCodeMount .cm-content{padding:9px 0}
+#daCodeOutput{border-top:1px solid var(--dv-line);background:#19191a;min-height:95px}
+#daCode .dv-terminal-bar{min-height:32px;justify-content:space-between;border-bottom:1px solid var(--dv-line);padding:0 10px;font-size:11px}
+#daCode .dv-terminal-bar span{margin-right:auto;color:#b1b1b1}
+#daCodeOutput pre{margin:0;max-height:230px;overflow:auto;padding:9px;white-space:pre-wrap;background:#19191a;color:#deebff}
+#daCode .dv-brief{border-top:1px solid var(--dv-line);background:#1e1e1e;padding:6px 10px;color:#c6c6c6}
+#daCode .dv-brief-data{padding:10px;overflow:auto;max-height:65vh}
+#daCode .dv-brief-data h2{margin:0;color:#efefef}
+#daCode .dv-status{min-height:30px;justify-content:space-between;flex-wrap:wrap;background:#1a1a1b;border-top:1px solid var(--dv-line);font-size:11px;padding:4px 10px;color:#c3d6ea}
+#daCodeStatus{margin-left:auto;white-space:normal}
+#daCode :is(button,summary):focus-visible{outline:2px solid #6bbbed;outline-offset:-2px}
 #daCodeDesktop{display:flex;gap:12px;flex-wrap:wrap}
 #daCodeDesktop[hidden]{display:none}
 #daCode .da-code-picker{width:min(94vw,470px);max-height:80dvh;overflow:auto;background:#202020;color:white;border:1px solid #666;border-radius:8px}
 #daCode .da-code-picker form{display:grid;gap:10px;margin-top:10px}
-@media(max-width:550px){#daCode .dv-tools button,#daCodeExercise button,#daCodePractice{min-height:44px}}
+@media(max-width:700px){
+ #daCode .dv-body,#daCode[data-sidebar=closed] .dv-body{grid-template-columns:37px minmax(0,1fr)}
+ #daCode .dv-activity{grid-row:1/3}#daCode .dv-side{grid-column:2;grid-row:1;border-bottom:1px solid var(--dv-line);max-height:210px;overflow:auto}
+ #daCode .dv-center{grid-column:2;grid-row:2}#daCode[data-sidebar=closed] .dv-center{grid-row:1}
+ #daCode .dv-product{display:none}#daCode .dv-title{grid-template-columns:23px auto minmax(0,1fr)}
+ #daCode .dv-welcome{padding:14px}#daCode .dv-start{grid-template-columns:1fr}
+ #daCode .dv-start button,#daCodeExercise button,#daCode .dv-menu summary{min-height:38px}
+ #daCode .dv-command{font-size:10px;overflow:hidden;text-overflow:ellipsis}
+ #daCodeMount .cm-editor{height:clamp(300px,48vh,500px);font-size:12px}
+}
+/* The mission-card styles target every <aside>; keep the Explorer inside its editor grid. */
+#daCode .dv-side{position:static;inset:auto;width:auto;max-width:none;margin:0;padding:0;box-shadow:none;border-radius:0;border-top:0;border-bottom:0;border-left:0}
