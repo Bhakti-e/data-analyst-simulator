@@ -64,21 +64,34 @@ window.AvighnaOfficeLayout = (() => {
     }
     const fl=new T.Mesh(new T.PlaneGeometry(WIDTH,15.94),carpetMat);fl.position.set(CENTER,.035,0);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;design.add(fl);
     // Pale low partitions and plants give the work pods a distinct silhouette from classroom rows.
-    const trunk=mat(0x79694f),pot=mat(0xe6e2d6),soil=mat(0x6e6856),greens=[0x4a6b44,0x5f804a,0x78975b].map(c=>mat(c));
-    const leafG=new T.SphereGeometry(1,8,6);
+    const trunk=mat(0x596c40),pot=mat(0xf1eee1),soil=mat(0x51433b);
+    const greens=[0x285738,0x42784b,0x6e984c,0x2e653e].map(c=>mat(c,{side:T.DoubleSide}));
+    const leafG=new T.BufferGeometry(),verts=[],indices=[];
+    // A curved, ridged blade tapers to both ends, rather than a flat block.
+    for(let i=0;i<=9;i++){
+     const t=i/9,w=.235*Math.pow(Math.sin(Math.PI*t),.75);
+     verts.push(-w,.82*t-.57*t*t,t,0,.82*t-.57*t*t+.2*w,t,w,.82*t-.57*t*t,t);
+     if(i>0){const a=(i-1)*3,b=i*3;indices.push(a,a+1,b+1,a,b+1,b,a+1,a+2,b+2,a+1,b+2,b+1);}
+    }
+    leafG.setAttribute('position',new T.Float32BufferAttribute(verts,3));leafG.setIndex(indices);leafG.computeVertexNormals();
     function plant(x,y,z,size){
-      const geo=new T.CylinderGeometry(size*.82,size*.63,size*1.24,9);
-      const potMesh=new T.Mesh(geo,pot);potMesh.position.set(x,y+size*.62,z);design.add(potMesh);
-      const ground=new T.Mesh(new T.CircleGeometry(size*.69,9),soil);ground.rotation.x=-Math.PI/2;ground.position.set(x,y+size*1.245,z);design.add(ground);
-      box(size*.14,size*2,size*.14,x,y+size*2.18,z,trunk);
-      for(let i=0;i<7;i++){const ang=i*2.399,leaf=new T.Mesh(leafG,greens[i%3]);leaf.scale.set(size*.61,size*.25,size*.41);
-       leaf.position.set(x+size*.53*Math.cos(ang),y+size*(2.3+(i%3)*.36),z+size*.53*Math.sin(ang));leaf.rotation.set(i*.24,ang,i%2?.42:-.42);design.add(leaf);}
+      const geo=new T.CylinderGeometry(size*.83,size*.59,size*1.03,14);
+      const potMesh=new T.Mesh(geo,pot);potMesh.position.set(x,y+size*.52,z);design.add(potMesh);
+      const ground=new T.Mesh(new T.CircleGeometry(size*.74,14),soil);ground.rotation.x=-Math.PI/2;ground.position.set(x,y+size*1.039,z);design.add(ground);
+      box(size*.08,size*1.64,size*.08,x,y+size*1.86,z,trunk);
+      for(let i=0;i<11;i++){
+       const ang=i*2.399,rise=i%4,scale=size*(1.53+(i%3)*.22);
+       const leaf=new T.Mesh(leafG,greens[i%greens.length]);leaf.scale.setScalar(scale);
+       const start=size*(1.51+.39*rise);
+       leaf.position.set(x+size*.04*Math.cos(ang),y+start,z+size*.04*Math.sin(ang));
+       leaf.rotation.set(-(.32+.12*rise),ang,(i%2?.09:-.11),'YXZ');design.add(leaf);
+      }
     }
     for(const z of rows)for(const x of cols){
       // Low rear dividers, not a wall; screen viewing lines remain open from either aisle.
       if(role!=='engineering')box(2.41,.27,.056,x,1.05,z-.51,divider);
       box(.042,.17,.41,x-1.16,1.005,z-.275,divider);
-      plant(x-1.01,.914,z-.39,.057);
+      plant(x-1.01,.914,z-.39,.072);
     }
     // Grounded solid outer shell segments at the extension seam, and dressed room floors.
     box(EAST-8.85,.13,15.98,(EAST+8.85)/2,3.61,0,ceiling);
@@ -188,6 +201,7 @@ window.AvighnaOfficeLayout = (() => {
       glow.position.set(x,3.16,z);design.add(glow);
     }
     const pods=window.AvighnaOfficePods?.build(T,scene,{role,design});
+    const photoFinish=window.AvighnaOfficePhotoFinish?.mount(T,scene,{role,design,pods});
     const westWing=window.AvighnaOfficeWestWing?.mount(T,{scene,design,camera,canvas,active:onFloor});
     const fullBounds=westWing?{...bounds,minX:westWing.minX}:bounds;
     const open=room=>room.doorGoal>0;
@@ -270,7 +284,7 @@ window.AvighnaOfficeLayout = (() => {
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
     }
-    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,
+    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,
       setActive(next){enabled=!!next;if(!enabled&&design.userData.hud){design.userData.hud.hidden=true;design.userData.hud.style.display='none';}},
       interact(kind){const a=onFloor()?nearest(kind):null;return !!a&&flip(a);},
       dispose(){daylight?.dispose();design.userData.unbind?.();design.removeFromParent();}};

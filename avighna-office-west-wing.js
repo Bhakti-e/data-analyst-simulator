@@ -8,6 +8,8 @@ window.AvighnaOfficeWestWing=(()=>{
   const mat=(color,opts={})=>new T.MeshStandardMaterial({color,roughness:.82,...opts});
   const pine=mat(0xb09067),paint=mat(0xa8b79a),deep=mat(0x486a54),stone=mat(0xd9dfd0),frame=mat(0x344442),ivory=mat(0xeee5ce);
   const teal=mat(0x487e76),wood=mat(0xe2c69e),ceramic=mat(0xe8edeb),vinyl=mat(0x738788);
+  const cafeTone=mat(0x638573),cafeWall=mat(0xc5d1bf),blueTone=mat(0x4e708a),blueWall=mat(0xbccbd4);
+  const roseTone=mat(0x9d6775),roseWall=mat(0xdcc2c7),metal=mat(0xa9916e,{metalness:.42,roughness:.37});
   const light=new T.MeshBasicMaterial({color:0xfff4da});
   const solids=[],doors=[],targets=[],geos=new Map();
   function box(w,h,d,x,y,z,m,group=wing){
@@ -21,10 +23,10 @@ window.AvighnaOfficeWestWing=(()=>{
    const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map;
   }
-  function sign(title,sub,x,y,z,turn,width=1.22){
+  function sign(title,sub,x,y,z,turn,width=1.22,palette=['#294238','#d5e4ce']){
    const map=texture(540,152,(c,w,h)=>{
-    c.fillStyle='#294238';c.fillRect(0,0,w,h);
-    c.fillStyle='#d5e4ce';c.fillRect(19,20,5,111);
+    c.fillStyle=palette[0];c.fillRect(0,0,w,h);
+    c.fillStyle=palette[1];c.fillRect(19,20,5,111);
     c.textBaseline='middle';c.fillStyle='#fff7e5';c.font='bold 40px sans-serif';c.fillText(title,43,53,480);
     c.fillStyle='#dcdfce';c.font='24px sans-serif';c.fillText(sub,43,108,480);
    });
@@ -52,16 +54,21 @@ window.AvighnaOfficeWestWing=(()=>{
   for(const z of [north+1.33,-4,-1,1.88,4.88,7]){
    box(.10,.18,Math.min(2.45,south-z),office-.105,.17,z,deep);
   }
-  for(const z of [-6.6,-4.1,-1.3,4.77,6.6])box(.115,2.8,.044,spine+.08,1.43,z,deep);
-  function door(title,sub,x,lo,hi,dir=1){
-   const w=hi-lo,pivot=new T.Group(),z0=lo+.04;pivot.position.set(x,0,z0);wing.add(pivot);
-   const panel=box(.085,2.51,w-.09,0,1.265,(w-.09)/2,pine,pivot);
-   const pullA=box(.13,.12,.105,.077,1.08,w-.23,frame,pivot),pullB=box(.13,.12,.105,-.077,1.08,w-.23,frame,pivot);
-   box(.16,2.64,.061,x,1.31,lo,frame);box(.16,2.64,.061,x,1.31,hi,frame);
-   box(.16,.09,w+.09,x,2.601,(hi+lo)/2,frame);
-   box(.16,3.42-2.67,w,x,(2.67+3.42)/2,(hi+lo)/2,deep);
-   const label=sign(title,sub,x+.103,2.82,(hi+lo)/2,Math.PI/2,Math.max(w,1.18));
-   const item={kind:'door',title,lo,hi,z0,x,pivot,w:w-.09,z:(hi+lo)/2,dir,goal:0,queue:false,meshes:[panel,pullA,pullB,label]};
+  // Keep architectural strips strictly on solid wall segments, never across an opening.
+  for(const z of [-6.64,-2.0,.15,3.73,5.94,7.78])box(.115,2.8,.044,spine+.08,1.43,z,deep);
+  function door(title,sub,x,lo,hi,dir=1,palette){
+   const w=hi-lo,thickness=.082,gap=.024,bottom=.028,head=2.58,leafW=w-2*gap,leafH=head-bottom-.025;
+   const pivot=new T.Group(),z0=lo+gap;pivot.position.set(x,0,z0);wing.add(pivot);
+   const panel=box(thickness,leafH,leafW,0,bottom+leafH/2,leafW/2,pine,pivot);
+   panel.name=title+' door leaf';
+   const pullA=box(.108,.047,.139,.078,1.08,leafW-.18,metal,pivot),pullB=box(.108,.047,.139,-.078,1.08,leafW-.18,metal,pivot);
+   for(const z of [lo-.036,hi+.036])box(.180,head+.092,.072,x,(head+.092)/2,z,frame);
+   box(.180,.087,w+.144,x,head+.0435,(hi+lo)/2,frame);
+   // Solid infill starts above the lintel; the full-height opening contains only the swing leaf.
+   box(.14,3.42-head-.087,w+.144,x,(head+.087+3.42)/2,(hi+lo)/2,deep);
+   box(.26,.022,w,x,.038,(hi+lo)/2,metal);
+   const label=sign(title,sub,x+.103,2.82,(hi+lo)/2,Math.PI/2,Math.max(w,1.18),palette);
+   const item={kind:'door',title,lo,hi,z0,x,pivot,w:leafW,z:(hi+lo)/2,dir,goal:0,queue:false,meshes:[panel,pullA,pullB,label]};
    for(const m of item.meshes)m.userData.westAction=item;
    doors.push(item);targets.push(item);return item;
   }
@@ -70,9 +77,9 @@ window.AvighnaOfficeWestWing=(()=>{
   sign('Office','Return to the work floor',office-.091,2.82,(officeDoor[0]+officeDoor[1])/2,-Math.PI/2,1.4);
   const cafeDoor=[-4.78,-3.33],menDoor=[4.42,5.55],womenDoor=[6.40,7.53];
   alongZ(spine,north,cafeDoor[0]);alongZ(spine,cafeDoor[1],menDoor[0]);alongZ(spine,menDoor[1],womenDoor[0]);alongZ(spine,womenDoor[1],south);
-  door('Cafeteria','Break area',spine,...cafeDoor,-1);
-  door('Men','Restroom',spine,...menDoor,-1);
-  door('Women','Restroom',spine,...womenDoor,-1);
+  door('Cafeteria','Break area',spine,...cafeDoor,-1,['#315747','#b4d1b1']);
+  door('Men','Restroom',spine,...menDoor,-1,['#3b576c','#bbd5e8']);
+  door('Women','Restroom',spine,...womenDoor,-1,['#724b58','#ebcad2']);
   alongX(west,spine,-.78);alongX(west,spine,3.94);
   alongX(west,spine,5.98);
   // Photo spot: bevel, smoked glass and soft light communicate a mirror panel without simulating reflection.
@@ -90,21 +97,53 @@ window.AvighnaOfficeWestWing=(()=>{
   function cylinder(top,bottom,h,x,y,z,m){
    const o=new T.Mesh(new T.CylinderGeometry(top,bottom,h,14),m);o.position.set(x,y,z);wing.add(o);return o;
   }
-  const foliage=[mat(0x37634c),mat(0x4b7651),mat(0x6e9359)];
+  const foliage=[0x284c37,0x3a6347,0x527a50,0x6b915a].map(c=>mat(c,{side:T.DoubleSide,roughness:.56}));
+  const twig=mat(0x577448),terracotta=mat(0xa47663),soil=mat(0x574738);
+  const leaf=new T.BufferGeometry(),p=[],index=[];
+  // A curved, pointed leaf with a raised midrib rather than an oval ball.
+  for(let i=0;i<=10;i++){
+   const u=i/10,w=.29*Math.pow(Math.sin(Math.PI*u),.90);
+   for(const v of [-1,0,1])p.push(u,-.22*u*u+.082*(1-Math.abs(v))*Math.sin(Math.PI*u),w*v);
+   if(i)for(let j=0;j<2;j++){const a=(i-1)*3+j,b=i*3+j;index.push(a,a+1,b,b,a+1,b+1);}
+  }
+  leaf.setAttribute('position',new T.Float32BufferAttribute(p,3));leaf.setIndex(index);leaf.computeVertexNormals();
+  function stem(a,b,width,m=twig){
+   const delta=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(width*.55,width,delta.length(),6),m);
+   o.position.copy(a.clone().lerp(b,.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());wing.add(o);return o;
+  }
   function plant(x,z,size){
-   cylinder(size*.65,size*.49,size*1.4,x,size*.70,z,ceramic);
-   cylinder(size*.54,size*.54,.02,x,size*1.41,z,pine);
-   cylinder(size*.12,size*.13,size*2.5,x,size*2.45,z,deep);
-   for(let i=0;i<9;i++){
-    const a=i*2.399,m=new T.Mesh(new T.SphereGeometry(1,9,6),foliage[i%3]);
-    m.position.set(x+Math.cos(a)*size*.76,size*(2.2+(i%4)*.45),z+Math.sin(a)*size*.76);
-    m.rotation.set(.15,a,i%2?.69:-.45);m.scale.set(size*.82,size*.31,size*.43);wing.add(m);
+   cylinder(size*.68,size*.49,size*1.34,x,size*.67,z,terracotta);
+   const rim=new T.Mesh(new T.TorusGeometry(size*.646,size*.046,6,18),terracotta);
+   rim.position.set(x,size*1.31,z);rim.rotation.x=-Math.PI/2;wing.add(rim);
+   cylinder(size*.59,size*.59,.021,x,size*1.331,z,soil);
+   const root=new T.Vector3(x,size*1.31,z),tip=new T.Vector3(x+.11*size,size*3.94,z+.13*size);
+   stem(root,tip,size*.086);
+   for(let i=0;i<12;i++){
+    const a=i*2.399+z*.85,u=i/11,height=size*(2.18+u*1.75),length=size*(.98+((i*7)%5)*.11);
+    const origin=new T.Vector3(x+u*.09*size,height,z+u*.11*size);
+    const b=new T.Vector3(x+Math.cos(a)*size*.43,height+size*(.22+.16*Math.sin(i*1.48)),z+Math.sin(a)*size*.43);
+    stem(origin,b,size*.027);
+    const m=new T.Mesh(leaf,foliage[i%4]);m.position.copy(b);m.rotation.order='YXZ';
+    m.rotation.set((i%5-2)*.24,-a,.24-.28*Math.cos(i*1.09));m.scale.set(length,length,length*.84);wing.add(m);
    }
-   solid(x-size*.63,x+size*.63,z-size*.63,z+size*.63);
+   solid(x-size*.66,x+size*.66,z-size*.66,z+size*.66);
   }
   plant(spine+.43,.73,.23);plant(spine+.43,3.46,.24);
   // Cafeteria: open circulation, rounded bistro tables, bar, trays and warm timber.
   fl(west,spine,north,-.82,wood);
+  // Room palettes sit on the interior faces only, with a restrained colored base and pale upper wall.
+  function zoneWalls(z0,z1,tone,pale){
+   const mid=(z0+z1)/2,d=z1-z0;
+   box(.023,2.14,d,west+.069,2.35,mid,pale);box(.024,1.20,d,west+.069,.665,mid,tone);
+   box(spine-west-.22,2.14,.029,(west+spine)/2,2.35,z0+.073,pale);box(spine-west-.22,1.2,.029,(west+spine)/2,.665,z0+.073,tone);
+   box(spine-west-.22,2.14,.029,(west+spine)/2,2.35,z1-.073,pale);box(spine-west-.22,1.2,.029,(west+spine)/2,.665,z1-.073,tone);
+  }
+  const floorTiles=(base,grout)=>mat(0xffffff,{map:texture(160,160,(c,w,h)=>{
+   c.fillStyle=base;c.fillRect(0,0,w,h);c.strokeStyle=grout;c.lineWidth=2;
+   for(let i=0;i<7;i++){c.beginPath();c.moveTo(i*w/6,0);c.lineTo(i*w/6,h);c.stroke();c.beginPath();c.moveTo(0,i*h/6);c.lineTo(w,i*h/6);c.stroke();}
+  })});
+  const blueTile=floorTiles('#c6d3d9','#9daeb4'),roseTile=floorTiles('#e5d2d4','#bba2a6');
+  zoneWalls(north,-.78,cafeTone,cafeWall);
   box(.72,1.02,4.48,west+.47,.53,-4.15,deep);
   box(.85,.085,4.55,west+.47,1.083,-4.15,wood);
   solid(west+.04,west+.91,-6.42,-1.86);
@@ -130,10 +169,12 @@ window.AvighnaOfficeWestWing=(()=>{
   ceiling(-14.8,-4.64,3.51,3.82);
   plant(west+1.04,-1.26,.23);
   // Two small private restrooms, each with sink, vanity mirror and its own cubicle.
-  function restroom(z0,z1){
+  function restroom(z0,z1,palette){
    const z=(z0+z1)/2;
-   fl(west,spine,z0,z1,stone);
-   box(1.30,.079,.59,spine-1.46,.87,z0+.36,wood);
+   fl(west,spine,z0,z1,palette.tile);
+   zoneWalls(z0,z1,palette.tone,palette.pale);
+   box(1.30,.77,.55,spine-1.46,.405,z0+.36,palette.tone);
+   box(1.30,.079,.59,spine-1.46,.87,z0+.36,ivory);
    const sink=box(.55,.10,.35,spine-1.46,.92,z0+.36,ceramic);
    box(.055,.21,.055,spine-1.46,1.069,z0+.19,frame);box(.119,.042,.06,spine-1.46,1.16,z0+.235,frame);
    box(.86,.76,.042,spine-1.46,1.61,z0+.091,frame);
@@ -150,7 +191,7 @@ window.AvighnaOfficeWestWing=(()=>{
    solid(west+1.47,west+1.56,z1-.65,z1-.02);
    ceiling((west+spine)/2,z,2.2,1.03);
   }
-  restroom(3.98,5.91);restroom(6.05,7.87);
+  restroom(3.98,5.91,{tone:blueTone,pale:blueWall,tile:blueTile});restroom(6.05,7.87,{tone:roseTone,pale:roseWall,tile:roseTile});
   const word=d=>d.queue?'Step clear to close door':(d.goal?'Close ':'Open ')+d.title+(d.title==='Men'||d.title==='Women'?' restroom':'')+' door';
   const busy=d=>!!camera&&Math.abs(camera.position.x-d.x)<.3&&camera.position.z>d.lo-.18&&camera.position.z<d.hi+.18;
   const use=d=>{
