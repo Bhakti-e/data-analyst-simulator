@@ -3752,7 +3752,8 @@ function dressOffice(T,scene,renderer,role){
  box(aisle,2.25,.014,15.75,-1.95,.024,0);
  for(const x of [-3.1,-.8])box(edge,.023,.013,15.75,x,.032,0);
  for(const z of [-7.9,7.88])box(mats.edge,17.8,.105,.11,0,.06,z);
- box(mats.edge,.11,.11,15.85,-8.84,.06,0);
+ box(mats.edge,.11,.11,9.36,-8.84,.06,-3.25);
+ box(mats.edge,.11,.11,5.10,-8.84,.06,5.38);
  // Layered faux skyline outside the glass wall, with no external assets.
  const skyline=canvas(1024,356,(a,w,h)=>{
   const gr=a.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#8ebbd2');gr.addColorStop(.65,'#d1dce0');gr.addColorStop(1,'#f4d6b2');a.fillStyle=gr;a.fillRect(0,0,w,h);
@@ -3826,7 +3827,7 @@ function dressOffice(T,scene,renderer,role){
  }
  // Shared furniture, shelf spines, pinboard, and work props.
  const books=[mats.navy,mats.teal,mat(0xb37960),mat(0x827187),paper];
- for(const z of [-3.25,2.42]){
+ for(const z of [-3.25,5.18]){
   box(mats.edge,.39,1.38,1.85,-8.55,.7,z);
   for(const y of [.32,.68,1.02]){
    box(mats.wood,.43,.05,1.86,-8.54,y,z);
