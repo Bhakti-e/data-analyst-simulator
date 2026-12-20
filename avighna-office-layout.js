@@ -188,6 +188,8 @@ window.AvighnaOfficeLayout = (() => {
       glow.position.set(x,3.16,z);design.add(glow);
     }
     const pods=window.AvighnaOfficePods?.build(T,scene,{role,design});
+    const westWing=window.AvighnaOfficeWestWing?.mount(T,{scene,design,camera,canvas,active:onFloor});
+    const fullBounds=westWing?{...bounds,minX:westWing.minX}:bounds;
     const open=room=>room.doorGoal>0;
     const covering=room=>room.blindGoal>0;
     const word=a=>a.kind==='door'?(a.room.closeQueued?'Step clear to close door':(open(a.room)?'Close ':'Open ')+a.room.title.toLowerCase()+' door'):(covering(a.room)?'Raise ':'Lower ')+a.room.title.toLowerCase()+' blinds';
@@ -239,7 +241,9 @@ window.AvighnaOfficeLayout = (() => {
       design.userData.hud=hud;
     }
     function clear(x,z){
-      if(x<bounds.minX||x>bounds.maxX||z<bounds.minZ||z>bounds.maxZ)return false;
+      if(x<fullBounds.minX||x>fullBounds.maxX||z<fullBounds.minZ||z>fullBounds.maxZ)return false;
+      if(westWing&&!westWing.clear(x,z))return false;
+      if(x<bounds.minX)return !!westWing;
       if(pods&&!pods.clear(x,z))return false;
       if(solids.some(o=>x>o.x0-R&&x<o.x1+R&&z>o.z0-R&&z<o.z1+R))return false;
       for(const o of rooms){
@@ -250,7 +254,7 @@ window.AvighnaOfficeLayout = (() => {
       return true;
     }
     function update(dt=.016){
-      tv?.update();daylight?.update(dt);if(daylight)tv?.setGlare(.23*(1-daylight.amount));
+      tv?.update();daylight?.update(dt);westWing?.update(dt);if(daylight)tv?.setGlare(.23*(1-daylight.amount));
       const blend=Math.min(1,dt*7);
       for(const o of rooms){
         if(o.closeQueued&&!doorwayBusy(o)){o.closeQueued=false;o.doorGoal=0;}
@@ -266,7 +270,7 @@ window.AvighnaOfficeLayout = (() => {
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
     }
-    return {bounds,clear,update,roomFixtures:fixtures,daylight,tv,
+    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,
       setActive(next){enabled=!!next;if(!enabled&&design.userData.hud){design.userData.hud.hidden=true;design.userData.hud.style.display='none';}},
       interact(kind){const a=onFloor()?nearest(kind):null;return !!a&&flip(a);},
       dispose(){daylight?.dispose();design.userData.unbind?.();design.removeFromParent();}};
