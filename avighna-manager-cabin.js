@@ -32,36 +32,13 @@ window.AvighnaManagerCabin=(()=>{
   const skyline=new T.CanvasTexture(c);skyline.colorSpace=T.SRGBColorSpace;
   const width=7.65,height=2.12,centerX=14.45,centerY=2.02;
   // A framed, softly lit in-world backdrop, never a photographic overlay.
-  box('Dark window frame',width+.13,height+.14,.11,centerX,centerY,wallZ+.018,edge);
+  box('Dark artwork frame',width+.13,height+.14,.11,centerX,centerY,wallZ+.018,edge);
   const pane=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:skyline}));
-  pane.position.set(centerX,centerY,wallZ-.044);pane.rotation.y=Math.PI;pane.name='Manager cabin dusk skyline';scene.add(pane);
-  for(const f of [-.5,-1/6,1/6,.5])box('Window mullion',.073,height,.062,centerX+width*f,centerY,wallZ-.083,edge);
-  box('Window sill',width+.12,.094,.22,centerX,.912,wallZ-.15,timber);
-  // Three window shades match the cabin mullions and do not affect corridor privacy.
-  const shadeCanvas=document.createElement('canvas');shadeCanvas.width=24;shadeCanvas.height=480;
-  const shadeInk=shadeCanvas.getContext('2d');shadeInk.fillStyle='#dfd1b9';shadeInk.fillRect(0,0,24,480);
-  for(let y=0;y<480;y+=12){shadeInk.fillStyle='#ebe0cb';shadeInk.fillRect(0,y,24,2);shadeInk.fillStyle='#bcae95';shadeInk.fillRect(0,y+10,24,1);}
-  const shadeMap=new T.CanvasTexture(shadeCanvas);shadeMap.colorSpace=T.SRGBColorSpace;
-  const shadeMaterial=std(0xffffff,{map:shadeMap,side:T.DoubleSide});
-  const shadeTop=centerY+height*.5,shadeSpan=width/3;
-  const windowShades=[];
-  for(let i=0;i<3;i++){
-   const xx=centerX+(i-1)*shadeSpan;
-   box('Cabin blind header',shadeSpan-.025,.063,.10,xx,shadeTop+.021,wallZ-.128,timber);
-   const strip=box('Cabin window blind',shadeSpan-.042,.045,.018,xx,shadeTop-.0225,wallZ-.143,shadeMaterial);
-   const rail=box('Cabin blind footrail',shadeSpan-.045,.032,.027,xx,shadeTop-.045,wallZ-.145,edge);
-   windowShades.push({strip,rail});
-  }
-  const switchX=centerX-width*.5-.22,switchZ=wallZ-.16;
-  box('Cabin window switch plate',.17,.24,.05,switchX,1.18,switchZ,edge);
-  const switchFace=box('Cabin window switch',.093,.122,.03,switchX,1.18,switchZ-.035,metal);
-  const tagCanvas=document.createElement('canvas');tagCanvas.width=384;tagCanvas.height=105;
-  const tagInk=tagCanvas.getContext('2d');tagInk.fillStyle='#263c35';tagInk.fillRect(0,0,384,105);
-  tagInk.fillStyle='#f5ecd6';tagInk.font='700 28px system-ui';tagInk.fillText('MANAGER CONTROL',20,49);tagInk.font='23px system-ui';tagInk.fillText('Window blinds',20,80);
-  const tagMap=new T.CanvasTexture(tagCanvas);tagMap.colorSpace=T.SRGBColorSpace;
-  const switchTag=new T.Mesh(new T.PlaneGeometry(.71,.20),new T.MeshBasicMaterial({map:tagMap}));
-  switchTag.rotation.y=Math.PI;switchTag.position.set(switchX+.24,1.47,switchZ-.012);scene.add(switchTag);
-  let elapsed=0,shadeAmount=0,privacyClosed=false,managerDesk=null;
+  pane.position.set(centerX,centerY,wallZ-.044);pane.rotation.y=Math.PI;pane.name='Manager cabin skyline painting';scene.add(pane);
+  for(const f of [-.5,-1/6,1/6,.5])box('Artwork divider',.073,height,.062,centerX+width*f,centerY,wallZ-.083,edge);
+  box('Artwork ledge',width+.12,.094,.22,centerX,.912,wallZ-.15,timber);
+  // The skyline is artwork. Privacy blinds belong to the cabin glazing.
+  let elapsed=0,privacyClosed=false,managerDesk=null;
   const deskInk=document.createElement('canvas');deskInk.width=640;deskInk.height=360;
   const deskCtx=deskInk.getContext('2d'),deskMap=new T.CanvasTexture(deskInk);deskMap.colorSpace=T.SRGBColorSpace;
   function drawDesk(minute){
@@ -114,15 +91,11 @@ window.AvighnaManagerCabin=(()=>{
   const badge=new T.CanvasTexture(label);badge.colorSpace=T.SRGBColorSpace;
   const board=new T.Mesh(new T.PlaneGeometry(.62,.18),new T.MeshBasicMaterial({map:badge}));
   board.position.set(x-.83,.953,z-1.53);board.rotation.y=Math.PI;board.rotation.x=.10;board.name='Desk nameplate: '+name;scene.add(board);
-  return {actor,chair,scene,windowShades,mountDesk,get shadeAmount(){return shadeAmount;},get privacyClosed(){return privacyClosed;},update(dt){
+  return {actor,chair,scene,mountDesk,get privacyClosed(){return privacyClosed;},update(dt){
    if(!enabled||enabled()){elapsed+=Math.max(0,Math.min(dt,.05));actor?.userData?.update?.(dt);}
-   // Only the manager's own work rhythm moves the blinds. Player clicks never call this.
-   const phase=elapsed%110,shadeGoal=phase>=42&&phase<90?1:0;
+   const phase=elapsed%110;
+   // Manager-only cadence; the player has no control over the cabin privacy blinds.
    privacyClosed=phase>=20&&phase<62;managerDesk?.refresh();
-   shadeAmount+=(shadeGoal-shadeAmount)*Math.min(1,Math.max(0,dt)*7);
-   const draw=.045+(height-.045)*shadeAmount;shadeMap.repeat.y=draw/height;shadeMap.offset.y=1-shadeMap.repeat.y;
-   for(const {strip,rail} of windowShades){strip.scale.y=draw;strip.position.y=shadeTop-draw/2;rail.position.y=shadeTop-draw;}
-   switchFace.material=shadeGoal?metal:edge;
   }};
  }
  return {mount};
