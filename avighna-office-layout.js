@@ -44,7 +44,8 @@ window.AvighnaOfficeLayout = (() => {
       if(!o.isMesh) continue;
       const p=o.position,g=o.geometry?.parameters||{},w=(g.width||0)*o.scale.x,h=(g.height||0)*o.scale.y,d=(g.depth||0)*o.scale.z;
       if(o===design)continue;
-      if(role==='engineering'&&almost(p.x,-5)&&almost(p.y,.82)&&almost(p.z,6.1)&&almost(w,2.5)&&almost(d,1.5)){o.visible=false;continue;}
+      // The old spare tabletop has no collision and clips into the rebuilt touchdown station.
+      if(almost(p.x,-5)&&almost(p.y,.82)&&almost(p.z,6.1)&&almost(w,2.5)&&almost(d,1.5)){o.visible=false;continue;}
       if(w>17.5&&d>15.5&&((p.y<.01)||(p.y>3.5))){
         o.scale.x*=WIDTH/w;o.position.x=CENTER;if(p.y>3.5)o.material=ceiling;continue;
       }
