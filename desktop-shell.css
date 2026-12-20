@@ -49,3 +49,34 @@
  #workstationHome .da-shell-name{display:none}
  .dax-layout{grid-template-columns:minmax(0,1fr);min-height:290px}.dax-nav{border-right:0;border-bottom:1px solid #4a4b54;flex-direction:row;flex-wrap:wrap;padding:.2rem .45rem}.dax-nav button{padding:.38rem;min-height:43px;font-size:.74rem}.dax-content{padding:.45rem}.dax-bar{padding-inline:.42rem!important}.dax-bar label{flex:1 1 40%}.dax-address{flex:1 1 44%;font-size:.72rem}.dax-row span{font-size:.65rem}
 }
+
+/* Same desktop chrome as Engineering. App title bars stay visible inside apps. */
+#desk:has(>#workstationHome:not([hidden]))>nav{display:none}
+#workstationHome.desktop-surface{
+ min-height:100dvh;height:100dvh;overflow:auto;padding:16px 16px 0;
+}
+#workstationHome .desktop-banner{display:none}
+#workstationHome .desktop-apps{grid-template-columns:repeat(4,81px);grid-auto-rows:minmax(73px,auto);gap:9px;margin:4px 0 12px}
+#workstationHome .desktop-apps button{min-height:73px;padding:6px 2px;justify-content:flex-start;font:.74rem/1.15 system-ui,sans-serif;font-weight:650}
+#workstationHome .app-icon{width:34px;height:33px;flex:none}
+#workstationHome #daDesktopActions:not(:has(button,#daFileLive:not(:empty))){display:none}
+#desk #workstationHome .desktop-taskbar{
+ min-height:58px;padding:5px 9px;margin:auto -16px 0;gap:8px;
+ background:#142636;border-top:1px solid #426073;backdrop-filter:none;
+}
+#workstationHome .desktop-taskbar>button{
+ min-height:44px;padding:5px 13px;border:1px solid #2e4e62;border-radius:5px;
+ background:#203e50;color:#edf5fa;font:400 .87rem/1.2 system-ui,sans-serif;box-shadow:none;
+}
+#workstationHome .desktop-taskbar>button:hover{background:#294c61}
+#workstationHome #daTaskDesktop[aria-current=page]{border-color:#96dbc8;background:#233d44}
+#workstationHome #launchSelected{margin:0}
+#workstationHome #launchSelected:disabled{display:none}
+#workstationHome #desktopHelp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#workstationHome #daDesktopClock{margin-inline-start:auto;padding:0 4px;color:#e3edf5;font-size:.75rem;white-space:nowrap}
+@media(max-width:540px){
+ #workstationHome.desktop-surface{padding-inline:12px}
+ #workstationHome .desktop-apps{grid-template-columns:repeat(3,75px);gap:6px}
+ #desk #workstationHome .desktop-taskbar{margin-inline:-12px;gap:4px;padding-inline:7px}
+ #workstationHome .desktop-taskbar>button{min-height:44px;padding-inline:7px;font-size:.74rem}
+}

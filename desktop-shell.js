@@ -12,8 +12,15 @@
   document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!start.contains(e.target))showStart(false);});
   new MutationObserver(()=>{if(desktop.hidden)showStart(false);}).observe(desktop,{attributes:true,attributeFilter:['hidden']});
   footer.prepend(start);footer.append(menu);
-  const deskName=document.createElement('span');deskName.className='da-shell-name';deskName.textContent='AVIGHNA OS';
-  footer.append(deskName);
+  const desktopButton=document.createElement('button');desktopButton.type='button';desktopButton.textContent='Desktop';
+  desktopButton.id='daTaskDesktop';desktopButton.setAttribute('aria-current','page');desktopButton.onclick=()=>$('desktopHome').click();
+  const officeButton=document.createElement('button');officeButton.type='button';officeButton.textContent='Return to office';
+  officeButton.id='daTaskOffice';officeButton.onclick=()=>$('close').click();
+  start.after(desktopButton,officeButton);
+  const clock=document.createElement('time');clock.id='daDesktopClock';clock.setAttribute('aria-label','Local time');
+  const fmt=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const updateClock=()=>{clock.textContent=fmt.format(new Date());};
+  updateClock();setInterval(updateClock,15000);footer.append(clock);
   const oldHead=files.querySelector('h2'), oldCopy=files.querySelector('p'), ledger=$('workspaceQA'), source=$('daNoteFiles'), workbookSource=$('xlExplorerFiles'), wordSource=$('daWordExplorer'), pptSource=$('dapExplorer');
   const exports=['workspaceCSV','workspaceReport'].map($).filter(Boolean);
   const homeNames=['Home','Desktop','Downloads','Documents','Work files'];
