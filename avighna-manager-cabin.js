@@ -1,7 +1,7 @@
 /* Fictional manager, drawn with the same procedural materials as the office. */
 window.AvighnaManagerCabin=(()=>{
  const name='Arvind Rao',role='Office Manager';
- function mount(T,{parent,x,z,wallZ=7.84,enabled,camera,canvas,front=9.32,roomMinZ=1.03}){
+ function mount(T,{parent,x,z,wallZ=7.84,enabled}){
   const scene=new T.Group();scene.name='Manager cabin details';parent.add(scene);
   const std=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.76,...o});
   const timber=std(0x694937),edge=std(0x342b28),leather=std(0x252d32,{roughness:.57}),metal=std(0x62676a,{metalness:.24});
@@ -57,29 +57,34 @@ window.AvighnaManagerCabin=(()=>{
   const switchFace=box('Cabin window switch',.093,.122,.03,switchX,1.18,switchZ-.035,metal);
   const tagCanvas=document.createElement('canvas');tagCanvas.width=384;tagCanvas.height=105;
   const tagInk=tagCanvas.getContext('2d');tagInk.fillStyle='#263c35';tagInk.fillRect(0,0,384,105);
-  tagInk.fillStyle='#f5ecd6';tagInk.font='700 32px system-ui';tagInk.fillText('WINDOW BLINDS',20,64);
+  tagInk.fillStyle='#f5ecd6';tagInk.font='700 28px system-ui';tagInk.fillText('MANAGER CONTROL',20,49);tagInk.font='23px system-ui';tagInk.fillText('Window blinds',20,80);
   const tagMap=new T.CanvasTexture(tagCanvas);tagMap.colorSpace=T.SRGBColorSpace;
   const switchTag=new T.Mesh(new T.PlaneGeometry(.71,.20),new T.MeshBasicMaterial({map:tagMap}));
   switchTag.rotation.y=Math.PI;switchTag.position.set(switchX+.24,1.47,switchZ-.012);scene.add(switchTag);
-  let shadeGoal=0,shadeAmount=0,hud=null;
-  const reachable=()=>!!camera&&(!enabled||enabled())&&camera.position.x>front+.26&&camera.position.z>roomMinZ+.08
-    &&Math.hypot(camera.position.x-switchX,camera.position.z-switchZ)<3.1;
-  const switchShades=()=>{if(!reachable())return false;shadeGoal=shadeGoal?0:1;return true;};
-  if(camera&&canvas){
-   hud=document.createElement('button');hud.type='button';hud.hidden=true;hud.className='av-cabin-window-blinds';
-   hud.style.cssText='position:fixed;right:clamp(12px,3vw,34px);top:max(100px,14vh);z-index:22;padding:9px 12px;min-height:44px;background:#25463c;color:#f6f6e8;border:1px solid #789887;border-radius:6px;font:600 13px system-ui';
-   hud.onclick=switchShades;document.body.append(hud);
-   const ray=new T.Raycaster(),point=new T.Vector2();let start=null;
-   canvas.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY,e.pointerId];});
-   canvas.addEventListener('pointercancel',()=>{start=null;});
-   canvas.addEventListener('pointerup',e=>{
-    const prev=start;start=null;if(!prev||!reachable()||prev[2]!==e.pointerId||Math.hypot(prev[0]-e.clientX,prev[1]-e.clientY)>8)return;
-    const b=canvas.getBoundingClientRect();point.set((e.clientX-b.x)/b.width*2-1,-(e.clientY-b.y)/b.height*2+1);ray.setFromCamera(point,camera);
-    if(ray.intersectObjects([switchFace,switchTag],false).some(h=>h.distance<3.15))switchShades();
-   });
+  let elapsed=0,shadeAmount=0,privacyClosed=false,managerDesk=null;
+  const deskInk=document.createElement('canvas');deskInk.width=640;deskInk.height=360;
+  const deskCtx=deskInk.getContext('2d'),deskMap=new T.CanvasTexture(deskInk);deskMap.colorSpace=T.SRGBColorSpace;
+  function drawDesk(minute){
+    deskCtx.fillStyle='#182a30';deskCtx.fillRect(0,0,640,360);deskCtx.fillStyle='#2d5549';deskCtx.fillRect(0,0,640,61);
+    deskCtx.fillStyle='#edf3e4';deskCtx.font='700 25px system-ui';deskCtx.fillText('AVIGHNA  /  OPERATIONS',30,40);
+    deskCtx.font='700 24px system-ui';deskCtx.fillText('Team check-ins',30,106);
+    const cards=['Sprint review notes','Project updates','Room bookings'];
+    for(const [i,text] of cards.entries()){
+     const yy=128+i*56;deskCtx.fillStyle=i===minute?'#466554':'#2a4145';deskCtx.fillRect(30,yy,578,48);
+     deskCtx.fillStyle='#e8ece0';deskCtx.font='500 17px system-ui';deskCtx.fillText(text,50,yy+31);
+    }
+    deskMap.needsUpdate=true;
   }
-
-
+  function mountDesk({x:xx,z:zz,y=1.119}){
+   deskInk.width=640;deskInk.height=360;drawDesk(0);
+   const screen=new T.Mesh(new T.PlaneGeometry(.61,.31),new T.MeshBasicMaterial({map:deskMap}));
+   screen.position.set(xx,y,zz+.038);screen.name='Manager’s private work display';scene.add(screen);
+   box('Manager keyboard',.34,.023,.12,xx-.06,.862,zz+.23,edge);
+   box('Manager computer tower',.16,.35,.29,xx+.30,.216,zz-.052,edge);
+   let card=-1;
+   managerDesk={screen,refresh(){const now=Math.floor(elapsed/13)%3;if(now!==card){card=now;drawDesk(now);}}};
+   return managerDesk;
+  }
   const cabinetZ=wallZ-.43;
   for(const xx of [11.72,17.17]){
    box('Low wood cabinet',1.88,.60,.46,xx,.338,cabinetZ,timber);
@@ -109,12 +114,15 @@ window.AvighnaManagerCabin=(()=>{
   const badge=new T.CanvasTexture(label);badge.colorSpace=T.SRGBColorSpace;
   const board=new T.Mesh(new T.PlaneGeometry(.62,.18),new T.MeshBasicMaterial({map:badge}));
   board.position.set(x-.83,.953,z-1.53);board.rotation.y=Math.PI;board.rotation.x=.10;board.name='Desk nameplate: '+name;scene.add(board);
-  return {actor,chair,scene,windowShades,get shadeAmount(){return shadeAmount;},update(dt){
-   if(!enabled||enabled())actor?.userData?.update?.(dt);
+  return {actor,chair,scene,windowShades,mountDesk,get shadeAmount(){return shadeAmount;},get privacyClosed(){return privacyClosed;},update(dt){
+   if(!enabled||enabled()){elapsed+=Math.max(0,Math.min(dt,.05));actor?.userData?.update?.(dt);}
+   // Only the manager's own work rhythm moves the blinds. Player clicks never call this.
+   const phase=elapsed%110,shadeGoal=phase>=42&&phase<90?1:0;
+   privacyClosed=phase>=20&&phase<62;managerDesk?.refresh();
    shadeAmount+=(shadeGoal-shadeAmount)*Math.min(1,Math.max(0,dt)*7);
    const draw=.045+(height-.045)*shadeAmount;shadeMap.repeat.y=draw/height;shadeMap.offset.y=1-shadeMap.repeat.y;
    for(const {strip,rail} of windowShades){strip.scale.y=draw;strip.position.y=shadeTop-draw/2;rail.position.y=shadeTop-draw;}
-   if(hud){const show=reachable();hud.hidden=!show;if(show){const txt=shadeGoal?'Raise cabin window blinds':'Lower cabin window blinds';if(hud.textContent!==txt)hud.textContent=txt;hud.setAttribute('aria-pressed',String(!!shadeGoal));}}
+   switchFace.material=shadeGoal?metal:edge;
   }};
  }
  return {mount};
