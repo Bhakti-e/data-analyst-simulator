@@ -1,7 +1,8 @@
 /* AVIGHNA office addition: role-neutral Three.js architecture and furniture. */
 window.AvighnaOfficeLayout = (() => {
-  const FRONT=8.68, EAST=15.10, MID=-.32, R=.22;
-  const bounds=Object.freeze({minX:-8.65,maxX:14.80,minZ:-7.63,maxZ:7.63});
+  const FRONT=9.32, EAST=19.34, MID=1.03, R=.22;
+  const WIDTH=EAST+9, CENTER=(EAST-9)/2;
+  const bounds=Object.freeze({minX:-8.65,maxX:EAST-.29,minZ:-7.63,maxZ:7.63});
   const rows=[-4,0,4], cols=[-5,1,5];
   function build(T,scene,{role,camera,canvas,active=()=>true}={}){
     const design=new T.Group();design.name='AVIGHNA • Rooms and passage';scene.add(design);
@@ -9,7 +10,9 @@ window.AvighnaOfficeLayout = (() => {
     const mat=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.77,...options});
     const navy=mat(0x253746),frame=mat(0x24383a),white=mat(0xf1e8dc),divider=mat(0xe9daca),warm=mat(0xd59e79),panel=mat(0xdbc1ad),mineral=mat(0x9eac9c),desk=mat(0xf4e0bf);
     const glass=new T.MeshPhysicalMaterial({color:0xa4c6cf,roughness:.16,metalness:.04,opacity:.19,transparent:true,depthWrite:false,side:T.DoubleSide});
-    const light=new T.MeshBasicMaterial({color:0xfff3dc});
+    const light=new T.MeshBasicMaterial({color:0xfff5e5});
+    const ceiling=mat(0xf0eee5,{emissive:0xddd6c7,emissiveIntensity:.38});
+    const warmWall=mat(0xf2dfcd,{emissive:0x583824,emissiveIntensity:.12});
     const unit=new T.BoxGeometry(1,1,1),geometries=new Map();
     function box(w,h,d,x,y,z,m,parent=design){
       const id=[w,h,d].join('/');if(!geometries.has(id))geometries.set(id,new T.BoxGeometry(w,h,d));
@@ -30,7 +33,7 @@ window.AvighnaOfficeLayout = (() => {
     }
     const wood=mat(0xffffff,{map:grain('#dcc2a0','#faf0d251','#a9865e54',true)});
     const doorWood=mat(0xffffff,{map:grain('#c39c71','#f3d7ab43','#94684445',true)});
-    const carpetMap=grain('#263d66','#92abd25e','#0c234c69');
+    const carpetMap=grain('#344c74','#92abd22a','#132f542a');
     carpetMap.repeat.set(17,12);
     const carpetMat=mat(0xffffff,{map:carpetMap});
     const almost=(a,b,n=.018)=>Math.abs(a-b)<n;
@@ -42,13 +45,13 @@ window.AvighnaOfficeLayout = (() => {
       const p=o.position,g=o.geometry?.parameters||{},w=(g.width||0)*o.scale.x,h=(g.height||0)*o.scale.y,d=(g.depth||0)*o.scale.z;
       if(o===design)continue;
       if(w>17.5&&d>15.5&&((p.y<.01)||(p.y>3.5))){
-        o.scale.x*=24.10/w;o.position.x=3.05;continue;
+        o.scale.x*=WIDTH/w;o.position.x=CENTER;if(p.y>3.5)o.material=ceiling;continue;
       }
       if(w>17.5&&h>3&&Math.abs(p.z)>7.8){
-        o.scale.x*=24.10/w;o.position.x=3.05;o.material=white;continue;
+        o.scale.x*=WIDTH/w;o.position.x=CENTER;o.material=white;continue;
       }
       if((p.x>8.76&&p.x<9.14)||(role==='engineering'&&p.x>10.9&&p.x<13.1&&p.y<2.3)){
-        o.position.x+=6.15;continue;
+        o.position.x+=EAST-8.95;continue;
       }
       if(role==='engineering'&&p.z>=-7.16&&p.z<=-6.15&&p.x>=-7.4&&p.x<=-4.0){o.visible=false;continue;}
       if(p.y<.038&&p.y>0&&(!almost(w,18,.15))){o.visible=false;continue;}
@@ -58,7 +61,7 @@ window.AvighnaOfficeLayout = (() => {
         if(almost(w,.55,.035)&&(almost(h,.11,.045)||almost(h,.57,.04)))o.material=navy;
       }
     }
-    const fl=new T.Mesh(new T.PlaneGeometry(24.1,15.94),carpetMat);fl.position.set(3.04,.035,0);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;design.add(fl);
+    const fl=new T.Mesh(new T.PlaneGeometry(WIDTH,15.94),carpetMat);fl.position.set(CENTER,.035,0);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;design.add(fl);
     // Pale low partitions and plants give the work pods a distinct silhouette from classroom rows.
     const trunk=mat(0x79694f),pot=mat(0xe6e2d6),soil=mat(0x6e6856),greens=[0x4a6b44,0x5f804a,0x78975b].map(c=>mat(c));
     const leafG=new T.SphereGeometry(1,8,6);
@@ -77,12 +80,12 @@ window.AvighnaOfficeLayout = (() => {
       plant(x-1.01,.914,z-.39,.057);
     }
     // Grounded solid outer shell segments at the extension seam, and dressed room floors.
-    box(6.09,.13,15.98,12.05,3.61,0,white);
-    box(6.26,3.48,.16,12.0,1.73,-7.96,white);
-    box(6.26,3.48,.16,12.0,1.73,7.96,white);
+    box(EAST-8.85,.13,15.98,(EAST+8.85)/2,3.61,0,ceiling);
+    box(EAST-8.85,3.48,.16,(EAST+8.85)/2,1.73,-7.96,white);
+    box(EAST-8.85,3.48,.16,(EAST+8.85)/2,1.73,7.96,white);
     box(EAST-FRONT,3.46,.12,(EAST+FRONT)/2,1.73,MID,white);
     const passageMat=mat(0x8f9b9b,{roughness:.92});
-    box(2.05,.009,15.84,7.59,.043,0,passageMat);
+    box(FRONT-6.53,.009,15.84,(FRONT+6.53)/2,.043,0,passageMat);
     for(const z of [-5.9,-1.9,2.1,6.1]){
       box(.31,.05,2.15,7.58,3.45,z,frame);box(.23,.025,2.05,7.58,3.414,z,light);
     }
@@ -96,7 +99,7 @@ window.AvighnaOfficeLayout = (() => {
     const blindMat=mat(0xffffff,{map:blindMap,side:T.DoubleSide});
     const nearData=(action)=>{targets.push(action);for(const m of action.meshes)m.userData.layoutAction=action;};
     function front(room,lo,hi,doorMin){
-      const doorMax=doorMin+1.27;room.doorMin=doorMin;room.doorMax=doorMax;
+      const doorMax=doorMin+1.27;room.doorMin=doorMin;room.doorMax=doorMax;room.blinds=[];
       box(.13,.105,hi-lo,FRONT,2.91,(hi+lo)/2,frame);
       for(const section of [[lo,doorMin],[doorMax,hi]]){
         const [l,u]=section,w=u-l,mid=(u+l)/2;
@@ -110,11 +113,15 @@ window.AvighnaOfficeLayout = (() => {
       const longest=(doorMin-lo>hi-doorMax)?[lo,doorMin]:[doorMax,hi];
       const span=longest[1]-longest[0]-.12,mid=(longest[1]+longest[0])/2;
       box(.13,.09,span,FRONT-.082,2.76,mid,frame);
-      const blind=new T.Mesh(unit,blindMat);
-      blind.position.set(FRONT-.075,2.67,mid);blind.scale.set(.023,.06,span-.04);design.add(blind);room.blind=blind;room.blindGoal=0;
+      for(const [l,u] of [[lo,doorMin],[doorMax,hi]]){
+        if(u-l<.35)continue;
+        const blind=new T.Mesh(unit,blindMat);blind.position.set(FRONT-.075,2.67,(l+u)/2);
+        blind.scale.set(.023,.06,u-l-.12);design.add(blind);room.blinds.push(blind);
+      }
+      room.blind=room.blinds[0];room.blindGoal=0;
       const control=box(.093,.24,.16,FRONT-.115,1.14,doorMax+.17,mineral);
       const switchFace=box(.017,.1,.088,FRONT-.165,1.14,doorMax+.17,light);
-      nearData({room,kind:'blind',x:FRONT,z:doorMax+.17,meshes:[blind,control,switchFace]});
+      nearData({room,kind:'blind',x:FRONT,z:doorMax+.17,meshes:[...room.blinds,control,switchFace]});
       const pivot=new T.Group();pivot.position.set(FRONT,0,doorMin+.04);design.add(pivot);
       const door=box(.082,2.69,1.16,0,1.362,.58,doorWood,pivot);door.castShadow=true;
       const handle1=box(.16,.044,.16,-.082,1.10,1.055,frame,pivot);
@@ -125,8 +132,8 @@ window.AvighnaOfficeLayout = (() => {
       nearData({room,kind:'door',x:FRONT,z:(doorMin+doorMax)/2,meshes:[door,handle1,handle2,panel]});
       rooms.push(room);fixtures.push({room,door:[doorMin,doorMax],blind:[longest[0],longest[1]]});
     }
-    front({title:'Conference',sub:'Sprint kickoff & review'},-7.92,MID,-5.53);
-    front({title:'Manager',sub:'Office & check-ins'},MID,7.92,2.19);
+    front({title:'Conference',sub:'Sprint kickoff & review'},-7.92,MID,-4.95);
+    front({title:'Manager',sub:'Office & check-ins'},MID,7.92,3.41);
     block(FRONT,EAST,MID-.06,MID+.06);
     function table(x,z,w,d,m){
       box(w,.105,d,x,.793,z,m);
@@ -140,24 +147,40 @@ window.AvighnaOfficeLayout = (() => {
       box(.46,.07,.074,0,.055,0,frame,g);box(.074,.07,.46,0,.055,0,frame,g);
       block(x-.24,x+.24,z-.24,z+.24);
     }
-    table(12.32,-4.70,1.45,2.90,desk);
-    for(const z of [-5.66,-4.71,-3.75]){chair(11.22,z,-Math.PI/2);chair(13.42,z,Math.PI/2);}
-    for(const x of [11.75,12.89]){box(.08,.12,.08,x,.91,-4.65,mineral);}
-    box(.10,1.30,2.28,14.91,1.81,-4.66,frame);
-    box(.105,1.14,2.12,14.854,1.81,-4.66,new T.MeshBasicMaterial({color:0x30414c}));
-    for(let i=0;i<3;i++)box(.055,1.68,.60,14.91,1.68,-6.79+i*.71,i===1?warm:panel);
-    table(12.62,4.36,2.20,.97,wood);
-    chair(12.62,5.36,0);chair(12.03,3.40,Math.PI);chair(13.19,3.40,Math.PI);
-    box(.78,.42,.071,12.64,1.145,4.48,frame);box(.16,.19,.10,12.64,.94,4.48,frame);
-    plant(14.48,0,6.96,.23);plant(14.48,0,-1.02,.23);plant(7.55,.049,7.27,.16);
-    block(14.26,14.7,6.74,7.18);block(14.26,14.7,-1.24,-.80);block(7.40,7.70,7.12,7.42);
-    for(const item of [[12.15,-4.69,2.66,3.48],[12.15,4.09,2.26,2.96]]){
+    // Conference: a wider walk-around, eight seats and warm acoustic treatment.
+    const confX=14.45, confZ=-3.52;
+    table(confX,confZ,1.72,4.05,desk);
+    for(const z of [-5.00,-4.02,-3.04,-2.06]){chair(confX-1.24,z,-Math.PI/2);chair(confX+1.24,z,Math.PI/2);}
+    for(const x of [confX-.43,confX+.43]){box(.08,.12,.08,x,.91,confZ,mineral);}
+    box(.14,3.03,8.60,EAST-.25,1.53,-3.37,warmWall);
+    for(let i=0;i<18;i++)box(.10,2.22,.095,EAST-.35,1.68,-6.98+i*.147,i%3===0?wood:warm);
+    box(.10,1.51,3.02,EAST-.36,1.89,confZ,frame);
+    const deckMap=texture(640,340,(c,w,h)=>{
+      c.fillStyle='#18383e';c.fillRect(0,0,w,h);
+      c.fillStyle='#79d6bd';c.font='bold 28px system-ui';c.fillText('AVIGHNA  /  TEAM REVIEW',45,80);
+      c.fillStyle='#f7f5e8';c.font='bold 48px system-ui';c.fillText('Sprint room',45,151);
+      c.font='23px system-ui';c.fillText('Goals    •    Demo    •    Next steps',46,212);
+      c.fillStyle='#39645f';c.fillRect(46,253,504,20);
+    });
+    const deckSlide=new T.Mesh(new T.PlaneGeometry(2.86,1.38),new T.MeshBasicMaterial({map:deckMap}));
+    deckSlide.position.set(EAST-.416,1.89,confZ);deckSlide.rotation.y=-Math.PI/2;design.add(deckSlide);
+    // Manager cabin: invitation to sit and a softer third material.
+    table(15.58,5.22,2.52,1.12,wood);
+    chair(15.58,6.36,0);chair(14.89,4.05,Math.PI);chair(16.23,4.05,Math.PI);
+    box(.78,.42,.071,15.64,1.145,5.39,frame);box(.16,.19,.10,15.64,.94,5.39,frame);
+    for(const z of [2.25,3.15,4.05])box(.065,1.18,.70,EAST-.28,1.62,z,panel);
+    const plantX=EAST-.76;
+    plant(plantX,0,6.87,.26);plant(plantX,0,-.73,.25);plant(7.55,.049,7.27,.16);
+    block(plantX-.23,plantX+.23,6.64,7.1);block(plantX-.23,plantX+.23,-.96,-.50);block(7.40,7.70,7.12,7.42);
+    for(const item of [[confX,confZ,3.68,4.76],[15.43,4.87,3.19,3.42]]){
       const [x,z,w,d]=item;
       for(const u of [-1,1]){
-        box(.105,.067,d,x+u*w/2,3.39,z,light);
-        box(w,.067,.105,x,3.39,z+u*d/2,light);
-        box(.036,.12,.036,x+u*w/2,3.473,z-u*d*.36,frame);
+        box(.13,.065,d,x+u*w/2,3.39,z,light);
+        box(w,.065,.13,x,3.39,z+u*d/2,light);
+        box(.04,.15,.04,x+u*w/2,3.49,z-u*d*.36,frame);
       }
+      const glow=new T.PointLight(0xffe0b5,30,8,2);
+      glow.position.set(x,3.16,z);design.add(glow);
     }
     const open=room=>room.doorGoal>0;
     const covering=room=>room.blindGoal>0;
@@ -220,8 +243,10 @@ window.AvighnaOfficeLayout = (() => {
       const blend=Math.min(1,dt*7);
       for(const o of rooms){
         o.pivot.rotation.y+=(o.doorGoal-o.pivot.rotation.y)*blend;
-        const h=o.blind.scale.y+(o.blindGoal*2.52+.06-o.blind.scale.y)*blend;
-        o.blind.scale.y=h;o.blind.position.y=2.70-h/2;
+        for(const blind of o.blinds){
+          const h=blind.scale.y+(o.blindGoal*2.52+.06-blind.scale.y)*blend;
+          blind.scale.y=h;blind.position.y=2.70-h/2;
+        }
       }
       if(buttons.length){
         let any=false;for(const {kind,button} of buttons){const a=onFloor()?nearest(kind):null;
