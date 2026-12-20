@@ -1,7 +1,7 @@
 /* Fictional manager, drawn with the same procedural materials as the office. */
 window.AvighnaManagerCabin=(()=>{
  const name='Arvind Rao',role='Office Manager';
- function mount(T,{parent,x,z,wallZ=7.84,enabled}){
+ function mount(T,{parent,x,z,wallZ=7.84,enabled,camera,canvas,front=9.32,roomMinZ=1.03}){
   const scene=new T.Group();scene.name='Manager cabin details';parent.add(scene);
   const std=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.76,...o});
   const timber=std(0x694937),edge=std(0x342b28),leather=std(0x252d32,{roughness:.57}),metal=std(0x62676a,{metalness:.24});
@@ -37,6 +37,48 @@ window.AvighnaManagerCabin=(()=>{
   pane.position.set(centerX,centerY,wallZ-.044);pane.rotation.y=Math.PI;pane.name='Manager cabin dusk skyline';scene.add(pane);
   for(const f of [-.5,-1/6,1/6,.5])box('Window mullion',.073,height,.062,centerX+width*f,centerY,wallZ-.083,edge);
   box('Window sill',width+.12,.094,.22,centerX,.912,wallZ-.15,timber);
+  // Three window shades match the cabin mullions and do not affect corridor privacy.
+  const shadeCanvas=document.createElement('canvas');shadeCanvas.width=24;shadeCanvas.height=480;
+  const shadeInk=shadeCanvas.getContext('2d');shadeInk.fillStyle='#dfd1b9';shadeInk.fillRect(0,0,24,480);
+  for(let y=0;y<480;y+=12){shadeInk.fillStyle='#ebe0cb';shadeInk.fillRect(0,y,24,2);shadeInk.fillStyle='#bcae95';shadeInk.fillRect(0,y+10,24,1);}
+  const shadeMap=new T.CanvasTexture(shadeCanvas);shadeMap.colorSpace=T.SRGBColorSpace;
+  const shadeMaterial=std(0xffffff,{map:shadeMap,side:T.DoubleSide});
+  const shadeTop=centerY+height*.5,shadeSpan=width/3;
+  const windowShades=[];
+  for(let i=0;i<3;i++){
+   const xx=centerX+(i-1)*shadeSpan;
+   box('Cabin blind header',shadeSpan-.025,.063,.10,xx,shadeTop+.021,wallZ-.128,timber);
+   const strip=box('Cabin window blind',shadeSpan-.042,.045,.018,xx,shadeTop-.0225,wallZ-.143,shadeMaterial);
+   const rail=box('Cabin blind footrail',shadeSpan-.045,.032,.027,xx,shadeTop-.045,wallZ-.145,edge);
+   windowShades.push({strip,rail});
+  }
+  const switchX=centerX-width*.5-.22,switchZ=wallZ-.16;
+  box('Cabin window switch plate',.17,.24,.05,switchX,1.18,switchZ,edge);
+  const switchFace=box('Cabin window switch',.093,.122,.03,switchX,1.18,switchZ-.035,metal);
+  const tagCanvas=document.createElement('canvas');tagCanvas.width=384;tagCanvas.height=105;
+  const tagInk=tagCanvas.getContext('2d');tagInk.fillStyle='#263c35';tagInk.fillRect(0,0,384,105);
+  tagInk.fillStyle='#f5ecd6';tagInk.font='700 32px system-ui';tagInk.fillText('WINDOW BLINDS',20,64);
+  const tagMap=new T.CanvasTexture(tagCanvas);tagMap.colorSpace=T.SRGBColorSpace;
+  const switchTag=new T.Mesh(new T.PlaneGeometry(.71,.20),new T.MeshBasicMaterial({map:tagMap}));
+  switchTag.rotation.y=Math.PI;switchTag.position.set(switchX+.24,1.47,switchZ-.012);scene.add(switchTag);
+  let shadeGoal=0,shadeAmount=0,hud=null;
+  const reachable=()=>!!camera&&(!enabled||enabled())&&camera.position.x>front+.26&&camera.position.z>roomMinZ+.08
+    &&Math.hypot(camera.position.x-switchX,camera.position.z-switchZ)<3.1;
+  const switchShades=()=>{if(!reachable())return false;shadeGoal=shadeGoal?0:1;return true;};
+  if(camera&&canvas){
+   hud=document.createElement('button');hud.type='button';hud.hidden=true;hud.className='av-cabin-window-blinds';
+   hud.style.cssText='position:fixed;right:clamp(12px,3vw,34px);top:max(100px,14vh);z-index:22;padding:9px 12px;min-height:44px;background:#25463c;color:#f6f6e8;border:1px solid #789887;border-radius:6px;font:600 13px system-ui';
+   hud.onclick=switchShades;document.body.append(hud);
+   const ray=new T.Raycaster(),point=new T.Vector2();let start=null;
+   canvas.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY,e.pointerId];});
+   canvas.addEventListener('pointercancel',()=>{start=null;});
+   canvas.addEventListener('pointerup',e=>{
+    const prev=start;start=null;if(!prev||!reachable()||prev[2]!==e.pointerId||Math.hypot(prev[0]-e.clientX,prev[1]-e.clientY)>8)return;
+    const b=canvas.getBoundingClientRect();point.set((e.clientX-b.x)/b.width*2-1,-(e.clientY-b.y)/b.height*2+1);ray.setFromCamera(point,camera);
+    if(ray.intersectObjects([switchFace,switchTag],false).some(h=>h.distance<3.15))switchShades();
+   });
+  }
+
 
   const cabinetZ=wallZ-.43;
   for(const xx of [11.72,17.17]){
@@ -67,7 +109,13 @@ window.AvighnaManagerCabin=(()=>{
   const badge=new T.CanvasTexture(label);badge.colorSpace=T.SRGBColorSpace;
   const board=new T.Mesh(new T.PlaneGeometry(.62,.18),new T.MeshBasicMaterial({map:badge}));
   board.position.set(x-.83,.953,z-1.53);board.rotation.y=Math.PI;board.rotation.x=.10;board.name='Desk nameplate: '+name;scene.add(board);
-  return {actor,chair,scene,update(dt){if(!enabled||enabled())actor?.userData?.update?.(dt);}};
+  return {actor,chair,scene,windowShades,get shadeAmount(){return shadeAmount;},update(dt){
+   if(!enabled||enabled())actor?.userData?.update?.(dt);
+   shadeAmount+=(shadeGoal-shadeAmount)*Math.min(1,Math.max(0,dt)*7);
+   const draw=.045+(height-.045)*shadeAmount;shadeMap.repeat.y=draw/height;shadeMap.offset.y=1-shadeMap.repeat.y;
+   for(const {strip,rail} of windowShades){strip.scale.y=draw;strip.position.y=shadeTop-draw/2;rail.position.y=shadeTop-draw;}
+   if(hud){const show=reachable();hud.hidden=!show;if(show){const txt=shadeGoal?'Raise cabin window blinds':'Lower cabin window blinds';if(hud.textContent!==txt)hud.textContent=txt;hud.setAttribute('aria-pressed',String(!!shadeGoal));}}
+  }};
  }
  return {mount};
 })();

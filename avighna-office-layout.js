@@ -10,7 +10,7 @@ window.AvighnaOfficeLayout = (() => {
     const mat=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.77,...options});
     const navy=mat(0x253746),frame=mat(0x24383a),white=mat(0xf1e8dc),divider=mat(0xe9daca),warm=mat(0xd59e79),panel=mat(0xdbc1ad),mineral=mat(0x9eac9c),desk=mat(0xf4e0bf);
     const glass=new T.MeshPhysicalMaterial({color:0xa4c6cf,roughness:.16,metalness:.04,opacity:.19,transparent:true,depthWrite:false,side:T.DoubleSide});
-    const light=new T.MeshBasicMaterial({color:0xead4b4});
+    const light=new T.MeshBasicMaterial({color:0xfff5e5});
     const ceiling=mat(0xf0eee5,{emissive:0xddd6c7,emissiveIntensity:.38});
     const warmWall=mat(0xf2dfcd,{emissive:0x583824,emissiveIntensity:.12});
     const unit=new T.BoxGeometry(1,1,1),geometries=new Map();
@@ -64,29 +64,51 @@ window.AvighnaOfficeLayout = (() => {
     }
     const fl=new T.Mesh(new T.PlaneGeometry(WIDTH,15.94),carpetMat);fl.position.set(CENTER,.035,0);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;design.add(fl);
     // Pale low partitions and plants give the work pods a distinct silhouette from classroom rows.
-    const trunk=mat(0x596c40),pot=mat(0xf1eee1),soil=mat(0x51433b);
-    const greens=[0x285738,0x42784b,0x6e984c,0x2e653e].map(c=>mat(c,{side:T.DoubleSide}));
-    const leafG=new T.BufferGeometry(),verts=[],indices=[];
-    // A curved, ridged blade tapers to both ends, rather than a flat block.
-    for(let i=0;i<=9;i++){
-     const t=i/9,w=.235*Math.pow(Math.sin(Math.PI*t),.75);
-     verts.push(-w,.82*t-.57*t*t,t,0,.82*t-.57*t*t+.2*w,t,w,.82*t-.57*t*t,t);
-     if(i>0){const a=(i-1)*3,b=i*3;indices.push(a,a+1,b+1,a,b+1,b,a+1,a+2,b+2,a+1,b+2,b+1);}
+    // Same pointed blades and visible stems as the west-wing plants.
+    const foliage=[0x284c37,0x3a6347,0x527a50,0x6b915a].map(c=>mat(c,{side:T.DoubleSide,roughness:.56}));
+    const twig=mat(0x577448),clay=mat(0xa47663),ceramic=mat(0xe6e2d6),earth=mat(0x574738);
+    const leafG=new T.BufferGeometry(),points=[],indices=[],up=new T.Vector3(0,1,0);
+    const stemGeometry=new T.CylinderGeometry(.55,1,1,6);
+    for(let i=0;i<=10;i++){
+      const u=i/10,w=.29*Math.pow(Math.sin(Math.PI*u),.90);
+      for(const v of [-1,0,1])points.push(u,-.22*u*u+.082*(1-Math.abs(v))*Math.sin(Math.PI*u),w*v);
+      if(i)for(let j=0;j<2;j++){const a=(i-1)*3+j,b=i*3+j;indices.push(a,a+1,b,b,a+1,b+1);}
     }
-    leafG.setAttribute('position',new T.Float32BufferAttribute(verts,3));leafG.setIndex(indices);leafG.computeVertexNormals();
+    leafG.setAttribute('position',new T.Float32BufferAttribute(points,3));leafG.setIndex(indices);leafG.computeVertexNormals();
+    function cylinder(top,bottom,height,x,y,z,m,name){
+      const o=new T.Mesh(new T.CylinderGeometry(top,bottom,height,14),m);
+      o.position.set(x,y,z);o.name=name;design.add(o);return o;
+    }
+    function stem(a,b,width){
+      const delta=b.clone().sub(a),o=new T.Mesh(stemGeometry,twig);
+      o.scale.set(width,delta.length(),width);o.position.copy(a.clone().lerp(b,.5));
+      o.quaternion.setFromUnitVectors(up,delta.normalize());o.name='Botanical branch';design.add(o);
+    }
     function plant(x,y,z,size){
-      const geo=new T.CylinderGeometry(size*.83,size*.59,size*1.03,14);
-      const potMesh=new T.Mesh(geo,pot);potMesh.position.set(x,y+size*.52,z);design.add(potMesh);
-      const ground=new T.Mesh(new T.CircleGeometry(size*.74,14),soil);ground.rotation.x=-Math.PI/2;ground.position.set(x,y+size*1.039,z);design.add(ground);
-      box(size*.08,size*1.64,size*.08,x,y+size*1.86,z,trunk);
-      for(let i=0;i<11;i++){
-       const ang=i*2.399,rise=i%4,scale=size*(1.53+(i%3)*.22);
-       const leaf=new T.Mesh(leafG,greens[i%greens.length]);leaf.scale.setScalar(scale);
-       const start=size*(1.51+.39*rise);
-       leaf.position.set(x+size*.04*Math.cos(ang),y+start,z+size*.04*Math.sin(ang));
-       leaf.rotation.set(-(.32+.12*rise),ang,(i%2?.09:-.11),'YXZ');design.add(leaf);
+      const pot=size>.125?clay:ceramic;
+      cylinder(size*.68,size*.49,size*1.34,x,y+size*.67,z,pot,'Botanical pot');
+      const rim=new T.Mesh(new T.TorusGeometry(size*.646,size*.046,6,18),pot);
+      rim.position.set(x,y+size*1.31,z);rim.rotation.x=-Math.PI/2;design.add(rim);
+      cylinder(size*.59,size*.59,.021,x,y+size*1.331,z,earth,'Plant soil');
+      const root=new T.Vector3(x,y+size*1.31,z),tip=new T.Vector3(x+.11*size,y+size*3.94,z+.13*size);
+      stem(root,tip,size*.086);
+      for(let i=0;i<12;i++){
+       const angle=i*2.399+z*.85,u=i/11,height=y+size*(2.18+u*1.75),len=size*(.98+((i*7)%5)*.11);
+       const a=new T.Vector3(x+u*.09*size,height,z+u*.11*size);
+       const b=new T.Vector3(x+Math.cos(angle)*size*.43,height+size*(.22+.16*Math.sin(i*1.48)),z+Math.sin(angle)*size*.43);
+       stem(a,b,size*.027);
+       const m=new T.Mesh(leafG,foliage[i%4]);m.position.copy(b);m.rotation.order='YXZ';
+       m.rotation.set((i%5-2)*.24,-angle,.24-.28*Math.cos(i*1.09));m.scale.set(len,len,len*.84);m.name='Pointed botanical leaf';design.add(m);
       }
     }
+    // Retire the old polygonal floor plants in the underlying scenes.
+    for(const o of scene.children){
+      if(!o.isMesh||o.position.y<.08||o.position.y>1.5)continue;
+      const p=o.position;
+      if((Math.abs(Math.abs(p.x)-7.7)<.42&&Math.abs(Math.abs(p.z)-6.8)<.38)||
+         (Math.abs(p.x-8.10)<.31&&Math.abs(p.z)<.31))o.visible=false;
+    }
+    plant(8.20,.035,-7.35,.26);plant(-7.76,.035,-6.66,.27);
     for(const z of rows)for(const x of cols){
       // Low rear dividers, not a wall; screen viewing lines remain open from either aisle.
       if(role!=='engineering')box(2.41,.27,.056,x,1.05,z-.51,divider);
@@ -183,7 +205,7 @@ window.AvighnaOfficeLayout = (() => {
     const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // Manager cabin: invitation to sit and a softer third material.
-    const manager=window.AvighnaManagerCabin?.mount(T,{parent:design,x:15.58,z:6.33,enabled:onFloor});
+    const manager=window.AvighnaManagerCabin?.mount(T,{parent:design,x:15.58,z:6.33,enabled:onFloor,camera,canvas,front:FRONT,roomMinZ:MID});
     table(15.58,5.22,2.67,1.16,manager?mat(0x725141):wood);
     if(!manager)chair(15.58,6.36,0);
     else block(15.22,15.94,5.97,6.71);
@@ -200,10 +222,15 @@ window.AvighnaOfficeLayout = (() => {
         box(w,.065,.13,x,3.39,z+u*d/2,light);
         box(.04,.15,.04,x+u*w/2,3.49,z-u*d*.36,frame);
       }
-      const glow=new T.PointLight(0xffdfb5,20,8,2);
+      const glow=new T.PointLight(0xffe0b5,30,8,2);
       glow.position.set(x,3.16,z);design.add(glow);
     }
     const pods=window.AvighnaOfficePods?.build(T,scene,{role,design});
+    const lounge=window.AvighnaOfficeLounge?.mount(T,scene,{role,design,pods});
+    const sparePeople=window.AvighnaOfficePeople?.populateSpareSeats(T,scene,{role,pods});
+    const casualSeat=lounge?.seats[1],guest=casualSeat?window.AvighnaOfficePeople?.createActor(T,{name:'Aditi',role:'Operations Coordinator',shirt:0x5b7771,seated:true}):null;
+    if(guest&&casualSeat){guest.position.set(casualSeat.x,casualSeat.y,casualSeat.z);guest.rotation.y=casualSeat.facing;guest.userData.avighnaCoworker={name:'Aditi',role:'Operations Coordinator'};scene.add(guest);}
+
     const photoFinish=window.AvighnaOfficePhotoFinish?.mount(T,scene,{role,design,pods});
     const westWing=window.AvighnaOfficeWestWing?.mount(T,{scene,design,camera,canvas,active:onFloor});
     const fullBounds=westWing?{...bounds,minX:westWing.minX}:bounds;
@@ -262,6 +289,7 @@ window.AvighnaOfficeLayout = (() => {
       if(westWing&&!westWing.clear(x,z))return false;
       if(x<bounds.minX)return !!westWing;
       if(pods&&!pods.clear(x,z))return false;
+      if(lounge&&!lounge.clear(x,z))return false;
       if(solids.some(o=>x>o.x0-R&&x<o.x1+R&&z>o.z0-R&&z<o.z1+R))return false;
       for(const o of rooms){
         const t=o.pivot.rotation.y,u=Math.sin(t),v=Math.cos(t),a=x-FRONT,b=z-(o.doorMin+.04);
@@ -271,7 +299,7 @@ window.AvighnaOfficeLayout = (() => {
       return true;
     }
     function update(dt=.016){
-      tv?.update();daylight?.update(dt);westWing?.update(dt);manager?.update(dt);if(daylight)tv?.setGlare(.23*(1-daylight.amount));
+      tv?.update();daylight?.update(dt);westWing?.update(dt);manager?.update(dt);if(onFloor()){sparePeople?.update(dt);guest?.userData.update?.(dt);}if(daylight)tv?.setGlare(.23*(1-daylight.amount));
       const blend=Math.min(1,dt*7);
       for(const o of rooms){
         if(o.closeQueued&&!doorwayBusy(o)){o.closeQueued=false;o.doorGoal=0;}
@@ -287,7 +315,7 @@ window.AvighnaOfficeLayout = (() => {
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
     }
-    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,manager,
+    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,manager,lounge,sparePeople,guest,
       setActive(next){enabled=!!next;if(!enabled&&design.userData.hud){design.userData.hud.hidden=true;design.userData.hud.style.display='none';}},
       interact(kind){const a=onFloor()?nearest(kind):null;return !!a&&flip(a);},
       dispose(){daylight?.dispose();design.userData.unbind?.();design.removeFromParent();}};

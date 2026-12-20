@@ -9,12 +9,16 @@ window.AvighnaOfficePeople=(()=>{
   vikram:{name:'Vikram',role:'Senior Analyst',skin:0xc08a6d,hair:0x3d3739,shirt:0x586580,style:'part',glasses:true,beard:true},
   isha:{name:'Isha',role:'QA / Test Engineer',skin:0x9c6e55,hair:0x241e20,shirt:0x886773,style:'bob',slim:true},
   dev:{name:'Dev',role:'Manager',skin:0xa36b50,hair:0x302c2a,shirt:0x4d6a68,style:'part',glasses:true},
+  sana:{name:'Sana',role:'Product Designer',skin:0xbc8a68,hair:0x28212a,shirt:0xb08461,style:'bob',slim:true},
+  ajay:{name:'Ajay',role:'Backend Engineer',skin:0xb07b59,hair:0x292a2c,shirt:0x577379,style:'crop',glasses:true},
+  priya:{name:'Priya',role:'BI Analyst',skin:0xc6906b,hair:0x2c252b,shirt:0x9a7659,style:'bun',slim:true},
+  rohit:{name:'Rohit',role:'Data Analyst',skin:0x9c694d,hair:0x24252b,shirt:0x627453,style:'part',beard:true},
   'arvind rao':{name:'Arvind Rao',role:'Office Manager',skin:0xad7457,hair:0x211e20,shirt:0x252830,style:'part'},
   arjun:{name:'Arjun',role:'Developer',skin:0xc59474,hair:0x2e2927,shirt:0x466979,style:'crop'},
  };
  const desks={
-  engineering:[['meera',-5,-4],['nisha',5,-4],['kabir',5,4],['rohan',-5,0]],
-  analyst:[['arjun',5,4],['isha',1,0],['dev',-5,-4],['vikram',5,-4]],
+  engineering:[['meera',-5,-4],['nisha',5,-4],['kabir',5,4],['rohan',-5,0],['sana',1,-4],['ajay',1,0]],
+  analyst:[['arjun',5,4],['isha',1,0],['dev',-5,-4],['vikram',5,-4],['priya',1,-4],['rohit',5,0]],
  };
  const matCache=new WeakMap(),texCache=new WeakMap();
  function material(T,color){
@@ -175,5 +179,17 @@ window.AvighnaOfficePeople=(()=>{
    return plate;
   });
  }
- return {createActor,addDeskPlates,profile};
+ function populateSpareSeats(T,scene,{role,pods}={}){
+  const specs=role==='engineering'?[['sana',1,-4],['ajay',1,0]]:[['priya',1,-4],['rohit',5,0]];
+  const actors=[];
+  for(const [id,x,z] of specs){
+   const desk=pods?.seat(x,z);
+   const source=people[id],p=desk?pods.transform(x,z+1,desk):{x,z:z+1,facing:0};
+   const actor=createActor(T,{name:source.name,role:source.role,seated:true});
+   actor.position.set(p.x,0,p.z);actor.rotation.y=p.facing||0;
+   actor.userData.avighnaCoworker={name:source.name,role:source.role};scene.add(actor);actors.push(actor);
+  }
+  return {actors,update(dt){for(const actor of actors)actor.userData.update?.(dt);}};
+ }
+ return {createActor,addDeskPlates,profile,populateSpareSeats};
 })();

@@ -2,6 +2,8 @@
 window.AvighnaOfficeDialogue=(()=>{
  const work={
   'arvind rao':['Office Manager','I’m checking how the team is tracking against the sprint goals.','Start with what’s done, what’s blocked, and what you’ll do next. If you need a decision, bring one clear question.'],
+  sana:['Product Designer','I’m checking whether the ticket form is clear before we hand it to QA.','I look for unclear labels and confusing error messages before handing the design back to the developers.'],
+  ajay:['Backend Engineer','I’m reviewing the API responses we send for invalid tickets.','A clear validation error helps the frontend show the right message without guessing.'],
   rohan:['Technical Lead','I’m reviewing the sprint tickets and what we can realistically finish.','AV-101 is the title validation bug. AV-102 is the status filter. Ask Meera to retest both when your changes are ready.'],
   meera:['QA Engineer','I’m checking what happens when a ticket is submitted with a blank title.','I expect a 400 response and no new ticket. If either is different, I log exactly what happened so you can reproduce it.'],
   nisha:['Frontend Developer','I’m checking how the status menu refreshes the ticket list.','I’m making sure the dropdown sends the selected status and that the list updates without losing newly created tickets.'],
