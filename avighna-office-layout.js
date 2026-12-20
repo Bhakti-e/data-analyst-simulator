@@ -119,16 +119,17 @@ window.AvighnaOfficeLayout = (() => {
         blind.scale.set(.023,.06,u-l-.12);design.add(blind);room.blinds.push(blind);
       }
       room.blind=room.blinds[0];room.blindGoal=0;
-      const control=box(.093,.24,.16,FRONT-.115,1.14,doorMax+.17,mineral);
-      const switchFace=box(.017,.1,.088,FRONT-.165,1.14,doorMax+.17,light);
-      nearData({room,kind:'blind',x:FRONT,z:doorMax+.17,meshes:[...room.blinds,control,switchFace]});
+      const inside=room.title==='Conference',side=inside?1:-1;
+      const control=box(.093,.24,.16,FRONT+side*.115,1.14,doorMax+.17,mineral);
+      const switchFace=box(.017,.1,.088,FRONT+side*.165,1.14,doorMax+.17,light);
+      nearData({room,kind:'blind',x:FRONT+side*.115,z:doorMax+.17,inside,meshes:[control,switchFace]});
       const pivot=new T.Group();pivot.position.set(FRONT,0,doorMin+.04);design.add(pivot);
       const door=box(.082,2.69,1.16,0,1.362,.58,doorWood,pivot);door.castShadow=true;
       const handle1=box(.16,.044,.16,-.082,1.10,1.055,frame,pivot);
       const handle2=box(.16,.044,.16,.082,1.10,1.055,frame,pivot);
       box(.10,.055,1.22,FRONT,2.76,(doorMin+doorMax)/2,frame);
       const panel=sign(room.title,room.sub,FRONT-.081,2.42,(doorMin+doorMax)/2,1.40);
-      room.pivot=pivot;room.doorGoal=0;
+      room.pivot=pivot;room.doorGoal=0;room.closeQueued=false;
       nearData({room,kind:'door',x:FRONT,z:(doorMin+doorMax)/2,meshes:[door,handle1,handle2,panel]});
       rooms.push(room);fixtures.push({room,door:[doorMin,doorMax],blind:[longest[0],longest[1]]});
     }
@@ -184,20 +185,23 @@ window.AvighnaOfficeLayout = (() => {
     }
     const open=room=>room.doorGoal>0;
     const covering=room=>room.blindGoal>0;
-    const word=a=>a.kind==='door'?(open(a.room)?'Close ':'Open ')+a.room.title.toLowerCase()+' door':(covering(a.room)?'Raise ':'Lower ')+a.room.title.toLowerCase()+' blinds';
+    const word=a=>a.kind==='door'?(a.room.closeQueued?'Step clear to close door':(open(a.room)?'Close ':'Open ')+a.room.title.toLowerCase()+' door'):(covering(a.room)?'Raise ':'Lower ')+a.room.title.toLowerCase()+' blinds';
+    const reachableSide=a=>!a.inside||(camera&&camera.position.x>FRONT+.27&&camera.position.x<EAST-.05&&camera.position.z<MID-.06);
+    const doorwayBusy=room=>!!camera&&Math.abs(camera.position.x-FRONT)<.31&&camera.position.z>room.doorMin-.18&&camera.position.z<room.doorMax+.18;
     function flip(a){
+      if(!reachableSide(a))return false;
       if(a.kind==='door'){
-        if(open(a.room)&&camera&&Math.abs(camera.position.x-FRONT)<.45&&camera.position.z>a.room.doorMin-.13&&camera.position.z<a.room.doorMax+.13)return false;
-        a.room.doorGoal=open(a.room)?0:1.38;
+        if(open(a.room)&&doorwayBusy(a.room)){a.room.closeQueued=true;return true;}
+        a.room.closeQueued=false;a.room.doorGoal=open(a.room)?0:1.38;
       }else a.room.blindGoal=covering(a.room)?0:1;
       return true;
     }
     function nearest(kind){
       if(!camera)return null;
       const p=camera.position;
-      return targets.filter(a=>!kind||a.kind===kind).reduce((best,a)=>{
+      return targets.filter(a=>(!kind||a.kind===kind)&&reachableSide(a)).reduce((best,a)=>{
         const d=Math.hypot(a.x-p.x,a.z-p.z);
-        return d<=2.05&&(!best||d<best.d)?{a,d}:best;
+        return d<=(a.kind==='door'?2.55:2.05)&&(!best||d<best.d)?{a,d}:best;
       },null)?.a||null;
     }
     const buttons=[];
@@ -221,9 +225,9 @@ window.AvighnaOfficeLayout = (() => {
         if(!r.width||!r.height)return;
         cursor.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
         ray.setFromCamera(cursor,camera);
-        const hit=ray.intersectObjects(hits,false).find(h=>h.distance<2.7);
+        const hit=ray.intersectObjects(hits,false).find(h=>h.distance<3.05&&reachableSide(h.object.userData.layoutAction));
         const a=hit?.object?.userData?.layoutAction;
-        if(a&&Math.hypot(camera.position.x-a.x,camera.position.z-a.z)<2.2)flip(a);
+        if(a&&Math.hypot(camera.position.x-a.x,camera.position.z-a.z)<(a.kind==='door'?2.65:2.2))flip(a);
       };
       canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointerup',up);
       design.userData.unbind=()=>{canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointerup',up);hud.remove();};
@@ -242,6 +246,7 @@ window.AvighnaOfficeLayout = (() => {
     function update(dt=.016){
       const blend=Math.min(1,dt*7);
       for(const o of rooms){
+        if(o.closeQueued&&!doorwayBusy(o)){o.closeQueued=false;o.doorGoal=0;}
         o.pivot.rotation.y+=(o.doorGoal-o.pivot.rotation.y)*blend;
         for(const blind of o.blinds){
           const h=blind.scale.y+(o.blindGoal*2.52+.06-blind.scale.y)*blend;
