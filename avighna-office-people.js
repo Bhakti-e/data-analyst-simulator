@@ -161,6 +161,7 @@ window.AvighnaOfficePeople=(()=>{
    const panel=group(T,plate,0,.078,-.008);panel.rotation.x=-.23;
    block(T,panel,0x3f544c,0,0,0,.392,.134,.023);
    mesh(T,panel,new T.PlaneGeometry(.378,.121),label(T,p.name,p.role,false),0,0,.0121);
+   const pods=scene.userData.officePods;if(pods)pods.adopt(plate,pods.seat(cx,cz)||undefined);
    return plate;
   });
  }

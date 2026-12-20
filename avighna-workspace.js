@@ -22,7 +22,7 @@ window.AvighnaWorkspace=(()=>{
    const deskLine=make(.66,outline('#644221')),chairLine=make(.69,outline('#58758b'));
    function add(name,geometry,material,x,y,z,rx=0,ry=0,order=5){
     const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,0);
-    mesh.renderOrder=order;mesh.name=name;scene.add(mesh);
+    mesh.renderOrder=order;mesh.name=name;scene.add(mesh);scene.userData.officePods?.adopt(mesh);
    }
    for(const z of [-4,0,4])for(const x of [-5,1,5]){
     add('AVIGHNA desk outline',deskGeometry,deskLine,x+.80,analyst?.913:.891,z+.38,-Math.PI/2);

@@ -187,6 +187,7 @@ window.AvighnaOfficeLayout = (() => {
       const glow=new T.PointLight(0xffe0b5,30,8,2);
       glow.position.set(x,3.16,z);design.add(glow);
     }
+    const pods=window.AvighnaOfficePods?.build(T,scene,{role,design});
     const open=room=>room.doorGoal>0;
     const covering=room=>room.blindGoal>0;
     const word=a=>a.kind==='door'?(a.room.closeQueued?'Step clear to close door':(open(a.room)?'Close ':'Open ')+a.room.title.toLowerCase()+' door'):(covering(a.room)?'Raise ':'Lower ')+a.room.title.toLowerCase()+' blinds';
@@ -239,6 +240,7 @@ window.AvighnaOfficeLayout = (() => {
     }
     function clear(x,z){
       if(x<bounds.minX||x>bounds.maxX||z<bounds.minZ||z>bounds.maxZ)return false;
+      if(pods&&!pods.clear(x,z))return false;
       if(solids.some(o=>x>o.x0-R&&x<o.x1+R&&z>o.z0-R&&z<o.z1+R))return false;
       for(const o of rooms){
         const t=o.pivot.rotation.y,u=Math.sin(t),v=Math.cos(t),a=x-FRONT,b=z-(o.doorMin+.04);
