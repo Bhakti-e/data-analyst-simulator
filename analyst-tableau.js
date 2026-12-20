@@ -4,6 +4,8 @@
  const format=new Intl.NumberFormat('en',{maximumFractionDigits:2});
  const key='avighna-tableau-sheet1';
  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+ const nav=document.querySelector('#desk > nav');
+ if(nav)new ResizeObserver(()=>{const h=nav.offsetHeight;if(h)app.style.setProperty('--tableau-nav-height',h+'px');}).observe(nav);
  app.innerHTML='<div class="at-toolbar"><strong>Tableau Practice</strong><span>AVIGHNA training workspace · not Tableau Desktop</span></div><div class="at-layout"><section class="at-data" aria-label="Data pane"><h3>Data</h3><p>Current orders ledger</p><div id="at-fields"></div></section><section aria-label="Worksheet" class="at-work"><div class="at-shelves"></div><div class="at-view-options"><label>Marks <select id="at-mark"><option value="bar">Bar</option><option value="text">Text table</option></select></label><label>Measure <select id="at-aggregate"><option value="sum">Sum</option><option value="avg">Average</option><option value="count">Count</option></select></label><label>Refund filter <select id="at-filter"><option value="all">All orders</option><option value="refunded">Refunded</option><option value="kept">Not refunded</option></select></label><label>Sort <select id="at-sort"><option value="label">By label</option><option value="desc">Largest first</option><option value="asc">Smallest first</option></select></label></div><h2>Sheet 1</h2><div id="at-output" class="at-output"></div><p id="at-status" role="status"></p></section></div><div class="at-footer">Sheet 1 · Saved on this device</div>';
  const $=id=>app.querySelector('#at-'+id), sel={};
  for(const pair of [['col','Columns','category'],['row','Rows','amount']]){

@@ -45,3 +45,17 @@
  #app-tableau .at-layout{grid-template-columns:minmax(0,1fr);min-height:0}
  #app-tableau .at-vertical li{grid-template-rows:auto 120px auto}
 }
+@media(min-width:581px){
+ #app-tableau:not([hidden]){height:calc(100dvh - var(--tableau-nav-height,73px));min-height:0;overflow:hidden}
+ #app-tableau .at-layout{flex:1 1 auto;min-height:0}
+ #app-tableau .at-data,#app-tableau .at-work{min-height:0;overflow:auto}
+ #app-tableau .at-toolbar,#app-tableau .at-footer{flex:none}
+ #app-tableau .at-output{flex:1 0 auto}
+}
+@media(min-width:581px) and (max-height:740px){
+ #app-tableau .at-toolbar,#app-tableau .at-footer{padding-block:7px}
+ #app-tableau .at-data,#app-tableau .at-work{padding:8px 12px}
+ #app-tableau .at-shelf{padding-block:3px}
+ #app-tableau .at-view-options{margin-top:5px}
+ #app-tableau .at-vertical li{grid-template-rows:auto clamp(65px,16dvh,120px) auto}
+}
