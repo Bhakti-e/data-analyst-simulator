@@ -72,9 +72,11 @@ window.AvighnaOfficePods=(()=>{
    fixture('Low side-to-side divider, same pod',.072,.23,2.26,xmid,stationTop+.111,mid,ivory);
    fixture('Desktop cable raceway below central panel',4.85,.07,.12,xmid,stationTop-.12,mid,base);
   }
-  // Four additional stations, arranged as facing pairs without moving the original workstations.
-  const extra=[{x:1.48,z:-6.20,facing:Math.PI},{x:3.60,z:-6.20,facing:Math.PI},
-   {x:1.48,z:-5.11,facing:0},{x:3.60,z:-5.11,facing:0}];
+  // Keep additional four-seat pods in empty bays, away from the door approaches.
+  const extraPods=[{x:2.54,z:-5.655},{x:-4.46,z:1.88}];
+  const extra=extraPods.flatMap(({x,z})=>[-1.06,1.06].flatMap(dx=>[
+   {x:x+dx,z:z-.545,facing:Math.PI},{x:x+dx,z:z+.545,facing:0}
+  ]));
   const wood=new T.MeshStandardMaterial({color:0xe3c4a1,roughness:.73});
   const metal=new T.MeshStandardMaterial({color:0xcbd1d0,roughness:.83});
   const dark=new T.MeshStandardMaterial({color:0x263b4d,roughness:.87});
@@ -100,8 +102,10 @@ window.AvighnaOfficePods=(()=>{
    face('Swivel chair post',.08,.36,.08,s.x,.225,.91,bez,s);
    face('Swivel chair base',.505,.045,.32,s.x,.065,.91,bez,s);
   }
-  fixture('Additional workstation low central divider',4.23,.24,.07,2.54,1.018,-5.655,ivory);
-  fixture('Additional workstation low side divider',.046,.244,2.10,2.54,1.018,-5.655,ivory);
+  for(const {x,z} of extraPods){
+   fixture('Additional workstation low central divider',4.23,.24,.07,x,1.018,z,ivory);
+   fixture('Additional workstation low side divider',.046,.244,2.10,x,1.018,z,ivory);
+  }
   function clear(x,z){
    if(extra.some(s=>{const dz=(z-s.z)*(s.facing?-1:1);return Math.abs(x-s.x)<1.24&&Math.abs(z-s.z)<.68||Math.abs(x-s.x)<.41&&dz>.64&&dz<1.34;}))return false;
    return !stations.some(s=>{
