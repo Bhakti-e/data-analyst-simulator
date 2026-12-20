@@ -1,7 +1,7 @@
-/* Fictional conference device. Reads only saved in-game presentations. */
+/* Fictional conference computer and presentation screen; no real email or file transfers. */
 window.AvighnaConferenceTV=(()=>{
  const make=(tag,text)=>Object.assign(document.createElement(tag),text===undefined?{}:{textContent:text});
- function mount(T,{screen,camera,active,front,roomMaxZ,canvas}){
+ function mount(T,{screen,terminal,camera,active,front,roomMaxZ,canvas}){
   const source=document.createElement('canvas');source.width=960;source.height=540;
   const pen=source.getContext('2d'), texture=new T.CanvasTexture(source);texture.colorSpace=T.SRGBColorSpace;
   screen.material=new T.MeshBasicMaterial({map:texture});screen.name='Conference presentation TV';
@@ -9,12 +9,12 @@ window.AvighnaConferenceTV=(()=>{
   hud.style.cssText='position:fixed;z-index:23;right:clamp(10px,2vw,26px);bottom:clamp(12px,3vh,28px);width:min(333px,calc(100vw - 20px));background:#153039f5;color:#eef6f2;border:1px solid #6f9c91;border-radius:10px;padding:10px;font:14px/1.35 system-ui;box-shadow:0 8px 25px #0006';
   const controls=make('div');controls.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap';const summary=make('p');summary.style.cssText='margin:4px 0 8px;overflow-wrap:anywhere';summary.setAttribute('role','status');
   const create=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;b.style.cssText='margin:0;padding:7px 9px;min-height:38px;background:#264852;color:#fff;border:1px solid #749488;border-radius:5px;font:600 13px system-ui';return b;};
-  const pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader);
-  controls.append(pick,before,next,read);hud.append(summary,controls);document.body.append(hud);hud.hidden=true;
+  const computer=create('Conference TV computer',openInbox),pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',()=>{deck=null;index=0;draw();});
+  controls.append(computer,pick,before,next,read,stop);hud.append(summary,controls);document.body.append(hud);hud.hidden=true;
   const dialog=make('dialog');dialog.setAttribute('aria-label','Conference presentation');
   dialog.style.cssText='width:min(510px,calc(100vw - 20px));max-height:80dvh;overflow:auto;background:#13272a;color:#e6f5ef;border:1px solid #6f9c91;border-radius:14px;padding:16px;font:15px/1.5 system-ui';
   document.body.append(dialog);
-  let deck=null,index=0,near=false,reading=false;
+  let deck=null,index=0,near=false,terminalNear=false,reading=false;
   let glare=.10;
   function widthLines(text,limit,font){
    pen.font=font;const lines=[];for(const p of String(text??'').split(/\r?\n/)){
@@ -37,7 +37,7 @@ window.AvighnaConferenceTV=(()=>{
    pen.fillStyle='#daeee3';pen.font='700 22px system-ui';pen.fillText('AVIGHNA  /  CONFERENCE',42,43);
    if(!deck){
     fillLines('Conference TV',42,171,876,62,2,'700 62px system-ui','#163a30');
-    fillLines('Open a saved presentation from this room. Nothing is sent outside the simulator.',44,249,820,39,5,'30px system-ui','#39594c');
+    fillLines('Use the Conference TV computer to open your in-game inbox and present a downloaded PowerPoint.',44,249,820,39,5,'30px system-ui','#39594c');
    }else{
     const slide=deck.slides[index];
     fillLines(slide.title||'Untitled slide',42,140,880,51,2,'700 47px system-ui','#163a30');
@@ -53,17 +53,51 @@ window.AvighnaConferenceTV=(()=>{
    texture.needsUpdate=true;
    summary.textContent=deck?deck.title+' · Slide '+(index+1)+' of '+deck.slides.length:'Conference TV';
    before.disabled=!deck||index===0;next.disabled=!deck||index===deck.slides.length-1;read.disabled=!deck;
+   before.hidden=next.hidden=read.hidden=stop.hidden=!deck;computer.hidden=pick.hidden=!terminalNear;hud.hidden=!(near&&(terminalNear||deck));
+  }
+  function showDialog(title){
+   reading=false;dialog.replaceChildren(make('h2',title));
+   if(!dialog.open)dialog.showModal();
+  }
+  function openInbox(){
+   if(!terminalNear)return;
+   showDialog('Conference TV · My inbox');
+   dialog.append(make('p','This is your in-game inbox. Send yourself a PowerPoint attachment from Mail at your desk.'));
+   const messages=window.AvighnaConferenceDeck?.inbox()||[];
+   if(!messages.length)dialog.append(make('p','No messages to yourself yet.'));
+   for(const item of messages){
+    const row=make('p');row.append(create(item.subject,()=>openMessage(item)));dialog.append(row);
+   }
+   dialog.append(create('Room Downloads',openPicker),create('Close',()=>dialog.close()));
+  }
+  function openMessage(item){
+   if(!terminalNear)return;
+   showDialog(item.subject);
+   dialog.append(make('p','From: '+item.sender));
+   const message=make('p',item.body);message.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';dialog.append(message);
+   const status=make('p');status.setAttribute('role','status');
+   if(!item.attachments.length)dialog.append(make('p','No PowerPoint attachments in this message.'));
+   for(const file of item.attachments){
+    const row=make('p');row.append(create('Download '+file.title+'.pptx',()=>{
+     const result=window.AvighnaConferenceDeck?.download(file.id);
+     status.textContent=result?.saved?(result.persistent?'Saved to room Downloads.':'Available in room Downloads until this tab closes.'):'This attachment is no longer available.';
+     if(result?.saved)openFiles.disabled=false;
+    }));dialog.append(row);
+   }
+   const openFiles=create('Open room Downloads',openPicker);
+   openFiles.disabled=!(window.AvighnaConferenceDeck?.downloaded()?.length);
+   dialog.append(status,openFiles,create('Back to My inbox',openInbox),create('Close',()=>dialog.close()));
   }
   function openPicker(){
-   if(!near)return;
-   reading=false;dialog.replaceChildren(make('h2','Open a saved PowerPoint'));
-   const saved=window.AvighnaConferenceDeck?.list()||[];
-   if(!saved.length)dialog.append(make('p','No saved PowerPoint yet. Save a presentation in the in-game PowerPoint app, then return to the conference room.'));
+   if(!terminalNear)return;
+   showDialog('Conference TV · Room Downloads');
+   const saved=window.AvighnaConferenceDeck?.downloaded()||[];
+   if(!saved.length)dialog.append(make('p','Nothing downloaded yet. Open My inbox, then download a PowerPoint attachment.'));
    for(const item of saved){
-    const row=make('p');const b=create(item.title||'Untitled presentation',()=>{deck=item;index=0;dialog.close();draw();next.disabled?read.focus():next.focus();});
-    row.append(b);dialog.append(row);
+    const row=make('p');
+    row.append(create('Present '+item.title,()=>{deck=item;index=0;dialog.close();draw();next.disabled?read.focus():next.focus();}));dialog.append(row);
    }
-   dialog.append(create('Cancel',()=>dialog.close()));if(!dialog.open)dialog.showModal();
+   dialog.append(create('Back to My inbox',openInbox),create('Close',()=>dialog.close()));
   }
   function renderReader(){
     dialog.replaceChildren(make('h2',deck.slides[index].title||'Untitled slide'));
@@ -87,13 +121,17 @@ window.AvighnaConferenceTV=(()=>{
    const prev=start;start=null;if(!near||!prev||dialog.open||Math.hypot(e.clientX-prev[0],e.clientY-prev[1])>8)return;
    const bounds=canvas.getBoundingClientRect();
    pointer.set((e.clientX-bounds.x)/bounds.width*2-1,-(e.clientY-bounds.y)/bounds.height*2+1);ray.setFromCamera(pointer,camera);
-   if(ray.intersectObject(screen,false).length)openPicker();
+   if(terminal&&terminalNear&&ray.intersectObject(terminal,false).length)openInbox();
+   else if(deck&&ray.intersectObject(screen,false).length)openReader();
   });
   draw();
   return {screen,update(){
    const pos=camera.position;
    const here=active()&&pos.x>front+.26&&pos.z<roomMaxZ-.10;
-   if(near!==here){near=here;hud.hidden=!here;if(!here&&dialog.open)dialog.close();}
+   const atComputer=here&&terminal&&Math.hypot(pos.x-terminal.position.x,pos.z-terminal.position.z)<2.05;
+   if(near!==here||terminalNear!==!!atComputer){near=here;terminalNear=!!atComputer;
+    if((!here||!terminalNear&&!reading)&&dialog.open)dialog.close();draw();}
+
   },setGlare(value){const v=Math.max(0,Math.min(.52,Number(value)||0));if(Math.abs(v-glare)>.045){glare=v;draw();}}};
  }
  return {mount};

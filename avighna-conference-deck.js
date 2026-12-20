@@ -39,5 +39,40 @@ window.AvighnaConferenceDeck=(()=>{
    return decks;
   }catch{return [];}
  }
- return {list,open:(id,role)=>list(role).find(deck=>deck.id===id)||null};
+ // Room Downloads are separate from the workstation's File Explorer.
+ const roomKey='avighna-conference-downloads-v1';
+ function inbox(){
+  const messages=window.AvighnaConferenceMailSource?.()||[];
+  return messages.slice(0,20).map(m=>({id:text(m.id,110),sender:text(m.sender,90)||'You',subject:text(m.subject,120)||'(No subject)',body:text(m.body,1800),
+   attachments:(m.attachments||[]).slice(0,12).flatMap((f,i)=>{
+    const body=f.kind==='pptx'?f.deck:f.format==='pptx'&&typeof f.body==='string'&&f.body.length<=160000?parse(f.body):null;
+    const id=text(m.id,85)+':'+i;
+    const deck=body&&normalize({id,name:f.name,folder:'Downloads'},body);
+    return deck?[deck]:[];
+   })})).filter(m=>m.id);
+ }
+ function parse(value){try{return JSON.parse(value);}catch{return null;}}
+ const memory=new Map();
+ function downloaded(){
+  try{
+   const files=parse(localStorage.getItem(roomKey)||'[]');
+   if(Array.isArray(files))for(const file of files){
+    if(!file||typeof file.id!=='string'||typeof file.title!=='string'||!Array.isArray(file.slides))continue;
+    const original=file.slides.map(s=>({...s,body:s?.notes}));
+    const safe=normalize({id:file.id,name:file.title,folder:'Downloads'},{slides:original});
+    if(safe&&!memory.has(safe.id))memory.set(safe.id,safe);
+   }
+  }catch{/* Storage may be unavailable in private mode. */}
+  return [...memory.values()].slice(0,10);
+ }
+ function download(id){
+  const attached=inbox().flatMap(m=>m.attachments).find(a=>a.id===id);
+  if(!attached)return {saved:false,persistent:false};
+  downloaded();
+  if(!memory.has(id)&&memory.size>=10)memory.delete(memory.keys().next().value);
+  memory.set(id,attached);
+  try{localStorage.setItem(roomKey,JSON.stringify([...memory.values()]));return {saved:true,persistent:true};}
+  catch{return {saved:true,persistent:false};}
+ }
+ return {list,inbox,download,downloaded,open:(id,role)=>list(role).find(deck=>deck.id===id)||null};
 })();

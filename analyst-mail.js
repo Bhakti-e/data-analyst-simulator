@@ -15,6 +15,8 @@
  try{const data=JSON.parse(localStorage.getItem(key));if(Array.isArray(data?.sent))sent=data.sent.slice(-20);if(data?.draft&&Array.isArray(data.draft.attachments))draft=data.draft;}catch{}
  if(!draft&&(to.value||body.value||$('attachSlide').checked))draft={kind:'audit',to:to.value,subject:'Ledger audit handoff',body:body.value,attachments:[]};
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify({draft,sent}));return true;}catch{display('Mail storage is full. This change is not saved after reload.');return false;}};
+ const self='self', ownOption=node('option','Me · My inbox');
+ ownOption.value=self;to.append(ownOption);
  const roster=new Map([...to.options].filter(v=>v.value).map(v=>[v.value,v.textContent]));
  const available=()=>compose.dataset.handoffAvailable==='true';
  const typeName={txt:'Text document',xlsx:'Excel workbook',docx:'Word document',pptx:'PowerPoint presentation',csv:'CSV file',sql:'SQL source',slide:'Audit slide preview'};
@@ -34,6 +36,13 @@
    draft.to=to.value;draft.subject=subject.value;draft.body=body.value;
    $('attachSlide').checked=draft.attachments.some(file=>file.kind==='slide');
  }
+ const myMessages=()=>sent.filter(record=>record?.to===self).slice().reverse();
+ window.AvighnaConferenceMailSource=()=>myMessages().map(record=>({
+   id:record.id,subject:record.subject,body:record.body,sender:'You',
+   attachments:(Array.isArray(record.attachments)?record.attachments:[]).filter(file=>file?.kind==='pptx'&&Array.isArray(file.deck?.slides)).map(file=>({
+     id:file.id,name:file.name,kind:'pptx',folder:file.folder,deck:{slides:clone(file.deck.slides)}
+   }))
+ }));
  function fetchInbox(){
    const rows=[...$('officeInbox').children].filter(row=>row.dataset.mailSender&&!row.dataset.mailSender.startsWith('You'));
    const list=rows.map((row,index)=>{
@@ -41,7 +50,7 @@
      return {id:'office-'+index,sender,subject:title,body:row.querySelector('p')?.textContent||'',attachments:title==='Your first shift'?[starter]:[]};
    });
    list.unshift({id:'hr',sender:'People Operations · HR',subject:'Welcome to the Analytics team',body:'Keep this welcome note in Downloads on your virtual workstation. It explains who to ask when you need help.',attachments:[welcome]});
-   return list;
+   return [...myMessages().map(record=>({...record,sender:'You'})),...list];
  }
  function clearReader(){active=null;const e=$('simMailRead');e.hidden=true;e.replaceChildren();}
  function renderList(){
@@ -117,6 +126,7 @@
    if(draft.kind==='audit'&&!available()){
      draft.kind='message';display('The Day 1 audit is not open. This message will be ordinary in-game mail.');
    }
+   ownOption.hidden=draft.kind==='audit';ownOption.disabled=ownOption.hidden;
    compose.hidden=false;to.value=draft.to||'';subject.value=draft.subject||'';body.value=draft.body||'';
    $('simMailComposeTitle').textContent=draft.kind==='audit'?'Audit handoff':'New message';
    $('simMailAuditHint').hidden=draft.kind!=='audit';$('simMailSend').textContent=draft.kind==='audit'?'Send for review':'Send';
@@ -131,7 +141,8 @@
  }
  function complete(){
    const record={...clone(draft),id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)};
-   sent=[...sent,record].slice(-20);clearComposer();showFolder('sent');display('Message sent inside the simulator.');
+   sent=[...sent,record].slice(-20);clearComposer();showFolder(record.to===self?'inbox':'sent');
+   display(record.to===self?'Message delivered to My inbox inside the simulator.':'Message sent inside the simulator.');
  }
  function pickerUI(){
    picker.replaceChildren();
@@ -185,9 +196,10 @@
  form.onsubmit=e=>{
    e.preventDefault();if(!draft)return;
    currentRecord();persist();
-   if(!roster.has(draft.to)||!draft.subject.trim()||!draft.body.trim()){display('Choose a colleague and enter a subject and message.','reviewStatus');return;}
+   if(!roster.has(draft.to)||!draft.subject.trim()||!draft.body.trim()){display('Choose a recipient and enter a subject and message.','reviewStatus');return;}
    if(draft.kind==='message'&&available()&&draft.to==='senior'&&/\b(?:ledger audit|audit|duplicate(?:s|d)?|extra rows|repeated order ids)\b/i.test(draft.subject+' '+draft.body))draft.kind='audit';
    if(draft.kind==='audit'){
+     if(draft.to===self){display('Use Compose to send ordinary mail to your own inbox.','reviewStatus');return;}
      if(!available()){display('The audit handoff is no longer open. Switch to Compose to send regular mail.','reviewStatus');return;}
      window.AvighnaAuditMessage={subject:draft.subject,attachments:draft.attachments.map(f=>f.name)};
      try{$('sendReview').click();}finally{delete window.AvighnaAuditMessage;}return;
