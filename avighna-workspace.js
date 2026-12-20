@@ -13,12 +13,12 @@ window.AvighnaWorkspace=(()=>{
    const monitorGeometry=new T.PlaneGeometry(.117,.117*c.height/c.width);
    // A short, open line drawing. The original surface shows between every stroke.
    function outline(color){
-    const tile=document.createElement('canvas');tile.width=tile.height=128;
-    const pen=tile.getContext('2d');pen.scale(2,2);pen.lineWidth=2.05;pen.lineCap='round';pen.lineJoin='round';pen.strokeStyle=color;
-    const lines=new Path2D('M24 16 Q32 4 40 16 M22 19 Q32 13 42 19 M24 23 C14 15 7 23 9 32 Q11 40 21 43 M40 23 C50 15 57 23 55 32 Q53 41 44 43 M23 22 Q18 34 24 41 M41 22 Q46 34 40 39 M24 32 L28 34 M40 32 L36 34 M31 26 Q32 23 33 26 M28 39 Q32 45 30 51 C28 59 47 60 46 48 M36 39 Q36 45 35 49 Q36 55 41 51');
+    const tile=document.createElement('canvas');tile.width=224;tile.height=245;
+    const pen=tile.getContext('2d');pen.lineWidth=3.25;pen.lineCap='round';pen.lineJoin='round';pen.strokeStyle=color;
+    const lines=new Path2D('M111 3l9 12c10 1 17 5 22 16l6 8 6-3 4 24c15-12 29-6 41 5l19 13-10 5c-1 20-10 34-24 41-3 9-2 18 2 27l-17-7-14-11c-3 9-7 16-13 22 M82 155c-6-6-10-13-13-22l-13 11-17 7c4-9 5-18 2-27-14-7-23-21-24-41L6 78l20-13c13-11 26-17 41-5l5-24 7 3 7-9c5-10 13-14 23-15 M73 68c14-18 28-19 39-16 11-3 25-2 39 16m-56-19c0-9 4-17 17-28 12 11 17 19 17 28 M74 86c12 2 18 9 21 19l1 20m53-39c-12 2-18 9-21 19l-1 20 M88 119c1 17-7 31-25 43 13 1 25-1 35-12m38-31c-1 17 7 31 25 43-13 1-25-1-35-12 M105 122c-1 17-6 26 1 44 9 23 29 28 49 19 14-6 23-7 30 1 6 6 4 16-2 19-7 5-14 1-18-4l-6 4c6 13 22 18 34 10 10-7 12-21 6-33-8-15-22-17-38-11-17 6-27 1-33-9-6-10-5-23-7-40 M74 186l17 19 3 18 18 18 18-18 3-18 13-11 M31 182c-2-11 0-14 4-14 4 0 4 7 5 13l1-21c0-4 7-4 8 0l1 20 2-17c1-4 7-3 7 1l1 21c11 4 12 16 7 26-4 15-21 21-32 11-8-7-8-21-4-40z');
     pen.stroke(lines);return tile;
    }
-   const deskGeometry=new T.PlaneGeometry(.228,.228),chairGeometry=new T.PlaneGeometry(.100,.100);
+   const deskGeometry=new T.PlaneGeometry(.205,.224),chairGeometry=new T.PlaneGeometry(.092,.100);
    const deskLine=make(.66,outline('#644221')),chairLine=make(.69,outline('#58758b'));
    function add(name,geometry,material,x,y,z,rx=0,ry=0,order=5){
     const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,0);

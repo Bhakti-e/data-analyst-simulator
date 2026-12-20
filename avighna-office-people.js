@@ -1,0 +1,168 @@
+/* Original procedural coworkers; no downloaded models, textures or personal data. */
+window.AvighnaOfficePeople=(()=>{
+ const people={
+  rohan:{name:'Rohan',role:'Technical Lead',skin:0xbb825f,hair:0x29262b,shirt:0x547c72,style:'part',beard:true},
+  meera:{name:'Meera',role:'QA Engineer',skin:0xad7455,hair:0x2c2326,shirt:0x826383,style:'bun',glasses:true,slim:true},
+  nisha:{name:'Nisha',role:'Frontend Developer',skin:0xbb7e60,hair:0x272022,shirt:0x38786d,style:'bob',slim:true},
+  kabir:{name:'Kabir',role:'DevOps Engineer',skin:0xc69172,hair:0x302927,shirt:0x3f526e,style:'crop',beard:true},
+  ananya:{name:'Ananya',role:'Team Lead',skin:0xb98363,hair:0x302528,shirt:0x5c7d85,style:'bun',slim:true},
+  vikram:{name:'Vikram',role:'Senior Analyst',skin:0xc08a6d,hair:0x3d3739,shirt:0x586580,style:'part',glasses:true,beard:true},
+  isha:{name:'Isha',role:'QA / Test Engineer',skin:0x9c6e55,hair:0x241e20,shirt:0x886773,style:'bob',slim:true},
+  dev:{name:'Dev',role:'Manager',skin:0xa36b50,hair:0x302c2a,shirt:0x4d6a68,style:'part',glasses:true},
+  arjun:{name:'Arjun',role:'Developer',skin:0xc59474,hair:0x2e2927,shirt:0x466979,style:'crop'},
+ };
+ const desks={
+  engineering:[['meera',-5,-4],['nisha',5,-4],['kabir',5,4],['rohan',-5,0]],
+  analyst:[['arjun',5,4],['isha',1,0],['dev',-5,-4],['vikram',5,-4]],
+ };
+ const matCache=new WeakMap(),texCache=new WeakMap();
+ function material(T,color){
+  if(!matCache.has(T))matCache.set(T,new Map());
+  const cache=matCache.get(T);
+  if(!cache.has(color))cache.set(color,new T.MeshStandardMaterial({color,roughness:.78}));
+  return cache.get(color);
+ }
+ function mesh(T,p,geo,m,x,y,z){
+  const o=new T.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;
+ }
+ const group=(T,p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);if(p)p.add(g);return g;};
+ function oval(T,p,color,x,y,z,a,b,c,detail=1){
+  const m=mesh(T,p,new T.SphereGeometry(1,detail?12:8,detail?8:6),material(T,color),x,y,z);
+  m.scale.set(a,b,c);return m;
+ }
+ function block(T,p,color,x,y,z,a,b,c){return mesh(T,p,new T.BoxGeometry(a,b,c),material(T,color),x,y,z);}
+ function limb(T,p,color,a,b,top,bottom){
+  const v=new T.Vector3(...a),u=new T.Vector3(...b),center=v.clone().add(u).multiplyScalar(.5),length=v.distanceTo(u);
+  if(!length)return null;
+  const o=mesh(T,p,new T.CylinderGeometry(top,bottom,length,10),material(T,color),center.x,center.y,center.z);
+  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),u.sub(v).normalize());return o;
+ }
+ function label(T,name,role,badge){
+  if(!texCache.has(T))texCache.set(T,new Map());
+  const key=[name,role,badge].join('|'),cache=texCache.get(T);if(cache.has(key))return cache.get(key);
+  const c=document.createElement('canvas');c.width=badge?240:560;c.height=badge?320:148;const g=c.getContext('2d');
+  g.fillStyle=badge?'#f2f7f7':'#234341';g.fillRect(0,0,c.width,c.height);
+  g.fillStyle=badge?'#286858':'#ba9364';g.fillRect(0,0,c.width,badge?60:9);
+  if(badge){
+   g.fillStyle='#fff';g.font='bold 25px sans-serif';g.textAlign='center';g.fillText('AVIGHNA',120,39);
+   g.fillStyle='#d2e2de';g.fillRect(78,82,84,75);
+   g.fillStyle='#526e68';g.beginPath();g.arc(120,110,15,0,Math.PI*2);g.fill();
+   g.beginPath();g.ellipse(120,141,23,14,0,Math.PI,2*Math.PI);g.fill();
+   g.fillStyle='#143731';g.font='bold 36px sans-serif';g.fillText(name,120,212,218);
+   g.fillStyle='#3f5954';g.font='20px sans-serif';g.fillText(role,120,257,218);
+   g.fillStyle='#81a398';g.fillRect(43,284,154,4);
+  }else{
+   g.fillStyle='#fff9e9';g.font='bold 52px sans-serif';g.fillText(name,25,65,510);
+   g.fillStyle='#ecdec4';g.font='30px sans-serif';g.fillText(role,27,115,510);
+  }
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  const m=new T.MeshBasicMaterial({map});cache.set(key,m);return m;
+ }
+ function profile(name,role,shirt){
+  const parts=String(name||'Coworker').split(/\s*·\s*/);
+  return people[parts[0].toLowerCase()]||{name:parts[0],role:role||parts[1]||'Coworker',shirt:shirt??0x52746f,skin:0xb17d5c,hair:0x2b2423,style:'crop'};
+ }
+ function createActor(T,{name,role,shirt,seated=false}={}){
+  const p=profile(name,role,shirt),g=group(T),body=group(T,g);
+  const y=seated?.99:1.23,shoulder=p.slim?.182:.204,cloth=p.shirt,skin=p.skin,hair=p.hair,trousers=0x283540,shoe=0x27272a;
+  g.name='AVIGHNA coworker: '+p.name;
+  g.userData.coworker={name:p.name,role:p.role,seated};
+  // Body faces toward -Z, matching the existing desk, lead turning and senior walking code.
+  oval(T,body,cloth,0,y-.035,0,shoulder+.003,.247,.121);
+  oval(T,body,cloth,0,y+.105,.015,shoulder+.021,.112,.112);
+  oval(T,body,trousers,0,y-.213,.014,.165,.09,.102);
+  limb(T,body,skin,[0,y+.181,0],[0,y+.278,-.015],.046,.048);
+  const legs=[];
+  for(const s of [-1,1]){
+   const collar=block(T,body,cloth,s*.046,y+.174,-.092,.035,.080,.016);
+   collar.rotation.z=s*.38;
+   const hip=[s*.093,y-.225,.015],root=group(T,body,...hip);legs.push(root);
+   const local=(x,dy,z)=>[x-hip[0],dy-hip[1],z-hip[2]];
+   const knee=seated?local(s*.097,.49,-.27):local(s*.096,.51,.011);
+   const ankle=seated?local(s*.095,.109,-.30):local(s*.096,.102,.023);
+   limb(T,root,trousers,[0,0,0],knee,.068,.086);oval(T,root,trousers,knee[0],knee[1],knee[2],.070,.061,.063,0);
+   limb(T,root,trousers,knee,ankle,.048,.066);oval(T,root,shoe,ankle[0],.049-hip[1],ankle[2]-.039,.060,.045,.116);
+  }
+  const arms=[];
+  for(const s of [-1,1]){
+   const pivot=group(T,body,s*shoulder,y+.105,0);arms.push(pivot);
+   const start=[0,0,0], elbow=seated?[s*.023,-.202,-.09]:[s*.04,-.226,-.022],wrist=seated?[-s*.075,-.145,-.294]:[s*.026,-.43,-.036];
+   limb(T,pivot,cloth,start,elbow,.053,.067);oval(T,pivot,cloth,elbow[0],elbow[1],elbow[2],.05,.054,.052,0);
+   limb(T,pivot,cloth,elbow,wrist,.032,.050);
+   const hand=oval(T,pivot,skin,wrist[0],wrist[1]-(seated?0:.036),wrist[2]-(seated?.039:0),.043,.058,.032,1);
+   if(seated)hand.rotation.x=-Math.PI/2;
+  }
+  const head=group(T,body,0,y+.354,-.017);
+  // One continuous contour avoids layered cheek and jaw seams at close range.
+  const face=new T.SphereGeometry(1,24,18),pts=face.attributes.position;
+  for(let i=0;i<pts.count;i++){
+   const height=pts.getY(i),t=Math.max(0,-height);
+   pts.setXYZ(i,pts.getX(i)*(.104-.017*t),height*.139,pts.getZ(i)*(.101+.017*t)-.020*t);
+  }
+  face.computeVertexNormals();mesh(T,head,face,material(T,skin),0,.016,0);
+  const darker=new T.Color(skin).multiplyScalar(.81).getHex();
+  const lip=new T.Color(skin).multiplyScalar(.6).getHex();
+  for(const s of [-1,1]){
+   oval(T,head,skin,s*.101,.001,.004,.020,.031,.019);
+   oval(T,head,darker,s*.111,.001,-.007,.008,.017,.008,0);
+   oval(T,head,0xe9dfd6,s*.039,.022,-.091,.021,.010,.013);
+   oval(T,head,0x3a3028,s*.040,.021,-.102,.008,.009,.005,0);
+   const brow=oval(T,head,hair,s*.040,.043,-.091,.023,.0047,.009,0);
+   brow.rotation.z=s*.08;
+  }
+  oval(T,head,skin,0,-.006,-.096,.017,.037,.016);
+  oval(T,head,skin,0,-.024,-.113,.019,.014,.014);
+  oval(T,head,lip,0,-.058,-.099,.027,.005,.008);
+  if(p.beard){
+   // Shading beneath the chin instead of a hard, floating line across the mouth.
+   oval(T,head,darker,0,-.075,-.045,.074,.035,.055);
+  }
+  const cap=mesh(T,head,new T.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI*.49),material(T,hair),0,.052,.011);
+  cap.scale.set(.113,.105,.113);
+  if(p.style==='part'){
+   const swoop=oval(T,head,hair,-.024,.097,-.038,.085,.036,.071);swoop.rotation.z=.16;
+  }else if(p.style==='bun'){
+   oval(T,head,hair,0,.053,.102,.065,.073,.061);
+  }else if(p.style==='bob'){
+   for(const s of [-1,1]) oval(T,head,hair,s*.096,.012,.044,.030,.089,.056);
+   oval(T,head,hair,0,.026,.080,.102,.087,.043);
+  }
+  if(p.glasses){
+   for(const s of [-1,1]){
+    const ring=mesh(T,head,new T.TorusGeometry(.022,.0022,5,14),material(T,0x342b2c),s*.037,.023,-.111);
+    ring.scale.set(1.14,.78,1);
+   }
+   block(T,head,0x342b2c,0,.024,-.111,.026,.004,.003);
+  }
+  const badgeCenter=[.080,y+.004,-.120];
+  for(const s of [-1,1])limb(T,body,0x244d49,[s*.035,y+.193,-.079],[badgeCenter[0],y+.036,-.131],.004,.004);
+  block(T,body,0x2c5b56,badgeCenter[0],badgeCenter[1],-.129,.063,.084,.009);
+  const badge=mesh(T,body,new T.PlaneGeometry(.055,.074),label(T,p.name,p.role,true),badgeCenter[0],badgeCenter[1],-.135);badge.rotation.y=Math.PI;badge.name='Chest ID: '+p.name;
+  let elapsed=(p.name.charCodeAt(0)%7)*.51,firstMovement=true,lastX=0,lastZ=0,pace=0;
+  g.userData.update=dt=>{
+   dt=Math.max(0,Math.min(.06,Number(dt)||0));elapsed+=dt;
+   const speed=firstMovement||dt<.00001?0:Math.hypot(g.position.x-lastX,g.position.z-lastZ)/dt;
+   firstMovement=false;lastX=g.position.x;lastZ=g.position.z;
+   pace+=(Math.min(1,speed*.6)-pace)*Math.min(1,dt*7);
+   body.position.y=Math.sin(elapsed*2.1)*.007;head.rotation.y=Math.sin(elapsed*.59)*.065;
+   if(seated){for(let i=0;i<2;i++)arms[i].rotation.x=Math.sin(elapsed*(8+i)+i*.6)*.025;}
+   else{for(let i=0;i<2;i++){
+    const swing=Math.sin(elapsed*11+i*Math.PI)*pace;
+    arms[i].rotation.x=swing*.30;legs[i].rotation.x=-swing*.24;
+   }}
+  };
+  return g;
+ }
+ function addDeskPlates(T,scene,{role='analyst',positions}={}){
+  return (desks[role]||desks.analyst).map(([id,cx,cz])=>{
+   const p=people[id],spot=positions?.[id]||{},x=spot.x??cx,z=spot.z??cz,y=spot.y??(role==='engineering'?.892:.914);
+   const plate=group(T,scene,x-.91,y,z+.43);plate.rotation.y=spot.facing??0;plate.name='Desk nameplate: '+p.name;
+   block(T,plate,0x745941,0,.012,0,.410,.024,.095);
+   const panel=group(T,plate,0,.078,-.008);panel.rotation.x=-.23;
+   block(T,panel,0x3f544c,0,0,0,.392,.134,.023);
+   mesh(T,panel,new T.PlaneGeometry(.378,.121),label(T,p.name,p.role,false),0,0,.0121);
+   return plate;
+  });
+ }
+ return {createActor,addDeskPlates,profile};
+})();
