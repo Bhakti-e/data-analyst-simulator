@@ -4,7 +4,7 @@ window.AvighnaAnalystSlides=(()=>{
  if(!app)return;
  const folders=['Desktop','Documents','Downloads'], key='avighna-da-powerpoint-v1', layouts={summary:'Executive summary',evidence:'Evidence board',action:'Decision brief'};
  const actionNames={verify:'Verify duplicate IDs before correcting the report',publish:'Publish the monthly report unchanged',delete:'Delete matching rows from the source ledger'};
- const canvas=$('slidePreview'), title=$('slideTitle'), text=$('slideNotes'), action=$('slideAction'), layout=$('slideLayout'), canvasTitle=$('dapCanvasTitle'), canvasBody=$('dapCanvasBody'), dialog=$('dapBackstage'), form=$('dapSaveForm');
+ const canvas=$('slidePreview'), title=$('slideTitle'), text=$('slideNotes'), action=$('slideAction'), layout=$('slideLayout'), dialog=$('dapBackstage'), form=$('dapSaveForm');
  const el=(tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;return e;};
  const button=(txt,fn)=>{const e=el('button',txt);e.type='button';e.onclick=fn;return e;};
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -32,6 +32,14 @@ window.AvighnaAnalystSlides=(()=>{
   if(typeof found.session==='string'&&Object.hasOwn(drafts,found.session)){session=found.session;deck=drafts[session].deck;index=Math.min(Math.max(0,Number(drafts[session].i)||0),deck.slides.length-1);}
  }catch{}
  const active=()=>deck.slides[index];
+ const selectedThumb=()=>app.querySelector('.dap-thumbs [aria-current="page"]');
+ function updateThumb(){
+  const b=selectedThumb(), title=active().title;
+  b.setAttribute('aria-label','Slide '+(index+1)+': '+(title||'Untitled'));
+  b.lastElementChild.textContent=title||'Untitled slide';
+ }
+ function revealSlide(){selectedThumb()?.scrollIntoView({block:'nearest',inline:'nearest'});}
+
  const curFile=()=>fileList.find(f=>f.id===session&&!f.trashed);
  function status(s){$('dapStatus').textContent=s;}
  function storage(){
@@ -67,12 +75,10 @@ window.AvighnaAnalystSlides=(()=>{
  }
  function render(){
   const s=resolved(active());
-  if(document.activeElement!==title)title.value=s.title;
-  if(document.activeElement!==text)text.value=s.body;
+  if(title.value!==s.title)title.value=s.title;
+  if(text.value!==s.body)text.value=s.body;
   action.value=s.actionCode||'';
   layout.value=s.layout;
-  if(document.activeElement!==canvasTitle&&canvasTitle.textContent!==s.title)canvasTitle.textContent=s.title;
-  if(document.activeElement!==canvasBody&&canvasBody.textContent!==s.body)canvasBody.textContent=s.body;
   canvas.dataset.slideLayout=s.layout;
   const e=$('slidePreviewEvidence'),a=$('slidePreviewAction');
   e.textContent=s.evidence||'';e.hidden=!s.evidence;
@@ -84,20 +90,23 @@ window.AvighnaAnalystSlides=(()=>{
  }
  function changed(source){
   const s=active();
-  s.title=nodeText(source===canvasTitle?canvasTitle.innerText:source===title?title.value:s.title,100);
-  s.body=nodeText(source===canvasBody?canvasBody.innerText:source===text?text.value:s.body,1400);
+  s.title=nodeText(source===title?title.value:s.title,100);
+  s.body=nodeText(source===text?text.value:s.body,1400);
   if(source===layout)s.layout=safeLayout(layout.value);
   if(s.audit){
    if(source===action)s.actionCode=action.value;
    window.DaAuditState.set(s);
    try{localStorage.setItem('avighna-analyst-slide-template-v1',s.layout);}catch{}
   }
-  render();if(storage())status('Draft saved in this game.');
+  if(source===title||source===text){
+   if(source===title)updateThumb();
+  }else render();
+  if(storage())status('Draft saved in this game.');
  }
  function add(dupe=false){
   if(deck.slides.length>=20)return;
   const value=dupe?safeSlide(resolved(active()),false):makeSlide();
-  deck.slides.splice(index+1,0,value);index++;render();storage();title.focus();
+  deck.slides.splice(index+1,0,value);index++;render();storage();revealSlide();title.focus({preventScroll:true});
  }
  function move(delta){
   const target=index+delta;if(target<0||target>=deck.slides.length||active().audit||deck.slides[target].audit)return;
@@ -166,18 +175,13 @@ window.AvighnaAnalystSlides=(()=>{
   $('dapShowPrev').disabled=showing===0;$('dapShowNext').disabled=showing>=deck.slides.length-1;
  }
  function play(){showing=index;showSlide();$('dapShow').showModal();}
- for(const field of [title,text,action,layout,canvasTitle,canvasBody])field.addEventListener('input',()=>changed(field));
+ for(const field of [title,text,action,layout])field.addEventListener('input',()=>changed(field));
  const onTab=name=>{
   for(const b of app.querySelectorAll('[data-ppt-tab]'))b.setAttribute('aria-pressed',String(b.dataset.pptTab===name));
   for(const p of app.querySelectorAll('[data-ppt-pane]'))p.hidden=p.dataset.pptPane!==name;
  };
  for(const b of app.querySelectorAll('[data-ppt-tab]'))b.onclick=()=>onTab(b.dataset.pptTab);
  for(const b of app.querySelectorAll('[data-ppt-layout]'))b.onclick=()=>{layout.value=b.dataset.pptLayout;changed(layout);};
- for(const node of [canvasTitle,canvasBody]){
-  node.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});
-  node.addEventListener('drop',e=>e.preventDefault());
-  node.addEventListener('keydown',e=>{if(e.key==='Enter'&&node===canvasTitle)e.preventDefault();});
- }
  $('dapAdd').onclick=$('dapInsert').onclick=()=>add();
  $('dapDuplicate').onclick=()=>add(true);
  $('dapDelete').onclick=()=>{if(deck.slides.length===1||active().audit)return;if(confirm('Delete this slide from the current presentation?')){deck.slides.splice(index,1);index=Math.min(index,deck.slides.length-1);render();storage();}};

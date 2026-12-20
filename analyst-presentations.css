@@ -7,27 +7,30 @@
 .dap-ribbon>div{display:flex;align-items:center;gap:.34rem;white-space:nowrap}.dap-ribbon label{display:flex;align-items:center;gap:.3rem;margin:0}
 .dap-ribbon button,.dap-foot button,.dap-file-tools button,#dapSaveForm button{color:#342927;background:white;border:1px solid #c6b8b6;border-radius:4px;padding:.42rem .55rem;margin:0;min-height:34px}
 .dap-ribbon button[aria-pressed=true]{background:#f6dbd2;color:#7c3426}.dap-ribbon button:disabled{opacity:.48}
-.dap-editor{flex:1 1 0;min-height:150px;display:grid;grid-template-columns:132px minmax(0,1fr) 235px;overflow:auto}
-.dap-thumbs,.dap-inspector{background:#f7f7f8;color:#2a3446;padding:.55rem;overflow:auto}
-.dap-thumbs{border-right:1px solid #c7c9cc}.dap-inspector{border-left:1px solid #c7c9cc}
+.dap-editor{flex:1 1 0;min-height:150px;display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+.dap-thumbs{background:#f7f7f8;color:#2a3446;padding:.55rem;overflow:auto}
+.dap-thumbs{border-right:1px solid #c7c9cc}
 .dap-thumbs button{display:grid;grid-template-columns:12px minmax(0,1fr);width:100%;min-height:55px;margin:0 0 .4rem;padding:.33rem;gap:.2rem;align-items:start;color:#26334b;background:#fff;border:1px solid #bfc9d5;border-radius:4px;text-align:left;overflow-wrap:anywhere}
 .dap-thumbs button:nth-child(even){background:#f1f6fa}.dap-thumbs button[data-layout=evidence]{background:#eaf3fa}.dap-thumbs button[data-layout=action]{background:#fcf1e4}.dap-thumbs button[aria-current=page]{border:2px solid #c64f37}
 .dap-thumbs button small{color:#6c7280;font-size:.64rem}
-.dap-stage{min-width:0;display:grid;align-items:start;padding:clamp(.6rem,2.75vw,2.1rem) clamp(.45rem,2vw,1.7rem);background:#e5e6e9;overflow:auto}
-#app-slides #slidePreview{position:relative;outline:1px solid #c3cad5;max-width:920px;width:100%;min-height:0;aspect-ratio:16/9;box-sizing:border-box;overflow:auto;justify-self:center;margin:0;padding:clamp(.55rem,2vw,1.5rem);box-shadow:0 4px 12px #1d355722;color:#233551}
-#app-slides #slidePreview #dapCanvasTitle{min-height:1.4em;font:700 clamp(19px,3.4vw,42px)/1.13 system-ui,sans-serif;margin:.2rem 0 .4rem;overflow-wrap:anywhere}
-#app-slides #slidePreview #dapCanvasBody{min-height:2.5em;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(12px,1.5vw,20px)}
-#dapCanvasTitle:empty::before{content:"Click to add a title";color:#61718a}#dapCanvasBody:empty::before{content:"Click to add text";color:#61718a}
-#dapCanvasTitle:focus,#dapCanvasBody:focus{outline:1px dashed #71869f;background:#ffffff8c}
+.dap-stage{min-width:0;min-height:0;display:grid;place-items:start center;container-type:size;padding:clamp(.4rem,1.4vw,1rem);background:#e5e6e9;overflow:auto}
+#app-slides #slidePreview{position:relative;outline:1px solid #c3cad5;display:flex;flex-direction:column;gap:.25rem;max-width:860px;width:min(100%,max(260px,calc(100cqh * 16 / 9)));min-height:0;aspect-ratio:16/9;box-sizing:border-box;overflow:hidden;justify-self:center;margin:0;padding:clamp(.55rem,2vw,1.5rem);box-shadow:0 4px 12px #1d355722;color:#233551}
+#app-slides #slidePreview :is(#slideTitle,#slideNotes){display:block;width:100%;padding:.14rem .28rem;margin:0;box-sizing:border-box;border:1px dashed transparent;border-radius:3px;background:transparent;color:inherit;box-shadow:none;text-align:left}
+#app-slides #slidePreview :is(#slideTitle,#slideNotes):is(:hover,:focus){border-color:#7487a2;outline:0;background:#ffffff8c}
+#app-slides #slidePreview :is(#slideTitle,#slideNotes)::placeholder{color:#61718a;opacity:1}
+#app-slides #slidePreview #slideTitle{flex:none;font:700 clamp(16px,5cqw,40px)/1.18 system-ui,sans-serif}
+#app-slides #slidePreview #slideNotes{flex:1 1 0;min-height:0;resize:none;overflow:auto;font:400 clamp(16px,2.6cqw,22px)/1.35 system-ui,sans-serif}
+.dap-large #slidePreview{max-width:1050px}
+.dap-ribbon #dapActionLabel{padding-inline:.4rem}
+.dap-ribbon #dapActionLabel select{width:auto;max-width:240px;white-space:nowrap;text-overflow:ellipsis}
 #app-slides #slidePreview :is(p,small){max-width:100%;overflow-wrap:anywhere;font-size:clamp(11px,1.2vw,17px);margin:.2rem 0 .38rem}
 #app-slides #slidePreview small{font-size:.65rem;letter-spacing:.06em}
 #app-slides #slidePreview[data-slide-layout=evidence]{background:#edf4fa;border-left:5px solid #477d9e}
 #app-slides #slidePreview[data-slide-layout=action]{background:#fff1e3;border-left:5px solid #bb6f42}
 #app-slides #slidePreview[data-slide-layout=summary]{background:#fff;border-left:5px solid #bb513d}
-.dap-inspector label{font-size:.78rem;margin:0 0 .45rem;color:#243651}
-#app-slides .dap-inspector :is(input,textarea,select),#app-slides .dap-ribbon select,#app-slides #dapSaveForm :is(input,select){display:block;background:#fff!important;color:#24334d!important;border:1px solid #bac3ce!important;border-radius:4px;padding:.35rem;margin:.22rem 0 0;box-sizing:border-box;width:100%;font-size:16px;min-height:37px}
-#app-slides .dap-inspector textarea{min-height:130px}.dap-foot{padding:.25rem .55rem;background:#fbfaf9;border-top:1px solid #cac9c9;display:flex;align-items:center;gap:.6rem;color:#3e4657;font-size:.75rem}.dap-foot button{margin-left:auto}
-.dap-large .dap-editor{grid-template-columns:96px minmax(0,1fr)}.dap-large .dap-inspector{display:none}
+#app-slides .dap-ribbon select,#app-slides #dapSaveForm :is(input,select){display:block;background:#fff!important;color:#24334d!important;border:1px solid #bac3ce!important;border-radius:4px;padding:.35rem;margin:.22rem 0 0;box-sizing:border-box;width:100%;font-size:16px;min-height:37px}
+.dap-foot{padding:.25rem .55rem;background:#fbfaf9;border-top:1px solid #cac9c9;display:flex;align-items:center;gap:.6rem;color:#3e4657;font-size:.75rem}.dap-foot button{margin-left:auto}
+.dap-large .dap-editor{grid-template-columns:86px minmax(0,1fr)}
 #app-slides dialog{background:#faf9f8;color:#283344;padding:12px;border:1px solid #a8b2bf;border-radius:10px;width:min(610px,calc(100vw - 20px));max-height:85dvh;overflow:auto;box-sizing:border-box}#app-slides dialog::backdrop{background:#1a273695}
 .dap-dialog-title,.dap-file-tools{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.dap-dialog-title{justify-content:space-between;background:#ad4129;color:#fff;margin:-12px -12px 8px;padding:.45rem .6rem}.dap-dialog-title h2{font-size:1rem;margin:0}.dap-dialog-title button{background:#fbe4da;border:0;border-radius:4px;color:#7b2f21;padding:.35rem}
 #dapSaveForm label{margin:.35rem 0;color:#293b53}#dapSaveError{font-size:.8rem;color:#a13a2f}#dapRecent{display:flex;flex-wrap:wrap;gap:6px}.da-ppt-file{display:inline-flex;flex-direction:column;align-items:center;gap:.22rem;min-width:85px;max-width:166px;overflow-wrap:anywhere;font-size:.76rem}.dap-file-icon{display:inline-grid!important;place-items:center;width:26px;height:29px;background:#b64b35!important;color:white;font:bold 14px/1 system-ui;border-radius:3px;font-style:normal;box-shadow:inset -4px 0 #d6745d!important}.dax-row .dap-file-icon{width:17px;height:20px;font-size:10px}
@@ -35,10 +38,8 @@
 @media(max-width:660px){
  .dap-head{padding:.35rem .45rem}.dap-head span:last-child{font-size:.65rem}
  .dap-tabbar button{min-height:42px}.dap-ribbon button{min-height:39px}.dap-ribbon{min-height:43px}
- .dap-editor,.dap-large .dap-editor{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:minmax(170px,auto) auto;align-content:start}
- .dap-thumbs{grid-row:1 / span 2;padding:.2rem}.dap-thumbs button{display:block;font-size:.63rem!important;min-height:49px}.dap-thumbs button small{display:block}
- .dap-inspector{grid-column:2;border-left:0;border-top:1px solid #d1d4db;overflow:visible;padding:.43rem}
- .dap-stage{padding:.3rem;min-height:160px;overflow:visible}
- #app-slides #slidePreview #dapCanvasBody{font-size:16px}
- #app-slides .dap-inspector textarea{min-height:76px}
+ .dap-editor,.dap-large .dap-editor{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .dap-thumbs{padding:.2rem}.dap-thumbs button{display:block;font-size:.63rem!important;min-height:49px}.dap-thumbs button small{display:block}
+ .dap-stage{padding:.4rem}
+ #app-slides #slidePreview{width:100%}
 }
