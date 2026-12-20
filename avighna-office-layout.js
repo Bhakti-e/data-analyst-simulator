@@ -44,6 +44,7 @@ window.AvighnaOfficeLayout = (() => {
       if(!o.isMesh) continue;
       const p=o.position,g=o.geometry?.parameters||{},w=(g.width||0)*o.scale.x,h=(g.height||0)*o.scale.y,d=(g.depth||0)*o.scale.z;
       if(o===design)continue;
+      if(role==='engineering'&&almost(p.x,-5)&&almost(p.y,.82)&&almost(p.z,6.1)&&almost(w,2.5)&&almost(d,1.5)){o.visible=false;continue;}
       if(w>17.5&&d>15.5&&((p.y<.01)||(p.y>3.5))){
         o.scale.x*=WIDTH/w;o.position.x=CENTER;if(p.y>3.5)o.material=ceiling;continue;
       }
@@ -153,9 +154,10 @@ window.AvighnaOfficeLayout = (() => {
     table(confX,confZ,1.72,4.05,desk);
     for(const z of [-5.00,-4.02,-3.04,-2.06]){chair(confX-1.24,z,-Math.PI/2);chair(confX+1.24,z,Math.PI/2);}
     for(const x of [confX-.43,confX+.43]){box(.08,.12,.08,x,.91,confZ,mineral);}
-    box(.14,3.03,8.60,EAST-.25,1.53,-3.37,warmWall);
-    for(let i=0;i<18;i++)box(.10,2.22,.095,EAST-.35,1.68,-6.98+i*.147,i%3===0?wood:warm);
-    box(.10,1.51,3.02,EAST-.36,1.89,confZ,frame);
+    // Put the TV on the north wall, clear of direct eastern window light.
+    box(8.75,3.03,.10,(EAST+FRONT)/2,1.53,-7.79,warmWall);
+    for(let i=0;i<18;i++)box(.095,2.22,.08,FRONT+.63+i*.145,1.68,-7.72,i%3===0?wood:warm);
+    box(3.65,1.93,.16,14.55,1.89,-7.68,frame);
     const deckMap=texture(640,340,(c,w,h)=>{
       c.fillStyle='#18383e';c.fillRect(0,0,w,h);
       c.fillStyle='#79d6bd';c.font='bold 28px system-ui';c.fillText('AVIGHNA  /  TEAM REVIEW',45,80);
@@ -163,8 +165,10 @@ window.AvighnaOfficeLayout = (() => {
       c.font='23px system-ui';c.fillText('Goals    •    Demo    •    Next steps',46,212);
       c.fillStyle='#39645f';c.fillRect(46,253,504,20);
     });
-    const deckSlide=new T.Mesh(new T.PlaneGeometry(2.86,1.38),new T.MeshBasicMaterial({map:deckMap}));
-    deckSlide.position.set(EAST-.416,1.89,confZ);deckSlide.rotation.y=-Math.PI/2;design.add(deckSlide);
+    const deckSlide=new T.Mesh(new T.PlaneGeometry(3.47,1.76),new T.MeshBasicMaterial({map:deckMap}));
+    deckSlide.position.set(14.55,1.89,-7.595);design.add(deckSlide);
+    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas});
+    const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // Manager cabin: invitation to sit and a softer third material.
     table(15.58,5.22,2.52,1.12,wood);
     chair(15.58,6.36,0);chair(14.89,4.05,Math.PI);chair(16.23,4.05,Math.PI);
@@ -207,7 +211,7 @@ window.AvighnaOfficeLayout = (() => {
     const buttons=[];
     if(canvas&&camera){
       const hud=document.createElement('div');hud.className='av-office-room-controls';hud.hidden=true;
-      Object.assign(hud.style,{position:'fixed',right:'clamp(12px,3vw,34px)',top:'max(100px,14vh)',zIndex:'5',display:'none',flexDirection:'column',gap:'6px'});
+      Object.assign(hud.style,{position:'fixed',right:'clamp(12px,3vw,34px)',top:'max(100px,14vh)',zIndex:'22',display:'none',flexDirection:'column',gap:'6px'});
       for(const kind of ['door','blind']){
         const button=document.createElement('button');button.type='button';button.hidden=true;
         Object.assign(button.style,{background:'#163642',color:'#eef6f3',border:'1px solid #698d8c',borderRadius:'5px',padding:'9px 12px',font:'600 13px system-ui',minHeight:'44px'});
@@ -244,6 +248,7 @@ window.AvighnaOfficeLayout = (() => {
       return true;
     }
     function update(dt=.016){
+      tv?.update();daylight?.update(dt);if(daylight)tv?.setGlare(.23*(1-daylight.amount));
       const blend=Math.min(1,dt*7);
       for(const o of rooms){
         if(o.closeQueued&&!doorwayBusy(o)){o.closeQueued=false;o.doorGoal=0;}
@@ -259,10 +264,10 @@ window.AvighnaOfficeLayout = (() => {
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
     }
-    return {bounds,clear,update,roomFixtures:fixtures,
+    return {bounds,clear,update,roomFixtures:fixtures,daylight,tv,
       setActive(next){enabled=!!next;if(!enabled&&design.userData.hud){design.userData.hud.hidden=true;design.userData.hud.style.display='none';}},
       interact(kind){const a=onFloor()?nearest(kind):null;return !!a&&flip(a);},
-      dispose(){design.userData.unbind?.();design.removeFromParent();}};
+      dispose(){daylight?.dispose();design.userData.unbind?.();design.removeFromParent();}};
   }
   return {build};
 })();
