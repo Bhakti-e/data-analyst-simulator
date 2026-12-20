@@ -9,20 +9,29 @@ window.AvighnaWorkspace=(()=>{
    ctx.globalCompositeOperation='source-over';
    const make=(opacity,source)=>{const map=new T.Texture(source);map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
     return new T.MeshBasicMaterial({map,opacity,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});};
-   const dark=[make(.72,img),make(.69,img),make(.72,img)],light=[make(.20,c),make(.28,c),make(.26,c)];
-   const sizes=[.24,.165,.117],geo=sizes.map(w=>new T.PlaneGeometry(w,w*c.height/c.width));
-   function mark(i,x,y,z,rx=0,ry=0){
-    const a=new T.Mesh(geo[i],light[i]),b=new T.Mesh(geo[i],dark[i]);
-    a.position.set(x+.003,y-(rx===0?.004:0),z+(rx!==0?.005:0));
-    b.position.set(x,y,z);
-    a.rotation.set(rx,ry,0);b.rotation.copy(a.rotation);
-    a.renderOrder=4;b.renderOrder=5;
-    for(const o of [a,b]){o.name='AVIGHNA engraving';scene.add(o);}
+   const monitorShade=make(.72,img),monitorEdge=make(.26,c);
+   const monitorGeometry=new T.PlaneGeometry(.117,.117*c.height/c.width);
+   // A short, open line drawing. The original surface shows between every stroke.
+   function outline(color){
+    const tile=document.createElement('canvas');tile.width=tile.height=128;
+    const pen=tile.getContext('2d');pen.scale(2,2);pen.lineWidth=2.05;pen.lineCap='round';pen.lineJoin='round';pen.strokeStyle=color;
+    const lines=new Path2D('M24 16 Q32 4 40 16 M22 19 Q32 13 42 19 M24 23 C14 15 7 23 9 32 Q11 40 21 43 M40 23 C50 15 57 23 55 32 Q53 41 44 43 M23 22 Q18 34 24 41 M41 22 Q46 34 40 39 M24 32 L28 34 M40 32 L36 34 M31 26 Q32 23 33 26 M28 39 Q32 45 30 51 C28 59 47 60 46 48 M36 39 Q36 45 35 49 Q36 55 41 51');
+    pen.stroke(lines);return tile;
+   }
+   const deskGeometry=new T.PlaneGeometry(.228,.228),chairGeometry=new T.PlaneGeometry(.100,.100);
+   const deskLine=make(.66,outline('#644221')),chairLine=make(.69,outline('#58758b'));
+   function add(name,geometry,material,x,y,z,rx=0,ry=0,order=5){
+    const mesh=new T.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,0);
+    mesh.renderOrder=order;mesh.name=name;scene.add(mesh);
    }
    for(const z of [-4,0,4])for(const x of [-5,1,5]){
-    mark(0,x+.80,analyst?.913:.891,z+.38,-Math.PI/2);
-    mark(1,x,.96,z+1.326);mark(1,x,.96,z+1.214,0,Math.PI);
-    for(const dx of [-.55,.55])mark(2,x+dx,1.28,z-.281,0,Math.PI);
+    add('AVIGHNA desk outline',deskGeometry,deskLine,x+.80,analyst?.913:.891,z+.38,-Math.PI/2);
+    add('AVIGHNA chair outline',chairGeometry,chairLine,x,.96,z+1.326);
+    add('AVIGHNA chair outline',chairGeometry,chairLine,x,.96,z+1.214,0,Math.PI);
+    for(const dx of [-.55,.55]){
+     add('AVIGHNA engraving',monitorGeometry,monitorEdge,x+dx+.003,1.276,z-.281,0,Math.PI,4);
+     add('AVIGHNA engraving',monitorGeometry,monitorShade,x+dx,1.28,z-.281,0,Math.PI);
+    }
    }
   };
   img.src=art;
