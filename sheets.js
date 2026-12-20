@@ -469,7 +469,7 @@
     read({cells:[{}],names:['Sheet1'],meta:[{}]});currentId=null;dirty=false;openedSample=false;history.length=0;tab=0;active='A1';rangeEnd=resizeUndo=null;
     refreshTabs();layout();paint();save(false);backstage.close();
   };
-  window.AVFileShelf.register('workbooks',{list:()=>files,change(id,trashed){
+  window.AVFileShelf.register('workbooks',{list:()=>files,purge(){const next=files.filter(f=>!f.trashed);try{localStorage.setItem(fileKey,JSON.stringify(next));}catch{return false;}files=next;filesUI();return true;},change(id,trashed){
    const f=files.find(f=>f.id===id);if(!f||(!trashed&&files.some(g=>g.id!==id&&!g.trashed&&g.folder===f.folder&&g.name.toLowerCase()===f.name.toLowerCase())))return false;
    const next=files.map(g=>g.id===id?{...g,trashed}:g);try{localStorage.setItem(fileKey,JSON.stringify(next));}catch{return false;}
    files=next;filesUI();return true;

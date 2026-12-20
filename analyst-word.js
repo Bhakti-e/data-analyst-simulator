@@ -348,7 +348,7 @@ window.AvighnaAnalystWord=(()=>{
   if(!writeVirtual(file))return null;filesUI();return fileLabel(file);
  }
  if(panel){
-  window.AVFileShelf.register('word',{list:()=>allVirtualFiles().map(f=>({...f,name:fileLabel(f)})),change(id,trashed){
+  window.AVFileShelf.register('word',{list:()=>allVirtualFiles().map(f=>({...f,name:fileLabel(f)})),purge(){if(!set('files',JSON.stringify(virtualFiles())))return false;filesUI();return true;},change(id,trashed){
    const file=allVirtualFiles().find(f=>f.id===id);
    if(!file||(!trashed&&virtualFiles().some(f=>f.id!==id&&f.folder===file.folder&&f.name.toLowerCase()===file.name.toLowerCase())))return false;
    if(!writeVirtual({...file,trashed}))return false;filesUI();return true;

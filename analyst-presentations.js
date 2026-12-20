@@ -204,7 +204,12 @@ window.AvighnaAnalystSlides=(()=>{
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&!app.hidden&&!$('desk').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();if(e.shiftKey){openFileMenu();startSave();}else save();}});
  for(const d of [dialog,$('dapShow')])d.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
  new MutationObserver(()=>{if(!app.hidden)render();}).observe(app,{attributes:true,attributeFilter:['hidden']});
- window.AVFileShelf.register('presentations',{list:()=>fileList.map(f=>({...f,name:f.name+'.pptx'})),change(fileId,trashed){
+ window.AVFileShelf.register('presentations',{list:()=>fileList.map(f=>({...f,name:f.name+'.pptx'})),purge(){
+  const prior={fileList,drafts,session,deck,index}, removed=new Set(fileList.filter(f=>f.trashed).map(f=>f.id));
+  fileList=fileList.filter(f=>!removed.has(f.id));drafts=Object.fromEntries(Object.entries(drafts).filter(([k])=>!removed.has(k)));
+  if(removed.has(session)){session='audit';deck=drafts.audit?.deck||initial();index=0;}
+  if(!storage()){({fileList,drafts,session,deck,index}=prior);return false;}filesUI();render();return true;
+ },change(fileId,trashed){
   const f=fileList.find(x=>x.id===fileId);if(!f||(!trashed&&fileList.some(g=>g.id!==fileId&&!g.trashed&&g.folder===f.folder&&g.name.toLowerCase()===f.name.toLowerCase())))return false;
   const old=fileList;fileList=fileList.map(x=>x.id===fileId?{...x,trashed}:x);if(!storage()){fileList=old;return false;}filesUI();return true;
  }});

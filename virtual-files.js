@@ -4,6 +4,7 @@ window.AVFileShelf=(()=>{
  const tags=['#daNoteDesktop','#daCodeDesktop','#xlDesktopFiles','.dax-results'];
  const bin=document.querySelector('#app-bin'), list=document.querySelector('#daBinFiles'), notice=document.querySelector('#daBinStatus');
  const drop=document.querySelector('[data-launch="bin"]');
+ const emptyBin=document.querySelector('#daBinEmpty');
  let selected=null;
  function element(name,text){const e=document.createElement(name);if(text)e.textContent=text;return e;}
  function render(){
@@ -17,8 +18,17 @@ window.AVFileShelf=(()=>{
    restore.onclick=()=>{if(api.change(f.id,false)){notice.textContent=f.name+' restored to '+f.folder+'.';render();}else notice.textContent='Could not restore this file. A file with that name may already be in the original folder.';};
    row.append(title,restore);list.append(row);
   }
+  emptyBin.disabled=!total;
   if(!total)list.append(element('p','Recycle Bin is empty.'));
  }
+ emptyBin.onclick=()=>{
+  const affected=[...providers.values()].filter(api=>api.list().some(f=>f.trashed));
+  const total=affected.reduce((count,api)=>count+api.list().filter(f=>f.trashed).length,0);
+  if(!total||!confirm('Permanently delete '+total+' file(s) from this simulator’s Recycle Bin?'))return;
+  let success=true;for(const api of affected)if(!api.purge?.())success=false;
+  notice.textContent=success?'Recycle Bin emptied.':'Some files could not be removed and are still listed.';
+  select(null);render();
+ };
  function select(record){
   selected=record;
   for(const input of document.querySelectorAll('.da-file-select input')){

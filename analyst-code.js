@@ -198,7 +198,7 @@ $('run').addEventListener('click',()=>{enter();$('daCodeOutput').hidden=false;$(
 root.addEventListener('keydown',e=>{if(dialog?.open||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
  if(['s','o','n'].includes(k)){e.preventDefault();e.stopPropagation();if(k==='s'){e.shiftKey?saveAs():save();}if(k==='o')chooseOpen();if(k==='n')$('daCodeNew').click();}
 },true);
-window.AVFileShelf.register('code',{list:()=>files,change(id,trashed){const f=files.find(v=>v.id===id);if(!f||(!trashed&&available().some(v=>v.id!==id&&v.folder===f.folder&&v.name.toLowerCase()===f.name.toLowerCase())))return false;return persist(files.map(v=>v.id===id?{...v,trashed}:v));}});
+window.AVFileShelf.register('code',{list:()=>files,purge:()=>persist(files.filter(f=>!f.trashed)),change(id,trashed){const f=files.find(v=>v.id===id);if(!f||(!trashed&&available().some(v=>v.id!==id&&v.folder===f.folder&&v.name.toLowerCase()===f.name.toLowerCase())))return false;return persist(files.map(v=>v.id===id?{...v,trashed}:v));}});
 function action(file){return window.AVFileShelf.source(btn(file.name,()=>activate(file)),'code',file);}
 function mailSave(a){
  if(a?.kind!=='sql'||typeof a.body!=='string'||a.body.length>450000||typeof a.name!=='string')return null;

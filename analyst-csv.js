@@ -31,7 +31,7 @@
   const f=available().find(r=>r.id===id);if(!f||typeof body!=='string')return false;
   return persist(records.map(r=>r===f?{...f,body}:r));
  }
- window.AVFileShelf.register('csv',{list:()=>records,change(id,trashed){
+ window.AVFileShelf.register('csv',{list:()=>records,purge:()=>persist(records.filter(f=>!f.trashed)),change(id,trashed){
   const f=records.find(v=>v.id===id);
   if(!f||(!trashed&&available().some(v=>v.id!==id&&v.name.toLowerCase()===f.name.toLowerCase())))return false;
   return persist(records.map(v=>v===f?{...v,trashed}:v));
