@@ -26,12 +26,17 @@ def _nb_capture():
 _nb_plt.show = lambda *args, **kwargs: _nb_capture()
 `;
 async function boot(rows){
+ if(!Array.isArray(rows)) throw new Error('Practice data was not available to start Python.');
  importScripts(pyodideUrl + 'pyodide.js');
- py = await loadPyodide();
- await py.loadPackage('pandas');
- namespace = py.runPython('dict()');
- namespace.set('_nb_rows', JSON.stringify(rows));
- py.runPython("import json as _nb_json\nimport pandas as pd\nimport numpy as np\ndf = pd.DataFrame(_nb_json.loads(_nb_rows))\ndel _nb_rows\ndef display(*values):\n    for value in values: print(repr(value))", {globals: namespace});
+ const runtime = await loadPyodide();
+ await runtime.loadPackage('pandas');
+ const initial = runtime.runPython('dict()');
+ try{
+  initial.set('_nb_rows', JSON.stringify(rows));
+  runtime.runPython("import json as _nb_json\nimport pandas as pd\nimport numpy as np\ndf = pd.DataFrame(_nb_json.loads(_nb_rows))\ndel _nb_rows\ndef display(*values):\n    for value in values: print(repr(value))", {globals:initial});
+ }catch(error){initial.destroy?.();throw error;}
+ py=runtime;
+ namespace=initial;
 }
 async function packages(code){
  namespace.set('_nb_code', code);
@@ -75,8 +80,8 @@ self.onmessage = async ({data}) => {
    value?.destroy?.();
    if(plots) py.runPython("_nb_plt.close('all')\n_nb_images.clear()\n_nb_seen.clear()", {globals:namespace});
   }
-  self.postMessage({id, text:chunks.join('\n'), images});
+  self.postMessage({id, ready:true, text:chunks.join('\n'), images});
  } catch(e) {
-  self.postMessage({id, text:chunks.join('\n'), error:String(e).slice(0,12000), images:[]});
+  self.postMessage({id, ready:!!namespace, text:chunks.join('\n'), error:String(e).slice(0,12000), images:[]});
  } finally {busy=false;}
 };

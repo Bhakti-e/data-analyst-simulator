@@ -29,6 +29,72 @@
  const typeFor=tool=>/bi|dashboard|chart|visual/i.test(tool)?'reporting':/excel|sheet|spreadsheet/i.test(tool)?'sheets':/powerpoint|presentation|slide/i.test(tool)?'slides':/word|document|memo/i.test(tool)?'docs':/mail/i.test(tool)?'mail':/explorer|file/i.test(tool)?'files':'analysis';
  const draftFor=day=>state.drafts[day]||(state.drafts[day]={choice:null,note:'',measure:'',feedback:''});
  const sqlKey=day=>'sql:'+day;
+ const numberWords={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',twelve:'12',thirteen:'13',fifteen:'15',twenty:'20',thirty:'30',forty:'40',eighty:'80',hundred:'100'};
+ function normalizeNote(value){
+  return value.normalize('NFKC').toLowerCase().replace(/(?<=\d),(?=\d)/g,'').replace(/[’‘]/g,"'")
+   .replace(/[–—]/g,'-').replace(/\b(?:one hundred(?: and)? twenty|a hundred(?: and)? twenty)\b/g,'120')
+   .replace(/\bseventy[- ]five\b/g,'75').replace(/\b(?:per\s*cent|percent)\b/gi,'%').replace(/\s+/g,' ')
+   .replace(/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fifteen|twenty|thirty|forty|eighty|hundred)\b/g,x=>numberWords[x]);
+ }
+ function reviewNote(job,raw){
+  const note=normalizeNote(raw.trim());
+  if(!note||note.split(/\s+/).length<5)return 'Write a short analyst note explaining your evidence and reasoning.';
+  for(const [hint,re] of job.rubric.contradictions){
+   for(const hit of note.matchAll(new RegExp(re,'gi'))){
+    // A preceding negation can make an otherwise-matching instruction an explicit warning.
+    const lead=note.slice(Math.max(0,hit.index-44),hit.index).split(/[.!?;:]/).pop();
+    if(/\b(?:not|no|never|avoid|instead of|don't|dont|shouldn't|shouldnt|cannot|can't|mustn't|mustnt|rather than)\b[^,]{0,42}$/.test(lead))continue;
+    if(/\b(?:not|never|doesn't|didn't|doesnt|didnt|isn't|isnt)\b/.test(hit[0]))continue;
+    return 'Your note conflicts with this case. '+hint;
+   }
+  }
+  const gaps=job.rubric.criteria.filter(([,re])=>!new RegExp(re,'i').test(note)).map(([hint])=>hint);
+  return gaps.length?(gaps.length===1?'Add one more piece of reasoning: ':'Make your reasoning clearer: ')+gaps.slice(0,2).join(' '):'';
+ }
+ // The optional SQL check re-runs the learner's saved query on the case and a changed fixture.
+ // It checks a numeric result, not authorship, every possible input, or other app activity.
+ const sqlCrosschecks={
+  5:{data:'order_id,ticket_id\nO101,T1\nO101,T2\nO102,T3\nO103,\nO104,',answer:4},
+  6:{data:'match_status,event_count\nExact,186\nUnique after normalization,9\nUnmatched or ambiguous,8',answer:8},
+  12:{data:'line,amount,status\nFinance control total,10200,Included\nProcessed total,10117,Included\nPending A,45,Pending\nPending B,38,Pending',answer:83},
+  18:{data:'cohort,refunded_orders\nComplete over 48h,12\nComplete within 48h,36\nMissing settled timestamps,9',answer:25},
+ };
+ const crosschecked=(job,draft)=>sqlCrosschecks[job.day]&&draft.sqlCheck&&draft.sqlCheck.query===state.drafts[sqlKey(job.day)]?draft.sqlCheck:null;
+ function queryForEvidence(csv,sql){
+  return new Promise((resolve,reject)=>{
+   let worker,timer;
+   const close=()=>{clearTimeout(timer);worker?.terminate();};
+   try{
+    worker=new Worker('./career-sql-worker.js?v=1');
+    timer=setTimeout(()=>{close();reject(Error('The practice query timed out.'));},7000);
+    worker.onmessage=({data:r})=>{
+     close();if(r?.error){reject(Error(r.error));return;}
+     const value=r?.rows?.[0]?.[0];
+     if(r?.rows?.length!==1||r?.columns?.length!==1||typeof value!=='number'||!Number.isFinite(value)){reject(Error('Return one numeric value in one row and one column.'));return;}
+     resolve(value);
+    };
+    worker.onerror=()=>{close();reject(Error('The local SQLite runner did not load.'));};
+    worker.postMessage({csv,sql});
+   }catch{close();reject(Error('The local SQLite runner is unavailable.'));}
+  });
+ }
+ async function verifySql(job,draft,control,verifyStatus,submit){
+  const sql=state.drafts[sqlKey(job.day)];
+  if(!sql?.trim()){verifyStatus.textContent='Open case SQL in VS Code, write a query, then return here. The SQL draft saves as you type.';return;}
+  const secondary=sqlCrosschecks[job.day],tolerance=job.measure.tolerance??0.0001;
+  control.disabled=true;submit.disabled=true;verifyStatus.textContent='Running the saved query on both practice samples…';delete draft.sqlCheck;persist();
+  try{
+   const base=await queryForEvidence(job.csv,sql);
+   if(Math.abs(base-job.measure.answer)>tolerance)throw Error('The query did not return the case’s expected '+job.measure.label.toLowerCase()+'. Check the calculation and filters.');
+   const second=await queryForEvidence(secondary.data,sql);
+   if(Math.abs(second-secondary.answer)>tolerance)throw Error('The case result matched, but the result did not follow the changed sample. Use the case_source rows rather than a hard-coded answer.');
+   if(state.drafts[sqlKey(job.day)]!==sql)throw Error('Your query changed. Check the new draft again.');
+   draft.sqlCheck={query:sql,value:base,checkedAt:new Date().toISOString()};
+   verifyStatus.textContent='SQL checked: returned the expected result on the case and changed sample. Your SQL evidence is ready for review.';
+   persist();
+  }catch(err){verifyStatus.textContent='SQL not verified. '+err.message;}
+  finally{control.disabled=false;submit.disabled=false;}
+ }
  window.AvighnaCareerMonth={
   getSqlDraft:day=>state.drafts[sqlKey(day)],
   setSqlDraft(day,body){if(Number.isInteger(day)&&day>=4&&day<=20&&typeof body==='string'){state.drafts[sqlKey(day)]=body.slice(0,3200);persist();}},
@@ -64,7 +130,9 @@
    const r=state.records[job.day];if(!r)continue;
    lines.push(label(job.day)+' · '+job.title,'Stakeholder: '+job.from,'Decision: '+job.options[r.choice].label);
    if(job.measure)lines.push(job.measure.label+': '+r.measure+(job.measure.unit?' '+job.measure.unit:''));
-   lines.push('Analyst note: '+r.note,'Reviewer: '+r.feedback,'Attempts recorded: '+(Number.isInteger(r.attempts)?r.attempts:'Not recorded in this save'),'');
+   lines.push('Analyst note: '+r.note,'Review basis: '+(r.reviewVersion===2?'Case-specific decision, typed note and numeric result when requested.':'Earlier version: decision/numeric check; note not assessed by the current rubric.'));
+   lines.push(r.sqlEvidence?'SQL evidence: one numeric result matched both supplied and changed practice datasets on '+r.sqlEvidence.checkedAt+'.':'Tool evidence: no independently checked tool submission.');
+   lines.push('Reviewer: '+r.feedback,'Attempts recorded: '+(Number.isInteger(r.attempts)?r.attempts:'Not recorded in this save'),'');
   }
   lines.push('NEXT STEP',c.validated<3?'Continue the foundation work and save evidence from your next assignment.':next()<=20?'Resume '+label(next())+' and use the reviewer feedback to guide your next submission.':'Review your findings and explain how you verified them to a trainer.');
   lines.push('Only assessed work and available saved evidence are shown. Drafts and older untracked attempts are not graded.');
@@ -154,16 +222,26 @@
   }
   const l=compose('label','Analyst note'),area=compose('textarea');area.rows=4;area.maxLength=1000;area.value=record?.note??draft.note;area.readOnly=!!record;area.placeholder='Write what you checked, what it means, and your next step.';
   area.oninput=()=>{draft.note=area.value;persist();noteStatus(status);};
-  l.append(area);form.append(l,compose('small','Review checks the decision and numeric result, if requested. Your note is saved as your work record.'));
+  l.append(area);form.append(l,compose('small',record&&record.reviewVersion!==2?'This approval predates the evidence rubric. It is kept in your progress; its note was not checked under the new rubric.':'Review checks the decision, any numeric result, and specific reasoning in your own words. This is a rule-based practice review, not verification of a separate file or tool session.'));
   const feedback=compose('p',record?.feedback??draft.feedback,'career-feedback');feedback.setAttribute('role','status');
-  if(record)form.append(compose('p','Approved · saved in case log','career-approved'),button(n>20?'View month summary':'Continue to '+label(n),()=>choose(n),'career-primary'));
+  if(record){
+   form.append(compose('p','Approved · saved in case log','career-approved'));
+   if(record.sqlEvidence)form.append(compose('small','Supporting evidence: your saved SQL result matched two practice samples.'));
+   form.append(button(n>20?'View month summary':'Continue to '+label(n),()=>choose(n),'career-primary'));
+  }
   else{
-   const submit=compose('button','Submit for simulated review','career-primary');submit.type='submit';form.append(submit);
+   const submit=compose('button','Submit for simulated review','career-primary');submit.type='submit';
+   if(sqlCrosschecks[job.day]){
+    const verifyStatus=compose('small',crosschecked(job,draft)?'SQL checked: the saved query matched both practice samples.':'Required: check your saved SQL before submitting. Opening the tool or copying source data alone is not evidence.');
+    verifyStatus.setAttribute('role','status');
+    const control=button('Check saved SQL as evidence',()=>verifySql(job,draft,control,verifyStatus,submit));
+    form.append(control,verifyStatus);
+   }
+   form.append(submit);
    form.onsubmit=e=>{
     e.preventDefault();let reason='',measure=null;
     const opt=job.options[draft.choice];
     if(!opt)reason='Choose how you would respond.';
-    else if(draft.note.trim().length<18)reason='Write a short analyst note explaining your reasoning before sending it for review.';
     else if(job.measure){
      const raw=draft.measure.trim().replace(/[₹,%\s]/g,'');
      measure=/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)?Number(raw):NaN;
@@ -172,9 +250,12 @@
      }
     }
     if(!reason&&!opt.correct)reason=opt.feedback;
+    if(!reason)reason=reviewNote(job,draft.note);
+    if(!reason&&sqlCrosschecks[job.day]&&!crosschecked(job,draft))reason='Check your saved SQL as evidence before submitting. The query must return the requested measure on both practice samples.';
     draft.attempts=(Number.isInteger(draft.attempts)?draft.attempts:0)+1;
     if(reason){draft.feedback=reason;persist();feedback.textContent=reason;noteStatus(status);return;}
-    state.records[job.day]={choice:draft.choice,note:draft.note.trim(),measure,feedback:opt.feedback,attempts:draft.attempts,at:new Date().toISOString()};
+    const verified=crosschecked(job,draft);
+    state.records[job.day]={choice:draft.choice,note:draft.note.trim(),measure,feedback:opt.feedback+' Your note covers the required case evidence.',attempts:draft.attempts,at:new Date().toISOString(),reviewVersion:2,sqlEvidence:verified?{value:verified.value,checkedAt:verified.checkedAt}:null};
     delete state.drafts[job.day];persist();draw();host.querySelector('.career-feedback')?.scrollIntoView({block:'nearest'});
    };
   }
@@ -183,8 +264,15 @@
  async function load(){
   failed=false;loaded=false;draw();
   try{
-   const res=await fetch('./career-cases.json?v=1',{credentials:'same-origin'});if(!res.ok)throw new Error('Could not load cases');
+   const res=await fetch('./career-cases.json?v=review2',{credentials:'same-origin'});if(!res.ok)throw new Error('Could not load cases');
    const data=await res.json();if(!Array.isArray(data)||data.length!==17||data.some((j,i)=>j.day!==i+4||!j.title||!Array.isArray(j.options)||j.options.length!==3||j.options.filter(o=>o.correct).length!==1))throw new Error('Invalid case catalog');
+   for(const job of data){
+    if(!Array.isArray(job.rubric?.criteria)||!job.rubric.criteria.length||!Array.isArray(job.rubric.contradictions))throw Error('Missing case rubric');
+    for(const [hint,pattern] of [...job.rubric.criteria,...job.rubric.contradictions]){
+     if(typeof hint!=='string'||typeof pattern!=='string')throw Error('Invalid rubric rule');
+     new RegExp(pattern,'i');
+    }
+   }
    cases=data;loaded=true;if(state.selected<4||state.selected>21)state.selected=next();
    if(state.selected===4&&state.records[4]&&!opened)state.selected=next();draw();
   }catch{failed=true;draw();}

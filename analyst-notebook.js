@@ -67,10 +67,16 @@
  }
  function ensureWorker(){
   if(worker)return worker;
-  const kernel=new Worker('./notebook-worker.js?v=1');worker=kernel;
+  const kernel=new Worker('./notebook-worker.js?v=2');worker=kernel;
   kernel.onmessage=({data})=>{
    if(worker!==kernel||!pending||data?.id!==pending.id)return;
    const job=pending;pending=null;clearTimeout(job.timer);
+   if(data.ready!==true){
+    kernel.terminate();worker=null;runCount=0;job.cell.count=null;
+    job.cell.output=null;
+    render();status('Python could not finish starting. Check your connection, then run the cell again. Your notebook cells are saved.');
+    job.finish(false);return;
+   }
    job.cell.output={text:data.text,error:data.error,images:data.images};
    status(data.error?'Cell failed. Read the Python traceback below.':'Cell '+job.cell.count+' finished.');
    render();job.finish(!data.error);

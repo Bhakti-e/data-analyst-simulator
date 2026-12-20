@@ -283,12 +283,12 @@
  }
  function ensure(){
   if(worker)return worker;
-  const kernel=new Worker('./analyst-colab-worker.js?v=1');
+  const kernel=new Worker('./analyst-colab-worker.js?v=2');
   worker=kernel;
   kernel.onmessage=({data})=>{
    if(worker!==kernel||!pending||data?.id!==pending.id)return;
    const job=pending;pending=null;clearTimeout(job.timer);
-   if(!data.ready){const message=data.error||'The Python runtime did not start.';kill();status(message);lock();job.resolve(false);return;}
+   if(!data.ready){const message='Python could not finish starting. Check your connection, then connect or run the cell again. Your notebook cells are saved.';kill();status(message);lock();job.resolve(false);return;}
    connected=true;variables=Array.isArray(data.variables)?data.variables:[];
    if(job.c){job.c.output={text:data.text,error:data.error,images:data.images,table:data.table};store(false);renderCells();}
    status(data.error?'Cell failed. See the output for the traceback.':job.c?'Cell '+job.c.count+' finished.':'Runtime connected. Ready to run Python.');

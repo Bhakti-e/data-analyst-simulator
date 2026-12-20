@@ -30,7 +30,37 @@
       "unit": "%",
       "tolerance": 0.01
     },
-    "csv": "period,completed_orders,orders_with_settled_refund,settled_refund_events\nMarch,120,9,13"
+    "csv": "period,completed_orders,orders_with_settled_refund,settled_refund_events\nMarch,120,9,13",
+    "rubric": {
+      "criteria": [
+        [
+          "Name the March reporting period.",
+          "\\b(?:march|mar)\\b"
+        ],
+        [
+          "Identify 9 distinct orders with a settled refund as the numerator.",
+          "\\b9\\b.{0,35}\\b(?:qualif\\w*|refund\\w*|flag\\w*|numerator)|\\b(?:refund\\w*|numerator|settled)\\b.{0,38}\\b9\\b|\\b9\\s*(?:/|out of|over|of)\\s*120\\b"
+        ],
+        [
+          "Identify 120 completed orders as the denominator.",
+          "\\b120\\b.{0,30}\\b(?:completed|orders|denominator)|\\b(?:completed orders|denominator)\\b.{0,22}\\b120\\b|\\b9\\s*(?:/|out of|over|of)\\s*120\\b"
+        ],
+        [
+          "Explain how multiple partial refunds on the same order are counted only once.",
+          "\\b(?:count\\w*|flag\\w*)\\b.{0,34}\\b(?:once|1 per order|(?:one|1) per order)|\\b(?:only once|at most once|(?:one|1) per order|(?:one|1) row per (?:completed )?order|distinct order ids?|deduplic\\w*|de-?dupe\\w*|group\\w* by order|collapse\\w*|combine\\w*)\\b|\\b(?:count|use) each (?:qualifying |refunded )?order (?:once|(?:one|1) time)\\b|\\b(?:no|not|without|don.t|dont|never) (?:to )?(?:double[- ]?count\\w*|count\\w* (?:an |the |any )?order twice)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Use the same March reporting period throughout; do not use lifetime orders.",
+          "\\b(?:use|include|count|take|divide by)\\s+(?:all orders ever|lifetime orders|all-time orders|yearly orders|orders from all months)"
+        ],
+        [
+          "Count an order once, not each refund event as its own numerator entry.",
+          "\\b(?:use|include|count|take)\\s+(?:each|every|all)\\s+(?:(?:separate|settled|partial|13)\\s+){0,4}refund\\s+(?:event\\w*|transaction\\w*)|\\b(?:numerator|refunded order count)\\s*(?:is|=|:|equals?)\\s*13\\b|\\bcount\\s+(?:the same |each )?orders?\\s+(?:more than once|repeatedly|twice|multiple times)\\b|\\bcount\\s+(?:each |every )?partial refund\\s+(?:separately|as (?:its own|an additional) order)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 5,
@@ -63,7 +93,29 @@
       "unit": "orders",
       "tolerance": 0
     },
-    "csv": "order_id,ticket_id\nO101,T1\nO101,T2\nO102,T3\nO103,"
+    "csv": "order_id,ticket_id\nO101,T1\nO101,T2\nO102,T3\nO103,",
+    "rubric": {
+      "criteria": [
+        [
+          "Explain which order fans out because it has two ticket rows.",
+          "\\bo101\\b|\\b(?:2|two|multiple|duplicate\\w*)\\b.{0,22}\\b(?:ticket\\w*|match\\w*|event\\w*)\\b|\\b(?:1|one|same)\\s+order\\b.{0,26}\\b(?:2|two|more than 1|multiple)\\b"
+        ],
+        [
+          "Explain how to aggregate or deduplicate tickets at order-ID grain before the join.",
+          "\\b(?:aggregat\\w*|group\\w*|summari[sz]\\w*|deduplic\\w*|collaps\\w*|roll\\s*up)\\b.{0,48}\\b(?:order[ _-]?id|per order|by order|order key)|\\b(?:one|1)\\s+(?:ticket |summary )?row per order\\b|\\b(?:group_by|group by)\\s+order_id\\b"
+        ],
+        [
+          "Explain how the left join preserves the order with no matching ticket.",
+          "\\bo103\\b|\\bleft(?: outer)? join\\b|\\b(?:keep\\w*|retain\\w*|preserv\\w*|includ\\w*)\\b.{0,32}\\b(?:unmatched|no tickets?|all (?:3 |three )?(?:orders|completed orders)|without tickets?)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not replace the left join with an inner join that drops the order without a ticket.",
+          "\\b(?:use|switch to|perform|keep|choose) (?:an? )?inner join\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 6,
@@ -96,7 +148,33 @@
       "unit": "events",
       "tolerance": 0
     },
-    "csv": "match_status,event_count\nExact,186\nUnique after normalization,9\nUnmatched or ambiguous,5"
+    "csv": "match_status,event_count\nExact,186\nUnique after normalization,9\nUnmatched or ambiguous,5",
+    "rubric": {
+      "criteria": [
+        [
+          "Describe trimming surrounding spaces from the IDs.",
+          "\\b(?:trim\\w*|strip\\w*|(?:remove|remove the|drop) (?:surrounding |extra |leading and trailing )?(?:spaces?|whitespace))\\b"
+        ],
+        [
+          "State the case conversion used to normalize IDs.",
+          "\\b(?:upper\\s*case|upper\\s*\\(|capitali[sz]\\w*|convert\\w* to upper|case[- ]insensitive|standardiz\\w* (?:the )?case)"
+        ],
+        [
+          "Only treat a normalized ID as matched when it resolves uniquely.",
+          "\\b(?:unique\\w*|unambigu\\w*|exactly 1|only 1|a single|1[- ]to[- ]1|one[- ]to[- ]one)\\b.{0,24}\\b(?:order|match|id|result|mapping)|\\b(?:when|if) the match is unique\\b|\\bunique\\s+normalized\\s+ids?\\b"
+        ],
+        [
+          "Explain where to keep unresolved rows or that they stay excluded pending review.",
+          "\\b(?:quarantine\\w*|exceptions? (?:table|list|log|queue)|manual(?:ly)? review\\w*|review queue|hold\\w* (?:them|unmatched|ambiguous|these)|exclud\\w*\\b.{0,28}\\b(?:pending|review))\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not merge by resemblance or delete unresolved rows.",
+          "\\b(?:use fuzzy|fuzzy join the|auto[- ]?match all|delete unmatched|discard unmatched|join similar)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 7,
@@ -129,7 +207,25 @@
       "unit": "INR",
       "tolerance": 0
     },
-    "csv": "refund_id,amount\nR1,100\nR2,\nR3,80\nR4,0\nR5,"
+    "csv": "refund_id,amount\nR1,100\nR2,\nR3,80\nR4,0\nR5,",
+    "rubric": {
+      "criteria": [
+        [
+          "Identify both blanks as missing instead of converting them to zeros.",
+          "\\b(?:2|both)\\b.{0,28}\\b(?:blank\\w*|missing|unsupplied|nulls?|unknown|not provided)|\\b(?:blank\\w*|missing|nulls?)\\b.{0,25}\\b(?:unknown|unreported|not provided|separat\\w*|2|not 0|not zero)\\b"
+        ],
+        [
+          "Treat the recorded zero as a real amount and sum only known amounts.",
+          "\\b(?:keep\\w*|retain\\w*|includ\\w*|valid|genuine|recorded|real|documented|legitimate|true)\\b.{0,18}\\b0\\b|\\b0\\b.{0,15}\\b(?:valid|genuine|recorded|real|documented|legitimate|count\\w*)\\b|\\b100\\s*\\+\\s*80\\s*\\+\\s*0\\b|\\b100\\s*\\+\\s*0\\s*\\+\\s*80\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Missing amounts remain unknown; do not recode blanks as zero.",
+          "\\b(?:convert|replace|treat|fill|imput\\w*|record)\\s+(?:the |both |all |missing |any ){0,3}(?:blank\\w*|nulls?|missing (?:values?|amounts?))\\s+(?:(?:with|as|to)\\s+)?0\\b|\\b(?:blank\\w*|nulls?)\\s*(?:is|are|=|equals?)\\s*0\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 8,
@@ -162,7 +258,25 @@
       "unit": "%",
       "tolerance": 0.01
     },
-    "csv": "region,refunded_orders,completed_orders\nNorth,12,240\nWest,18,600"
+    "csv": "region,refunded_orders,completed_orders\nNorth,12,240\nWest,18,600",
+    "rubric": {
+      "criteria": [
+        [
+          "Use refunded-order rates as the main chart comparison and show order volume for context.",
+          "\\b(?:rate\\w*|percent\\w*|share\\w*|%)\\b.{0,55}\\b(?:chart|compar\\w*|plot|context|order|denominator|volum\\w*)|\\b(?:chart\\w*|compar\\w*|plot\\w*|order volume\\w*)\\b.{0,53}\\b(?:rates?|percentage\\w*|share\\w*)"
+        ],
+        [
+          "Explain that North is higher at 5% versus West at 3%, or show the regional calculations.",
+          "\\bnorth\\b.{0,21}\\b(?:5\\s*%|12\\s*(?:/|out of|over|of)\\s*240).{0,40}\\bwest\\b.{0,23}\\b(?:3\\s*%|18\\s*(?:/|out of|over|of)\\s*600)|\\bwest\\b.{0,21}\\b(?:3\\s*%|18\\s*(?:/|out of|over|of)\\s*600).{0,40}\\bnorth\\b.{0,23}\\b(?:5\\s*%|12\\s*(?:/|out of|over|of)\\s*240)|\\bnorth\\b.{0,23}\\b(?:higher|exceeds|greater|leads)\\b.{0,64}\\b(?:larger|smaller|different|higher|lower|volume|denominator|orders|west)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "The data show North, not West, has the higher rate.",
+          "\\bwest\\b.{0,15}\\b(?:higher rate|greater rate|higher risk|exceeds north)|\\bnorth\\b.{0,15}\\b(?:lower rate|less than west)"
+        ]
+      ]
+    }
   },
   {
     "day": 9,
@@ -195,7 +309,25 @@
       "unit": "percentage points",
       "tolerance": 0.01
     },
-    "csv": "window,refunded_orders,completed_orders\nPrior promo,48,800\nCurrent promo,60,1000"
+    "csv": "window,refunded_orders,completed_orders\nPrior promo,48,800\nCurrent promo,60,1000",
+    "rubric": {
+      "criteria": [
+        [
+          "Use both weekly rates or show that 48/800 and 60/1000 produce the same result.",
+          "\\b6\\s*%\\s*(?:in |for )?(?:both|each|prior|previous|last)|\\b(?:both|each|same|unchanged|equal)\\b.{0,45}\\b6\\s*%|\\b6\\s*%.{0,45}\\b6\\s*%|\\b48\\b.{0,16}\\b800\\b.{0,48}\\b60\\b.{0,16}\\b1000\\b|\\b60\\b.{0,16}\\b1000\\b.{0,48}\\b48\\b.{0,16}\\b800\\b"
+        ],
+        [
+          "Propose checking product or channel mix before claiming a quality change.",
+          "\\b(?:split|break\\w*|segment\\w*|inspect\\w*|check\\w*|compar\\w*|review\\w*|investig\\w*|drill\\w*|examin\\w*)\\b.{0,36}\\b(?:product|channel|categor\\w*|mix|sku|reason\\w*)\\b|\\b(?:by|within)\\s+(?:product|channel|categor\\w*|sku)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "An increase in refund count does not by itself establish an increase in the rate.",
+          "\\b(?:refund rate|refund share|quality problem)\\b.{0,12}\\b(?:went up by|rose by|increased by)\\s*12\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 10,
@@ -228,7 +360,29 @@
       "unit": "hours",
       "tolerance": 0
     },
-    "csv": "event,local_timestamp\nLatest successful load,Sunday 19:00 IST\nReview time,Monday 10:00 IST"
+    "csv": "event,local_timestamp\nLatest successful load,Sunday 19:00 IST\nReview time,Monday 10:00 IST",
+    "rubric": {
+      "criteria": [
+        [
+          "Include the actual Sunday 19:00 IST cutoff or say 7 pm Sunday.",
+          "\\bsunday\\b.{0,17}\\b(?:19[:.]00|7\\s*p\\.?m\\.?|1900)|\\b(?:19[:.]00|7\\s*p\\.?m\\.?|1900)\\b.{0,17}\\bsunday\\b"
+        ],
+        [
+          "Say the dashboard is stale or over the 4-hour freshness target.",
+          "\\b(?:stale|out[- ]of[- ]date|not current|missed (?:the )?(?:refresh|sla)|overdue)\\b|\\b(?:over|above|exceed\\w*)\\b.{0,15}\\b4\\s*[- ]?\\s*hours?\\b"
+        ],
+        [
+          "Name who should check the missed refresh or what follow-up to take.",
+          "\\b(?:engineer\\w*|data ops|on[- ]call|data team|pipeline (?:owner|team)|raise\\w* (?:a |the )?(?:ticket|incident)|investigat\\w* (?:the )?(?:pipeline|refresh|load))\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "The data are stale at review time, not current.",
+          "\\b(?:dashboard|data)\\s+(?:is|are|looks?)\\s+(?:current|fully up to date|fresh)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 11,
@@ -261,7 +415,29 @@
       "unit": "cases",
       "tolerance": 0
     },
-    "csv": "channel,refund_count\nOnline,120\nStore,80"
+    "csv": "channel,refund_count\nOnline,120\nStore,80",
+    "rubric": {
+      "criteria": [
+        [
+          "Explain proportional allocation across both channels (12 online and 8 store, or show the shares).",
+          "\\bonline\\b.{0,20}\\b(?:12|60\\s*%|120\\s*(?:/|out of|of|over)\\s*200).{0,32}\\bstore\\b|\\bstore\\b.{0,20}\\b(?:8|40\\s*%|80\\s*(?:/|out of|of|over)\\s*200).{0,32}\\bonline\\b|\\b(?:120)\\b.{0,10}\\b200\\b.{0,33}\\b20\\b|\\b(?:stratified|proportion\\w*)\\b.{0,16}\\b(?:sample|allocat\\w*|quota|by channel)\\b"
+        ],
+        [
+          "Describe random selection within each channel rather than picking cases by risk.",
+          "\\b(?:random\\w*|shuffle\\w*|rng|rand\\s*\\()\\b.{0,44}\\b(?:each|channel|stratum|separat\\w*|online|store)|\\b(?:each|within|per)\\s+(?:each\\s+)?(?:channel|stratum|group|bucket)\\b.{0,45}\\b(?:random\\w*|shuffle\\w*)\\b"
+        ],
+        [
+          "Give a way to reproduce the selection, such as a fixed seed or a saved draw and its input snapshot.",
+          "\\b(?:seed\\w*|reproducib\\w*\\s+(?:draw|random|sort)|save\\w*\\b.{0,30}\\b(?:sampled ids|sample ids|draw|selection|seed|sample result)|record\\w*\\b.{0,22}\\b(?:draw|sample|random numbers))\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "A proportional random sample is not a selection of high-risk cases only.",
+          "\\b(?:pick|select|target|sample|draw)\\s+(?:only\\s+)?(?:the\\s+)?(?:highest[- ]risk|most suspicious)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 12,
@@ -294,7 +470,29 @@
       "unit": "INR",
       "tolerance": 0
     },
-    "csv": "line,amount,status\nFinance control total,10000,Included\nProcessed total,9930,Included\nPending A,40,Pending\nPending B,30,Pending"
+    "csv": "line,amount,status\nFinance control total,10000,Included\nProcessed total,9930,Included\nPending A,40,Pending\nPending B,30,Pending",
+    "rubric": {
+      "criteria": [
+        [
+          "Connect the two pending items (₹40 and ₹30) to the proposed difference.",
+          "\\b40\\b.{0,26}\\b30\\b|\\b30\\b.{0,26}\\b40\\b|\\b(?:2|both)\\b.{0,18}\\bpending\\b.{0,24}\\b70\\b|\\b70\\b.{0,23}\\b(?:2|both)\\b.{0,10}\\bpending\\b"
+        ],
+        [
+          "Check pending versus settled status rules before accepting the explanation.",
+          "\\b(?:pending|status\\w*|settled|settlement)\\b.{0,52}\\b(?:confirm\\w*|verif\\w*|differ\\w*|rule\\w*|defin\\w*|check\\w*|categor\\w*|inclus\\w*)|\\b(?:confirm\\w*|verif\\w*|reconcil\\w*|compar\\w*|check\\w*)\\b.{0,48}\\b(?:status\\w*|settled|settlement|pending)\\b"
+        ],
+        [
+          "Say how you would match the specific records with Finance.",
+          "\\b(?:confirm\\w*|verif\\w*|match\\w*|reconcil\\w*|compar\\w*|check\\w*|ask\\w*)\\b.{0,58}\\b(?:ids?\\b|identifiers?\\b|record keys?\\b|case numbers?\\b|reference numbers?\\b|record[- ]level\\b)|\\b(?:ids?|identifiers?|transaction keys?)\\b.{0,25}\\bfinance\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not call the difference resolved before the specific pending records are confirmed.",
+          "\\b(?:fully reconciled|already reconciled|no (?:further )?(?:review|confirmation|verification) (?:is )?(?:needed|required))\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 13,
@@ -320,7 +518,29 @@
         "feedback": "The category-specific rates needed to evaluate this claim are missing."
       }
     ],
-    "from": "Ananya · Analytics Lead"
+    "from": "Ananya · Analytics Lead",
+    "rubric": {
+      "criteria": [
+        [
+          "State the observed rise in West from 3% to 4% or by 1 percentage point.",
+          "\\b3\\s*%.{0,20}\\b4\\s*%|\\b4\\s*%.{0,20}\\b3\\s*%|\\b1\\s*(?:percentage point|pp)\\b"
+        ],
+        [
+          "Frame the product or electronics mix shift as a possible explanation, not a proven cause.",
+          "\\b(?:mix|electronics|categor\\w*|product share)\\b.{0,55}\\b(?:may|might|could|plausib\\w*|possibl\\w*|hypothes\\w*|not proven|not known|need|not enough|uncertain)|\\b(?:may|might|could|plausib\\w*|possibl\\w*|hypothes\\w*)\\b.{0,48}\\b(?:mix|electronics|categor\\w*|product share)\\b|\\b(?:review|test|investigat\\w*)\\b.{0,29}\\b(?:mix|electronics)\\b"
+        ],
+        [
+          "Propose comparing refund rates within the same product categories.",
+          "\\b(?:within[- ](?:each )?(?:product )?categor\\w*|category[- ]specific|like[- ]for[- ]like|same (?:product )?categor\\w*|by (?:product|category|sku)|per (?:product|category)|stratifi\\w*)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "The available data do not prove that electronics caused the rate rise.",
+          "\\b(?:electronics|product mix)\\b.{0,23}\\b(?:definitely caused|proved|proves|was the cause|caused the (?:rise|increase)|is the reason for)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 14,
@@ -346,7 +566,29 @@
         "feedback": "Removing names alone does not make customer information safe to share."
       }
     ],
-    "from": "Vikram · Senior Analyst"
+    "from": "Vikram · Senior Analyst",
+    "rubric": {
+      "criteria": [
+        [
+          "Use case IDs plus the finding or reason so the approved reviewer can follow up.",
+          "\\bcase\\s+(?:ids?|identifiers?|numbers?|references?)\\b.{0,45}\\b(?:reason\\w*|finding\\w*|flag\\w*|suspect\\w*|duplicat\\w*)|\\b(?:reason\\w*|finding\\w*|flag\\w*|suspect\\w*|duplicat\\w*)\\b.{0,35}\\bcase\\s+(?:ids?|identifiers?|numbers?|references?)\\b"
+        ],
+        [
+          "Say that names, phone numbers and bank details will not be sent.",
+          "(?=.*\\b(?:omit\\w*|exclude\\w*|remove\\w*|avoid\\w*|strip\\w*|redact\\w*|no|not|leave out|withhold\\w*)\\b)(?=.*\\b(?:names?|identities)\\b)(?=.*\\b(?:phones?|mobile|contact(?: details| numbers?)?)\\b)(?=.*\\b(?:bank|financial (?:details|references?)|account numbers?)\\b)"
+        ],
+        [
+          "Identify the authorized audience or approved internal case system.",
+          "\\b(?:authori[sz]\\w*|approved\\w*|internal (?:team|reviewer|system|platform)|case (?:system|tool)|permitted (?:team|reviewer)|operations reviewer)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Keep phone numbers and bank details out of the email.",
+          "\\b(?:attach|send|share|include|forward)\\s+(?:all\\s+)?(?:the\\s+)?(?:customer names|phone numbers|bank (?:references|details)|raw ledger|raw export)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 15,
@@ -379,7 +621,29 @@
       "unit": "%",
       "tolerance": 0.01
     },
-    "csv": "measure,amount_inr\nSettled refund value,12000\nGross completed order value,500000"
+    "csv": "measure,amount_inr\nSettled refund value,12000\nGross completed order value,500000",
+    "rubric": {
+      "criteria": [
+        [
+          "Name settled refund money/value as the numerator.",
+          "\\b(?:settled refund(?:ed)? (?:value|amount|money|rupees?)|value of settled refunds?|amount refunded|refund (?:value|amount)|12000)\\b"
+        ],
+        [
+          "Compare it with gross completed-order money/value, not a count.",
+          "\\b(?:gross completed[- ]order (?:value|amount|total)|gross (?:sale\\w*|revenue|value)\\b.{0,22}\\bcompleted|completed[- ]order\\w* (?:value|amount|revenue)|value of (?:gross )?completed orders?|500000|5\\s*lakh(?:s)?)\\b"
+        ],
+        [
+          "Explain why this is not a customer-level percentage.",
+          "\\b(?:not|no|rather than|instead of|not a count|missing)\\b.{0,32}\\b(?:customers?|buyers?|people|headcount)|\\b(?:customers?|buyers?|people)\\b.{0,19}\\b(?:not counted|not measured|not the unit|were not counted)\\b|\\b(?:amount|money|rupees?|value)\\b.{0,32}\\b(?:not|instead of)\\b.{0,10}\\b(?:a count|counts?|people|customers?)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "This is a value-based share, not the percentage of customers.",
+          "\\b2[.]4\\s*%\\s+of (?:the )?(?:customers?|buyers?|people)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 16,
@@ -412,7 +676,29 @@
       "unit": "%",
       "tolerance": 0.001
     },
-    "csv": "extract,total_rows,invalid_ids\nToday,2000,11"
+    "csv": "extract,total_rows,invalid_ids\nToday,2000,11",
+    "rubric": {
+      "criteria": [
+        [
+          "Tie the decision to the 0.5% rule (not an arbitrary count).",
+          "(?<![\\d.])(?:0?\\.50*)\\s*(?:%|percent)|\\b(?:half a percent|half of 1\\s*%)\\b"
+        ],
+        [
+          "State that the observed rate exceeds the permitted threshold.",
+          "\\b(?:above|over|exceed\\w*|greater|higher|breach\\w*|not within|violat\\w*)\\b|(?:0?\\.55)\\s*%?\\s*>\\s*(?:0?\\.50*)\\s*%?"
+        ],
+        [
+          "State that release is blocked or paused until the extract is corrected.",
+          "\\b(?:block\\w*|hold\\w*|halt\\w*|stop\\w*|pause\\w*|do not release|dont release|reject\\w*)\\b.{0,45}\\b(?:extract|release|publication|publish|correc\\w*|fix\\w*)|\\b(?:release|extract|publish)\\b.{0,23}\\b(?:blocked|paused|stopped|on hold|must wait)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not release the extract before the error-rate issue is corrected.",
+          "\\b(?:release|publish|ship) (?:the extract |the file )?(?:anyway|now|without (?:a )?(?:fix|correction)|because fewer)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 17,
@@ -445,7 +731,29 @@
       "unit": "INR",
       "tolerance": 0
     },
-    "csv": "refund_id,amount_inr,settled_before_cutoff,landed\nA,250,yes,April\nB,150,yes,April"
+    "csv": "refund_id,amount_inr,settled_before_cutoff,landed\nA,250,yes,April\nB,150,yes,April",
+    "rubric": {
+      "criteria": [
+        [
+          "Name the March reporting period and corrected v2 or version 2.",
+          "(?=.*\\b(?:march|mar)\\b)(?=.*\\b(?:v\\s*2|version\\s*2|revision\\s*2)\\b)"
+        ],
+        [
+          "Explain why March is restated: the refunds settled before cutoff but arrived in April.",
+          "(?=.*\\b(?:april|apr|late arrival|replay|late (?:load|file))\\b)(?=.*\\b(?:before (?:the )?cutoff|settled (?:in|during|within) march|qualifi\\w*.{0,18}march|march settlements?|met (?:the )?cutoff)\\b)"
+        ],
+        [
+          "Keep the previous figure/version visible and communicate the adjustment or notify readers.",
+          "(?=.*\\b(?:v\\s*1|version\\s*1|prior\\w*|original|previous|old (?:value|figure|total))\\b)(?=.*\\b(?:400|increase|adjustment|notif\\w*|inform\\w*|communicat\\w*|restat\\w*)\\b)"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not silently overwrite March or assign the refunds to April by arrival date.",
+          "\\b(?:silently (?:edit|replace|overwrite)|(?:put|record|count|move|report) (?:both |the )?refunds? (?:in|into) april)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 18,
@@ -478,7 +786,25 @@
       "unit": "%",
       "tolerance": 0.02
     },
-    "csv": "cohort,refunded_orders\nComplete over 48h,20\nComplete within 48h,55\nMissing settled timestamps,5"
+    "csv": "cohort,refunded_orders\nComplete over 48h,20\nComplete within 48h,55\nMissing settled timestamps,5",
+    "rubric": {
+      "criteria": [
+        [
+          "Use 20 breaches out of 75 complete cases (the documented KPI population).",
+          "\\b20\\b.{0,25}\\b75\\b|\\b75\\b.{0,33}\\b20\\b"
+        ],
+        [
+          "Report five missing timestamps separately and say they are excluded.",
+          "(?=.*\\b5\\b.{0,24}\\b(?:missing|incomplete|null|unknown|absent)|.*\\b(?:missing|incomplete|null|unknown|absent)\\b.{0,19}\\b5\\b)(?=.*\\b(?:exclud\\w*|separat\\w*|omit\\w*|not (?:in|include\\w*|count\\w*)|outside|drop\\w* from)\\b)"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not include the incomplete timestamps or use all 80 as the KPI denominator.",
+          "\\b(?:use|include|count|take)\\s+all\\s+80\\b|\\b(?:denominator|divisor)\\s*(?:is|=|:|equals?)\\s*80\\b|\\b(?:count|assume|treat)\\b.{0,18}\\bmissing\\b.{0,18}\\bas\\b.{0,8}\\b(?:breaches|successes|met)\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 19,
@@ -504,7 +830,29 @@
         "feedback": "That shifts work to the reviewer and doesn’t document the intended procedure."
       }
     ],
-    "from": "Isha · Test Engineer"
+    "from": "Isha · Test Engineer",
+    "rubric": {
+      "criteria": [
+        [
+          "Name the dated/versioned CSV snapshot before rerunning the saved query.",
+          "(?=.*\\b(?:csv|snapshot|versioned (?:file|export|input)|dated (?:file|export|input))\\b)(?=.*\\b(?:run|rerun|execute|apply|query|sql)\\b)"
+        ],
+        [
+          "Give the expected comparison or validation check, not just a claim that it looks right.",
+          "\\b(?:match\\w*|agree\\w*|compar\\w*|verif\\w*|check\\w*|reconcil\\w*)\\b.{0,55}\\b(?:total\\w*|counts?|threshold|cutoff|control|kpi|difference|exceptions?|result\\w*|signed|definition)\\b|\\b(?:expected|baseline)\\b.{0,22}\\b(?:totals?|counts?|control|results?|variance|exceptions?)\\b"
+        ],
+        [
+          "Point the reviewer to the signed-off reconciliation note or a concrete folder location for validation evidence.",
+          "\\b(?:signed[- ]off|approved|signed)\\b.{0,23}\\b(?:note|reconcil\\w*|evidence|report)\\b|\\b(?:reconcil\\w*|validation|evidence)\\b.{0,23}\\b(?:file|folder|path|note|repo)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "A screenshot by itself does not make the audit reproducible.",
+          "\\b(?:send|attach|use|provide)\\s+only\\s+(?:a |the )?screenshot\\b"
+        ]
+      ]
+    }
   },
   {
     "day": 20,
@@ -530,6 +878,28 @@
         "feedback": "Treat the approved dashboard and a separately disclosed limitation as different decisions."
       }
     ],
-    "from": "Ananya · Analytics Lead"
+    "from": "Ananya · Analytics Lead",
+    "rubric": {
+      "criteria": [
+        [
+          "Identify the approved March dashboard version 2 as released.",
+          "(?=.*\\b(?:march|mar)\\b)(?=.*\\b(?:v\\s*2|version\\s*2|revision\\s*2)\\b)(?=.*\\b(?:approv\\w*|releas\\w*|publish\\w*|sign\\w*\\s+off|ready|confirmed)\\b)"
+        ],
+        [
+          "Disclose the five missing settled timestamps and their exclusion from the duration metric.",
+          "(?=.*\\b5\\b.{0,27}\\b(?:missing|incomplete|lack\\w*|absent)|.*\\b(?:missing|incomplete|lack\\w*|absent)\\b.{0,21}\\b5\\b)(?=.*\\b(?:timestamp\\w*|settlement time|settled time)\\b)(?=.*\\b(?:exclud\\w*|omit\\w*|outside|not (?:included|counted)|left out)\\b)"
+        ],
+        [
+          "Assign a named role or team to track and resolve the open exceptions.",
+          "\\b(?:operations|ops|data engineering|engineering|data quality|finance|qa|owner|support|vikram|ananya)\\b.{0,50}\\b(?:track\\w*|follow\\w*|resolv\\w*|fix\\w*|investigat\\w*|clos\\w*|monitor\\w*)\\b|\\b(?:assign|track\\w*|follow\\w*|owner|resol\\w*|hand\\w* off)\\b.{0,43}\\b(?:operations|ops|engineering|data quality|finance|qa|support|vikram|ananya)\\b"
+        ]
+      ],
+      "contradictions": [
+        [
+          "Do not state the duration records are all complete or delete open exceptions.",
+          "\\b(?:delete|remove)\\s+(?:the |all )?(?:exceptions? list|exceptions? log|open exceptions?)\\b|\\ball (?:duration|timestamp) records (?:are )?complete\\b"
+        ]
+      ]
+    }
   }
 ]
