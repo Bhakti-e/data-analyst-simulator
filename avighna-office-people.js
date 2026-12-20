@@ -9,6 +9,7 @@ window.AvighnaOfficePeople=(()=>{
   vikram:{name:'Vikram',role:'Senior Analyst',skin:0xc08a6d,hair:0x3d3739,shirt:0x586580,style:'part',glasses:true,beard:true},
   isha:{name:'Isha',role:'QA / Test Engineer',skin:0x9c6e55,hair:0x241e20,shirt:0x886773,style:'bob',slim:true},
   dev:{name:'Dev',role:'Manager',skin:0xa36b50,hair:0x302c2a,shirt:0x4d6a68,style:'part',glasses:true},
+  'arvind rao':{name:'Arvind Rao',role:'Office Manager',skin:0xad7457,hair:0x211e20,shirt:0x252830,style:'part'},
   arjun:{name:'Arjun',role:'Developer',skin:0xc59474,hair:0x2e2927,shirt:0x466979,style:'crop'},
  };
  const desks={
@@ -62,9 +63,9 @@ window.AvighnaOfficePeople=(()=>{
   const parts=String(name||'Coworker').split(/\s*·\s*/);
   return people[parts[0].toLowerCase()]||{name:parts[0],role:role||parts[1]||'Coworker',shirt:shirt??0x52746f,skin:0xb17d5c,hair:0x2b2423,style:'crop'};
  }
- function createActor(T,{name,role,shirt,seated=false}={}){
+ function createActor(T,{name,role,shirt,seated=false,executive=false}={}){
   const p=profile(name,role,shirt),g=group(T),body=group(T,g);
-  const y=seated?.99:1.23,shoulder=p.slim?.182:.204,cloth=p.shirt,skin=p.skin,hair=p.hair,trousers=0x283540,shoe=0x27272a;
+  const y=seated?.99:1.23,shoulder=p.slim?.182:.204,cloth=executive?0x252830:p.shirt,skin=p.skin,hair=p.hair,trousers=executive?0x24262c:0x283540,shoe=0x27272a;
   g.name='AVIGHNA coworker: '+p.name;
   g.userData.coworker={name:p.name,role:p.role,seated};
   // Body faces toward -Z, matching the existing desk, lead turning and senior walking code.
@@ -72,10 +73,20 @@ window.AvighnaOfficePeople=(()=>{
   oval(T,body,cloth,0,y+.105,.015,shoulder+.021,.112,.112);
   oval(T,body,trousers,0,y-.213,.014,.165,.09,.102);
   limb(T,body,skin,[0,y+.181,0],[0,y+.278,-.015],.046,.048);
+  if(executive){
+   function panel(color,outline,title){const shape=new T.Shape();outline.forEach(([x,v],i)=>i?shape.lineTo(x,v):shape.moveTo(x,v));shape.closePath();const fabric=material(T,color).clone();fabric.side=T.DoubleSide;const o=mesh(T,body,new T.ShapeGeometry(shape),fabric,0,y,0);const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){const u=a.getX(i),v=a.getY(i);a.setZ(i,-(.121+.007*Math.cos(u*9))*(1-.10*Math.abs(v)));}o.geometry.computeVertexNormals();o.name=title;return o;}
+   panel(0xf0eeeb,[[-.062,.174],[.062,.174],[.041,.060],[0,-.074],[-.041,.060]],'White dress shirt');
+   for(const side of [-1,1]){
+    const lapel=[ [.073,.188],[.032,.143],[.057,.104],[.045,.074],[.065,.098],[.102,.122],[.092,.139] ].map(([x,v])=>[side*x,v]);
+    const flap=panel(0x3d414c,lapel,'Notched suit lapel');flap.position.z=-.011;
+   }
+   const tie=panel(0x0e1015,[[0,.166],[.018,.152],[.012,.133],[.020,.025],[0,-.021],[-.020,.025],[-.012,.133],[-.018,.152]],'Black silk tie');tie.position.z=-.015;
+   const button=oval(T,body,0x111317,0,y-.106,-.124,.008,.008,.004,0);button.name='Jacket button';
+  }
   const legs=[];
   for(const s of [-1,1]){
    const collar=block(T,body,cloth,s*.046,y+.174,-.092,.035,.080,.016);
-   collar.rotation.z=s*.38;
+   collar.rotation.z=s*.38;collar.visible=!executive;
    const hip=[s*.093,y-.225,.015],root=group(T,body,...hip);legs.push(root);
    const local=(x,dy,z)=>[x-hip[0],dy-hip[1],z-hip[2]];
    const knee=seated?local(s*.097,.49,-.27):local(s*.096,.51,.011);
@@ -86,7 +97,7 @@ window.AvighnaOfficePeople=(()=>{
   const arms=[];
   for(const s of [-1,1]){
    const pivot=group(T,body,s*shoulder,y+.105,0);arms.push(pivot);
-   const start=[0,0,0], elbow=seated?[s*.023,-.202,-.09]:[s*.04,-.226,-.022],wrist=seated?[-s*.075,-.145,-.294]:[s*.026,-.43,-.036];
+   const start=[0,0,0], elbow=seated?[s*.023,-.202,-.09]:[s*.04,-.226,-.022],wrist=seated?(executive?[-s*.13,-.195,-.265]:[-s*.075,-.145,-.294]):[s*.026,-.43,-.036];
    limb(T,pivot,cloth,start,elbow,.053,.067);oval(T,pivot,cloth,elbow[0],elbow[1],elbow[2],.05,.054,.052,0);
    limb(T,pivot,cloth,elbow,wrist,.032,.050);
    const hand=oval(T,pivot,skin,wrist[0],wrist[1]-(seated?0:.036),wrist[2]-(seated?.039:0),.043,.058,.032,1);
@@ -134,10 +145,10 @@ window.AvighnaOfficePeople=(()=>{
    }
    block(T,head,0x342b2c,0,.024,-.111,.026,.004,.003);
   }
-  const badgeCenter=[.080,y+.004,-.120];
-  for(const s of [-1,1])limb(T,body,0x244d49,[s*.035,y+.193,-.079],[badgeCenter[0],y+.036,-.131],.004,.004);
+  const badgeCenter=executive?[.115,y+.049,-.120]:[.080,y+.004,-.120];
+  if(!executive)for(const s of [-1,1])limb(T,body,0x244d49,[s*.035,y+.193,-.079],[badgeCenter[0],y+.036,-.131],.004,.004);
   block(T,body,0x2c5b56,badgeCenter[0],badgeCenter[1],-.129,.063,.084,.009);
-  const badge=mesh(T,body,new T.PlaneGeometry(.055,.074),label(T,p.name,p.role,true),badgeCenter[0],badgeCenter[1],-.135);badge.rotation.y=Math.PI;badge.name='Chest ID: '+p.name;
+  const badge=mesh(T,body,new T.PlaneGeometry(.055,.074),label(T,p.name,p.role,true),badgeCenter[0],badgeCenter[1],-.135);badge.rotation.y=Math.PI;badge.name='Chest ID: '+p.name;if(executive)badge.scale.set(.7,.7,1);
   let elapsed=(p.name.charCodeAt(0)%7)*.51,firstMovement=true,lastX=0,lastZ=0,pace=0;
   g.userData.update=dt=>{
    dt=Math.max(0,Math.min(.06,Number(dt)||0));elapsed+=dt;
@@ -145,7 +156,7 @@ window.AvighnaOfficePeople=(()=>{
    firstMovement=false;lastX=g.position.x;lastZ=g.position.z;
    pace+=(Math.min(1,speed*.6)-pace)*Math.min(1,dt*7);
    body.position.y=Math.sin(elapsed*2.1)*.007;head.rotation.y=Math.sin(elapsed*.59)*.065;
-   if(seated){for(let i=0;i<2;i++)arms[i].rotation.x=Math.sin(elapsed*(8+i)+i*.6)*.025;}
+   if(seated){for(let i=0;i<2;i++)arms[i].rotation.x=Math.sin(elapsed*(executive?1.7:8+i)+i*.6)*(executive?.01:.025);}
    else{for(let i=0;i<2;i++){
     const swing=Math.sin(elapsed*11+i*Math.PI)*pace;
     arms[i].rotation.x=swing*.30;legs[i].rotation.x=-swing*.24;
@@ -161,7 +172,6 @@ window.AvighnaOfficePeople=(()=>{
    const panel=group(T,plate,0,.078,-.008);panel.rotation.x=-.23;
    block(T,panel,0x3f544c,0,0,0,.392,.134,.023);
    mesh(T,panel,new T.PlaneGeometry(.378,.121),label(T,p.name,p.role,false),0,0,.0121);
-   const pods=scene.userData.officePods;if(pods)pods.adopt(plate,pods.seat(cx,cz)||undefined);
    return plate;
   });
  }

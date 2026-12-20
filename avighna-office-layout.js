@@ -183,9 +183,12 @@ window.AvighnaOfficeLayout = (() => {
     const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // Manager cabin: invitation to sit and a softer third material.
-    table(15.58,5.22,2.52,1.12,wood);
-    chair(15.58,6.36,0);chair(14.89,4.05,Math.PI);chair(16.23,4.05,Math.PI);
-    box(.78,.42,.071,15.64,1.145,5.39,frame);box(.16,.19,.10,15.64,.94,5.39,frame);
+    const manager=window.AvighnaManagerCabin?.mount(T,{parent:design,x:15.58,z:6.33,enabled:onFloor});
+    table(15.58,5.22,2.67,1.16,manager?mat(0x725141):wood);
+    if(!manager)chair(15.58,6.36,0);
+    else block(15.22,15.94,5.97,6.71);
+    chair(14.89,4.05,Math.PI);chair(16.23,4.05,Math.PI);
+    box(.68,.37,.071,16.40,1.119,5.38,frame);box(.16,.17,.10,16.40,.935,5.38,frame);
     for(const z of [2.25,3.15,4.05])box(.065,1.18,.70,EAST-.28,1.62,z,panel);
     const plantX=EAST-.76;
     plant(plantX,0,6.87,.26);plant(plantX,0,-.73,.25);plant(7.55,.049,7.27,.16);
@@ -268,7 +271,7 @@ window.AvighnaOfficeLayout = (() => {
       return true;
     }
     function update(dt=.016){
-      tv?.update();daylight?.update(dt);westWing?.update(dt);if(daylight)tv?.setGlare(.23*(1-daylight.amount));
+      tv?.update();daylight?.update(dt);westWing?.update(dt);manager?.update(dt);if(daylight)tv?.setGlare(.23*(1-daylight.amount));
       const blend=Math.min(1,dt*7);
       for(const o of rooms){
         if(o.closeQueued&&!doorwayBusy(o)){o.closeQueued=false;o.doorGoal=0;}
@@ -284,7 +287,7 @@ window.AvighnaOfficeLayout = (() => {
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
     }
-    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,
+    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,manager,
       setActive(next){enabled=!!next;if(!enabled&&design.userData.hud){design.userData.hud.hidden=true;design.userData.hud.style.display='none';}},
       interact(kind){const a=onFloor()?nearest(kind):null;return !!a&&flip(a);},
       dispose(){daylight?.dispose();design.userData.unbind?.();design.removeFromParent();}};
