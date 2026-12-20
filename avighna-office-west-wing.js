@@ -10,7 +10,7 @@ window.AvighnaOfficeWestWing=(()=>{
   const teal=mat(0x487e76),wood=mat(0xe2c69e),ceramic=mat(0xe8edeb),vinyl=mat(0x738788);
   const cafeTone=mat(0x638573),cafeWall=mat(0xc5d1bf),blueTone=mat(0x4e708a),blueWall=mat(0xbccbd4);
   const roseTone=mat(0x9d6775),roseWall=mat(0xdcc2c7),metal=mat(0xa9916e,{metalness:.42,roughness:.37});
-  const light=new T.MeshBasicMaterial({color:0xfff4da});
+  const light=new T.MeshBasicMaterial({color:0xe9d2ae});
   const solids=[],doors=[],targets=[],geos=new Map();
   function box(w,h,d,x,y,z,m,group=wing){
    const k=[w,h,d].join('/');if(!geos.has(k))geos.set(k,new T.BoxGeometry(w,h,d));
@@ -205,7 +205,7 @@ window.AvighnaOfficeWestWing=(()=>{
   cafeTable(-13.47,-6.16,2.14,1.02);booth(-13.47,-7.20,-1);booth(-13.47,-5.18,1);
   cafeTable(-13.28,-1.99,2.18,.91);
   for(const x of [-13.75,-12.76]){cafeChair(x,-2.77,-1);cafeChair(x,-1.17,1);}
-  const shadeGeo=new T.CylinderGeometry(.12,.28,.23,24),bulb=mat(0xfff6d5,{emissive:0xffdf9c,emissiveIntensity:1.15});
+  const shadeGeo=new T.CylinderGeometry(.12,.28,.23,24),bulb=mat(0xfff6d5,{emissive:0xffdf9c,emissiveIntensity:.73});
   for(const [x,z] of [[-13.5,-6.22],[-13.30,-2.02],[-16.0,-2.88],[-16.0,-5.26]]){
    box(.022,.79,.022,x,2.96,z,darkCafe);
    const shade=new T.Mesh(shadeGeo,darkCafe);shade.position.set(x,2.47,z);shade.name='Café pendant';wing.add(shade);

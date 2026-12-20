@@ -10,7 +10,7 @@ window.AvighnaOfficeLayout = (() => {
     const mat=(color,options={})=>new T.MeshStandardMaterial({color,roughness:.77,...options});
     const navy=mat(0x253746),frame=mat(0x24383a),white=mat(0xf1e8dc),divider=mat(0xe9daca),warm=mat(0xd59e79),panel=mat(0xdbc1ad),mineral=mat(0x9eac9c),desk=mat(0xf4e0bf);
     const glass=new T.MeshPhysicalMaterial({color:0xa4c6cf,roughness:.16,metalness:.04,opacity:.19,transparent:true,depthWrite:false,side:T.DoubleSide});
-    const light=new T.MeshBasicMaterial({color:0xfff5e5});
+    const light=new T.MeshBasicMaterial({color:0xead4b4});
     const ceiling=mat(0xf0eee5,{emissive:0xddd6c7,emissiveIntensity:.38});
     const warmWall=mat(0xf2dfcd,{emissive:0x583824,emissiveIntensity:.12});
     const unit=new T.BoxGeometry(1,1,1),geometries=new Map();
@@ -200,7 +200,7 @@ window.AvighnaOfficeLayout = (() => {
         box(w,.065,.13,x,3.39,z+u*d/2,light);
         box(.04,.15,.04,x+u*w/2,3.49,z-u*d*.36,frame);
       }
-      const glow=new T.PointLight(0xffe0b5,30,8,2);
+      const glow=new T.PointLight(0xffdfb5,20,8,2);
       glow.position.set(x,3.16,z);design.add(glow);
     }
     const pods=window.AvighnaOfficePods?.build(T,scene,{role,design});

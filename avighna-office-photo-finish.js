@@ -8,8 +8,8 @@ window.AvighnaOfficePhotoFinish=(()=>{
   const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.79,...o});
   // Warm-white overheads, not a tinted overlay; blue carpeting stays blue.
   for(const light of scene.children){
-   if(light.isHemisphereLight){light.color.setHex(0xffedda);light.groundColor.lerp(new T.Color(0x68584a),.40);}
-   else if(light.isDirectionalLight){light.color.setHex(0xffe2c4);light.intensity*=.94;}
+   if(light.isHemisphereLight){light.color.setHex(0xffedda);light.intensity*=.87;light.groundColor.lerp(new T.Color(0x68584a),.40);}
+   else if(light.isDirectionalLight){light.color.setHex(0xffe2c4);light.intensity*=.81;}
   }
   const wallCream=std(0xeee2d1,{emissive:0x594632,emissiveIntensity:.075});
   const warmWhite=std(0xf1e8db),edgeWhite=std(0xd5c6b5),drawerWhite=std(0xf4f2eb),shadow=std(0x9b9ea2),
@@ -44,21 +44,36 @@ window.AvighnaOfficePhotoFinish=(()=>{
   fabricMap.wrapS=fabricMap.wrapT=T.RepeatWrapping;fabricMap.repeat.set(2,2);
   const fabric=std(0xffffff,{map:fabricMap,side:T.DoubleSide,roughness:1});
   const panelTex=texture(128,128,(c,w,h)=>{
-   c.fillStyle='#f2eee5';c.fillRect(0,0,w,h);
-   c.fillStyle='#dfd7c9';c.fillRect(0,0,w,3);c.fillRect(0,0,3,h);
-   c.fillStyle='#fbf6ec';c.fillRect(3,3,w-3,1);c.fillRect(3,3,1,h-3);
+   c.fillStyle='#eae2d3';c.fillRect(0,0,w,h);
+   c.fillStyle='#d5c9b7';c.fillRect(0,0,w,3);c.fillRect(0,0,3,h);
+   c.fillStyle='#f3ead9';c.fillRect(3,3,w-3,1);c.fillRect(3,3,1,h-3);
    let seed=7;for(let i=0;i<240;i++){seed=(1664525*seed+1013904223)>>>0;c.fillStyle=i%2?'#d2cec129':'#b0afa021';c.fillRect(seed%w,(seed>>>8)%h,1,1);}
   });
   panelTex.wrapS=panelTex.wrapT=T.RepeatWrapping;panelTex.repeat.set(16,14);
   const ceiling=new T.Mesh(new T.PlaneGeometry(18.22,15.91),new T.MeshBasicMaterial({map:panelTex,toneMapped:false}));
   ceiling.position.set(.14,3.433,0);ceiling.rotation.x=Math.PI/2;ceiling.name='White suspended acoustic ceiling grid';office.add(ceiling);
-  const luminous=new T.MeshBasicMaterial({color:0xffead0,toneMapped:false});
+  const luminous=new T.MeshBasicMaterial({color:0xecd4ae,toneMapped:false});
   for(let i=0;i<16;i++)for(let j=0;j<14;j++){
    if(i%4!==1||j%3!==1)continue;
    const x=-8.97+(i+.5)*18.22/16,z=-7.955+(j+.5)*15.91/14;
    qb('Recessed light trim',edgeWhite,x,3.415,z,1.05,.038,1.04);
    qb('Recessed luminous panel',luminous,x,3.391,z,.95,.019,.94);
   }
+  const ochre=std(0xcaa752), softGold=std(0xe6c473), mutedSage=std(0x7e9a84);
+  // Restrained acoustic boards behind the aisle, not extra furniture in the walk path.
+  qb('Mustard acoustic panel',ochre,7.72,1.88,-7.745,1.18,1.04,.067);
+  qb('Sage acoustic panel',mutedSage,7.72,2.51,-7.742,1.18,.16,.061);
+  qb('Woven yellow accent',softGold,7.72,1.28,-7.74,1.18,.14,.059);
+  const pinTexture=texture(512,350,(c,w,h)=>{
+   c.fillStyle='#c3a161';c.fillRect(0,0,w,h);
+   c.strokeStyle='#8f7448';c.lineWidth=17;c.strokeRect(8,8,w-16,h-16);
+   for(const [x,y,color] of [[48,44,'#f2e7bf'],[228,46,'#dce5d6'],[113,181,'#f4d889'],[310,161,'#eee6d7']]){
+    c.fillStyle=color;c.fillRect(x,y,123,99);c.fillStyle='#886a45';c.beginPath();c.arc(x+59,y+7,4.4,0,Math.PI*2);c.fill();
+    c.fillStyle='#746650';for(let j=0;j<3;j++)c.fillRect(x+17,y+30+j*15,81-j*11,2);
+   }
+  });
+  const board=new T.Mesh(new T.PlaneGeometry(.98,.66),new T.MeshBasicMaterial({map:pinTexture}));
+  board.position.set(7.72,1.85,-7.704);board.name='Team ideas pinboard';office.add(board);
   let tops=0,oldChairs=0,glassBands=0;
   const original=[...scene.children,...(design?.children||[])];
   for(const o of original){
@@ -67,7 +82,7 @@ window.AvighnaOfficePhotoFinish=(()=>{
    if(h>3&&((w>17&&d<.34&&Math.abs(p.z)>7.8)||(d>14&&w<.34&&p.x<-8.7)))o.material=wallCream;
    if(p.y>3.20&&p.y<3.50&&p.x<8.65&&(w>.14||d>.14)){o.visible=false;continue;}
    if(o.name.includes('desk pod divider')||o.name.includes('divider, same pod')){
-    o.material=o.name.includes('cap')?edgeWhite:warmWhite;continue;
+    o.material=o.name.includes('cap')?softGold:warmWhite;continue;
    }
    const at=o.userData.officeSeat;
    if(at&&!o.name.includes('AVIGHNA')&&!o.name.includes('Desk nameplate')){
