@@ -211,6 +211,16 @@ window.AvighnaOfficeLayout = (() => {
     deckSlide.position.set(14.55,1.89,-7.595);design.add(deckSlide);
     const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
+    // The glass beside the manager is independent of the artwork on the rear wall.
+    const sideBlinds=[], sideTop=3.246, sideSill=.58, sideX=EAST-.37;
+    const sideLo=MID+.10,sideHi=7.74,sideSpan=(sideHi-sideLo)/3;
+    for(let i=0;i<3;i++){
+      const z=sideLo+(i+.5)*sideSpan;
+      box(.11,.084,sideSpan-.035,sideX,sideTop+.035,z,frame).name='Manager side glass blind track';
+      const panel=box(.023,.052,sideSpan-.06,sideX,sideTop-.026,z,blindMat);panel.name='Manager side glass blind';
+      const rail=box(.05,.037,sideSpan-.055,sideX-.012,sideTop-.052,z,frame);rail.name='Manager side glass blind rail';
+      sideBlinds.push({panel,rail});
+    }
     // Manager cabin: invitation to sit and a softer third material.
     const manager=window.AvighnaManagerCabin?.mount(T,{parent:design,x:15.58,z:6.33,enabled:onFloor});
     table(15.58,5.22,2.67,1.16,manager?mat(0x725141):wood);
@@ -309,6 +319,11 @@ window.AvighnaOfficeLayout = (() => {
     function update(dt=.016){
       tv?.update();daylight?.update(dt);westWing?.update(dt);manager?.update(dt);if(onFloor()){sparePeople?.update(dt);guest?.userData.update?.(dt);}if(daylight)tv?.setGlare(.23*(1-daylight.amount));
       const blend=Math.min(1,dt*7);
+      for(const {panel,rail} of sideBlinds){
+        const target=manager?.privacyClosed?sideTop-sideSill:.052;
+        const h=panel.scale.y+(target-panel.scale.y)*blend;
+        panel.scale.y=h;panel.position.y=sideTop-h/2;rail.position.y=sideTop-h;
+      }
       for(const o of rooms){
         if(o.managerOnly)o.blindGoal=manager?.privacyClosed?1:0;
         if(o.closeQueued&&!doorwayBusy(o)){o.closeQueued=false;o.doorGoal=0;}
@@ -326,7 +341,7 @@ window.AvighnaOfficeLayout = (() => {
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
     }
-    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,manager,lounge,sparePeople,guest,
+    return {bounds:fullBounds,clear,update,roomFixtures:fixtures,daylight,tv,westWing,photoFinish,manager,sideBlinds,lounge,sparePeople,guest,
       setActive(next){enabled=!!next;if(!enabled&&design.userData.hud){design.userData.hud.hidden=true;design.userData.hud.style.display='none';}},
       interact(kind){const a=onFloor()?nearest(kind):null;return !!a&&flip(a);},
       dispose(){daylight?.dispose();design.userData.unbind?.();design.removeFromParent();}};
