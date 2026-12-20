@@ -223,7 +223,7 @@ window.AvighnaOfficeLayout = (() => {
         box(w,.065,.13,x,3.39,z+u*d/2,light);
         box(.04,.15,.04,x+u*w/2,3.49,z-u*d*.36,frame);
       }
-      const glow=new T.PointLight(0xffe0b5,30,8,2);
+      const glow=new T.PointLight(0xffead5,20,8,2);
       glow.position.set(x,3.16,z);design.add(glow);
     }
     const pods=window.AvighnaOfficePods?.build(T,scene,{role,design});

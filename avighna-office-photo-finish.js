@@ -8,10 +8,10 @@ window.AvighnaOfficePhotoFinish=(()=>{
   const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.79,...o});
   // Warm-white overheads, not a tinted overlay; blue carpeting stays blue.
   for(const light of scene.children){
-   if(light.isHemisphereLight){light.color.setHex(0xffedda);light.intensity*=.87;light.groundColor.lerp(new T.Color(0x68584a),.40);}
-   else if(light.isDirectionalLight){light.color.setHex(0xffe2c4);light.intensity*=.81;}
+   if(light.isHemisphereLight){light.color.setHex(0xfff9f4);light.intensity*=.87;light.groundColor.lerp(new T.Color(0x656264),.44);}
+   else if(light.isDirectionalLight){light.color.setHex(0xfff4e8);light.intensity*=.81;}
   }
-  const wallCream=std(0xeee2d1,{emissive:0x594632,emissiveIntensity:.075});
+  const wallCream=std(0xf2ede6,{emissive:0x686566,emissiveIntensity:.08});
   const warmWhite=std(0xf1e8db),edgeWhite=std(0xd5c6b5),drawerWhite=std(0xf4f2eb),shadow=std(0x9b9ea2),
         chairFrame=std(0x1f2731),seat=std(0x202833),steel=std(0x798589,{metalness:.38,roughness:.43});
   const box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,10),wheel=new T.CylinderGeometry(1,1,1,8);
@@ -44,15 +44,15 @@ window.AvighnaOfficePhotoFinish=(()=>{
   fabricMap.wrapS=fabricMap.wrapT=T.RepeatWrapping;fabricMap.repeat.set(2,2);
   const fabric=std(0xffffff,{map:fabricMap,side:T.DoubleSide,roughness:1});
   const panelTex=texture(128,128,(c,w,h)=>{
-   c.fillStyle='#eae2d3';c.fillRect(0,0,w,h);
-   c.fillStyle='#d5c9b7';c.fillRect(0,0,w,3);c.fillRect(0,0,3,h);
-   c.fillStyle='#f3ead9';c.fillRect(3,3,w-3,1);c.fillRect(3,3,1,h-3);
+   c.fillStyle='#f0ece5';c.fillRect(0,0,w,h);
+   c.fillStyle='#dad4c9';c.fillRect(0,0,w,3);c.fillRect(0,0,3,h);
+   c.fillStyle='#f8f4eb';c.fillRect(3,3,w-3,1);c.fillRect(3,3,1,h-3);
    let seed=7;for(let i=0;i<240;i++){seed=(1664525*seed+1013904223)>>>0;c.fillStyle=i%2?'#d2cec129':'#b0afa021';c.fillRect(seed%w,(seed>>>8)%h,1,1);}
   });
   panelTex.wrapS=panelTex.wrapT=T.RepeatWrapping;panelTex.repeat.set(16,14);
   const ceiling=new T.Mesh(new T.PlaneGeometry(18.22,15.91),new T.MeshBasicMaterial({map:panelTex,toneMapped:false}));
   ceiling.position.set(.14,3.433,0);ceiling.rotation.x=Math.PI/2;ceiling.name='White suspended acoustic ceiling grid';office.add(ceiling);
-  const luminous=new T.MeshBasicMaterial({color:0xecd4ae,toneMapped:false});
+  const luminous=new T.MeshBasicMaterial({color:0xf0e8da,toneMapped:false});
   for(let i=0;i<16;i++)for(let j=0;j<14;j++){
    if(i%4!==1||j%3!==1)continue;
    const x=-8.97+(i+.5)*18.22/16,z=-7.955+(j+.5)*15.91/14;

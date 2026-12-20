@@ -72,14 +72,45 @@ window.AvighnaOfficePods=(()=>{
    fixture('Low side-to-side divider, same pod',.072,.23,2.26,xmid,stationTop+.111,mid,ivory);
    fixture('Desktop cable raceway below central panel',4.85,.07,.12,xmid,stationTop-.12,mid,base);
   }
+  // Four additional stations, arranged as facing pairs without moving the original workstations.
+  const extra=[{x:1.48,z:-6.20,facing:Math.PI},{x:3.60,z:-6.20,facing:Math.PI},
+   {x:1.48,z:-5.11,facing:0},{x:3.60,z:-5.11,facing:0}];
+  const wood=new T.MeshStandardMaterial({color:0xe3c4a1,roughness:.73});
+  const metal=new T.MeshStandardMaterial({color:0xcbd1d0,roughness:.83});
+  const dark=new T.MeshStandardMaterial({color:0x263b4d,roughness:.87});
+  const bez=new T.MeshStandardMaterial({color:0x28333a,roughness:.59});
+  const panel=document.createElement('canvas');panel.width=180;panel.height=110;
+  const ctx=panel.getContext('2d');ctx.fillStyle='#283744';ctx.fillRect(0,0,180,110);
+  ctx.fillStyle='#3b5466';ctx.fillRect(0,0,180,13);ctx.fillStyle='#dfebee';ctx.font='9px system-ui';
+  ctx.fillText(role==='engineering'?'Project workspace':'Dataset workspace',8,10);
+  for(let i=0;i<6;i++){ctx.fillStyle=['#81c7c4','#cbd8e2','#ddba7e'][i%3];ctx.fillRect(14,23+i*11,[64,98,82,56,104,75][i],3);}
+  const tex=new T.CanvasTexture(panel);tex.colorSpace=T.SRGBColorSpace;
+  const screen=new T.MeshBasicMaterial({map:tex});
+  const face=(name,w,h,d,x,y,z,m,s)=>fixture(name,w,h,d,x,y,s.z+z*(s.facing?-1:1),m);
+  for(const s of extra){
+   face('Additional workstation · pale oak top',2.10,.08,1.02,s.x,.86,0,wood,s);
+   for(const x of [s.x-.99,s.x+.99])face('Workstation support',.052,.82,.81,x,.41,0,metal,s);
+   face('Monitor mount',.055,.20,.066,s.x,.99,-.28,bez,s);
+   face('Monitor bezel',.58,.337,.046,s.x,1.194,-.31,bez,s);
+   face('Project monitor',.544,.303,.008,s.x,1.194,-.282,screen,s);
+   face('Keyboard',.36,.021,.13,s.x,.912,.01,bez,s);
+   face('Mouse',.063,.029,.091,s.x+.27,.914,.013,bez,s);
+   face('Swivel chair seat',.51,.083,.48,s.x,.443,.91,dark,s);
+   face('Swivel chair back',.52,.486,.07,s.x,.73,1.14,dark,s);
+   face('Swivel chair post',.08,.36,.08,s.x,.225,.91,bez,s);
+   face('Swivel chair base',.505,.045,.32,s.x,.065,.91,bez,s);
+  }
+  fixture('Additional workstation low central divider',4.23,.24,.07,2.54,1.018,-5.655,ivory);
+  fixture('Additional workstation low side divider',.046,.244,2.10,2.54,1.018,-5.655,ivory);
   function clear(x,z){
+   if(extra.some(s=>{const dz=(z-s.z)*(s.facing?-1:1);return Math.abs(x-s.x)<1.24&&Math.abs(z-s.z)<.68||Math.abs(x-s.x)<.41&&dz>.64&&dz<1.34;}))return false;
    return !stations.some(s=>{
     const localZ=(z-s.z)*(s.facing?-1:1);
     if(Math.abs(x-s.x)<1.39&&localZ>-.72&&localZ<.74)return true;
     return Math.abs(x-s.x)<.36&&localZ>.78&&localZ<1.5;
    });
   }
-  const api={stations,seat,transform,adopt,clear,contributions,deskAnchors:stations.map(s=>({x:s.x,z:s.z,facing:s.facing}))};
+  const api={stations,extra,seat,transform,adopt,clear,contributions,deskAnchors:stations.map(s=>({x:s.x,z:s.z,facing:s.facing}))};
   scene.userData.officePods=api;
   return api;
  }

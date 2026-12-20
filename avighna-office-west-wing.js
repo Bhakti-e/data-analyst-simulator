@@ -1,6 +1,6 @@
 /* Original AVIGHNA facilities wing. Runs inside the existing Three.js office. */
 window.AvighnaOfficeWestWing=(()=>{
- const minX=-17.64, west=-17.92, office=-9, spine=-11.84, north=-7.94, south=7.94, r=.21;
+ const minX=-25.20, cafeWest=-22.92, landingWest=-25.48, west=-17.92, office=-9, spine=-11.84, north=-7.94, south=7.94, r=.21;
  const officeDoor=[1.44,2.81];
  function mount(T,{scene,design,camera,canvas,active=()=>true}={}){
   if(!scene)return null;
@@ -10,7 +10,7 @@ window.AvighnaOfficeWestWing=(()=>{
   const teal=mat(0x487e76),wood=mat(0xe2c69e),ceramic=mat(0xe8edeb),vinyl=mat(0x738788);
   const cafeTone=mat(0x638573),cafeWall=mat(0xc5d1bf),blueTone=mat(0x4e708a),blueWall=mat(0xbccbd4);
   const roseTone=mat(0x9d6775),roseWall=mat(0xdcc2c7),metal=mat(0xa9916e,{metalness:.42,roughness:.37});
-  const light=new T.MeshBasicMaterial({color:0xe9d2ae});
+  const light=new T.MeshBasicMaterial({color:0xece0cc});
   const solids=[],doors=[],targets=[],geos=new Map();
   function box(w,h,d,x,y,z,m,group=wing){
    const k=[w,h,d].join('/');if(!geos.has(k))geos.set(k,new T.BoxGeometry(w,h,d));
@@ -48,11 +48,13 @@ window.AvighnaOfficeWestWing=(()=>{
   fl(west-.03,office+.09,north,south,vinyl,-.052);
   fl(spine-.05,office+.045,north,south,ivory);
   box(office-west,.14,south-north,(office+west)/2,3.56,0,stone);
-  alongZ(west,north,south);
-  alongX(west,office,north);alongX(west,office,south);
+  const cafeSouth=-.78,serviceDoor=[-4.82,-3.29],landingNorth=-5.53,landingSouth=-2.65;
+  alongZ(west,cafeSouth,south);
+  alongX(cafeWest,office,north);alongX(west,office,south);
   for(const z of [-6.5,-3.75,-1.0,1.76,4.48,6.98])ceiling(-10.47,z,1.16,1.35);
-  for(const z of [north+1.33,-4,-1,1.88,4.88,7]){
-   box(.10,.18,Math.min(2.45,south-z),office-.105,.17,z,deep);
+  // Baseboard ends against the jambs: the office crossing has no green strip or raised sill.
+  for(const [lo,hi] of [[north+.08,officeDoor[0]-.074],[officeDoor[1]+.074,south-.08]]){
+   box(.10,.16,hi-lo,office-.105,.119,(lo+hi)/2,deep);
   }
   // Keep architectural strips strictly on solid wall segments, never across an opening.
   for(const z of [-6.64,-2.0,.15,3.73,5.94,7.78])box(.115,2.8,.044,spine+.08,1.43,z,deep);
@@ -66,7 +68,7 @@ window.AvighnaOfficeWestWing=(()=>{
    box(.180,.087,w+.144,x,head+.0435,(hi+lo)/2,frame);
    // Solid infill starts above the lintel; the full-height opening contains only the swing leaf.
    box(.14,3.42-head-.087,w+.144,x,(head+.087+3.42)/2,(hi+lo)/2,deep);
-   box(.26,.022,w,x,.038,(hi+lo)/2,metal);
+   if(x!==office)box(.26,.015,w,x,.036,(hi+lo)/2,metal);
    const label=sign(title,sub,x+.103,2.82,(hi+lo)/2,Math.PI/2,Math.max(w,1.18),palette);
    const item={kind:'door',title,lo,hi,z0,x,pivot,w:leafW,z:(hi+lo)/2,dir,goal:0,queue:false,meshes:[panel,pullA,pullB,label]};
    for(const m of item.meshes)m.userData.westAction=item;
@@ -80,7 +82,22 @@ window.AvighnaOfficeWestWing=(()=>{
   door('Cafeteria','Break area',spine,...cafeDoor,-1,['#315747','#b4d1b1']);
   door('Men','Restroom',spine,...menDoor,-1,['#3b576c','#bbd5e8']);
   door('Women','Restroom',spine,...womenDoor,-1,['#724b58','#ebcad2']);
-  alongX(west,spine,-.78);alongX(west,spine,3.94);
+  // The café doubles in usable frontage without altering the office, WC and hallway footprints.
+  alongX(cafeWest,spine,cafeSouth);
+  alongZ(cafeWest,north,serviceDoor[0]);alongZ(cafeWest,serviceDoor[1],cafeSouth);
+  const service=door('Service entrance','Café staff access',cafeWest,...serviceDoor,-1,['#344a48','#d5ddd6']);
+  const outsideSign=sign('Staff entrance','Cafeteria delivery access',cafeWest-.104,2.82,service.z,-Math.PI/2,1.53);
+  outsideSign.userData.westAction=service;service.meshes.push(outsideSign);
+  const landingTile=mat(0x899a98),rail=mat(0x445350,{metalness:.44,roughness:.54});
+  fl(landingWest,cafeWest+.04,landingNorth,landingSouth,landingTile,.003);
+  for(const edgeZ of [landingNorth,landingSouth]){
+   box(cafeWest-landingWest,.065,.062,(cafeWest+landingWest)/2,1.02,edgeZ,rail);
+   for(const q of [landingWest+.045,landingWest+.80,cafeWest-.07])box(.075,1.08,.08,q,.55,edgeZ,rail);
+  }
+  box(.065,.065,landingSouth-landingNorth,landingWest,1.02,(landingNorth+landingSouth)/2,rail);
+  for(const q of [landingNorth+.03,landingSouth-.03])box(.075,1.08,.08,landingWest,.55,q,rail);
+  box(west-cafeWest,.14,cafeSouth-north,(west+cafeWest)/2,3.56,(cafeSouth+north)/2,stone);
+  for(const z of [-6,-2.04])ceiling(-20.74,z,1.40,1.55);alongX(west,spine,3.94);
   alongX(west,spine,5.98);
   // Photo spot: bevel, smoked glass and soft light communicate a mirror panel without simulating reflection.
   const mirror=texture(512,640,(c,w,h)=>{
@@ -130,7 +147,7 @@ window.AvighnaOfficeWestWing=(()=>{
   }
   plant(spine+.43,.73,.23);plant(spine+.43,3.46,.24);
   // Cafeteria: open circulation, rounded bistro tables, bar, trays and warm timber.
-  fl(west,spine,north,-.82,wood);
+  fl(cafeWest,spine,north,-.82,wood);
   // Room palettes sit on the interior faces only, with a restrained colored base and pale upper wall.
   function zoneWalls(z0,z1,tone,pale){
    const mid=(z0+z1)/2,d=z1-z0;
@@ -143,7 +160,15 @@ window.AvighnaOfficeWestWing=(()=>{
    for(let i=0;i<7;i++){c.beginPath();c.moveTo(i*w/6,0);c.lineTo(i*w/6,h);c.stroke();c.beginPath();c.moveTo(0,i*h/6);c.lineTo(w,i*h/6);c.stroke();}
   })});
   const blueTile=floorTiles('#c6d3d9','#9daeb4'),roseTile=floorTiles('#e5d2d4','#bba2a6');
-  zoneWalls(north,-.78,cafeTone,cafeWall);
+  // Keep the exterior door opening clear even in the decorative wall layers.
+  for(const [lo,hi] of [[north,serviceDoor[0]],[serviceDoor[1],cafeSouth]]){
+   box(.023,2.14,hi-lo,cafeWest+.078,2.35,(lo+hi)/2,cafeWall);
+   box(.024,1.20,hi-lo,cafeWest+.078,.665,(lo+hi)/2,cafeTone);
+  }
+  for(const z of [north+.073,cafeSouth-.073]){
+   box(spine-cafeWest-.19,2.14,.029,(cafeWest+spine)/2,2.35,z,cafeWall);
+   box(spine-cafeWest-.19,1.20,.029,(cafeWest+spine)/2,.665,z,cafeTone);
+  }
   const darkCafe=mat(0x293c38),chromeCafe=mat(0x92a3a1,{metalness:.36,roughness:.35}),
         boothFabric=mat(0x647e71),cafeGlass=new T.MeshPhysicalMaterial({color:0xc9e2db,roughness:.12,opacity:.22,transparent:true,depthWrite:false,side:T.DoubleSide});
   // Large glazed daylight view expressed in the same in-game style as the office.
@@ -153,10 +178,11 @@ window.AvighnaOfficeWestWing=(()=>{
     for(let i=0;i<28;i++){const x=i*40,y=347+Math.sin(i*.84)*29;c.fillStyle=['#90ab7a','#779e70','#a2b989'][i%3];c.beginPath();c.ellipse(x,y,44,40+i%4*4,0,0,Math.PI*2);c.fill();}
     c.fillStyle='#aac38d';c.fillRect(0,400,w,80);c.fillStyle='#d9dab1';c.beginPath();c.moveTo(430,h);c.lineTo(646,392);c.lineTo(684,392);c.lineTo(538,h);c.fill();
   });
-  const cafeWindow=new T.Mesh(new T.PlaneGeometry(6.50,2.57),new T.MeshBasicMaterial({map:vista}));
-  cafeWindow.position.set(west+.104,1.95,-4.31);cafeWindow.rotation.y=Math.PI/2;cafeWindow.name='Cafeteria picture window';wing.add(cafeWindow);
-  for(const zz of [-7.56,-5.95,-4.31,-2.68,-1.06])box(.12,2.67,.059,west+.142,1.94,zz,darkCafe);
-  for(const y of [.64,3.25])box(.18,.053,6.59,west+.18,y,-4.31,darkCafe);
+  // A wide picture window sits on the new north wall. Nothing overlays the outside door.
+  const cafeWindow=new T.Mesh(new T.PlaneGeometry(6.92,2.39),new T.MeshBasicMaterial({map:vista}));
+  cafeWindow.position.set(-18.90,1.98,north+.103);cafeWindow.name='Cafeteria picture window';wing.add(cafeWindow);
+  for(let i=0;i<6;i++)box(.066,2.45,.12,-22.38+i*1.392,1.98,north+.142,darkCafe);
+  for(const y of [.77,3.19])box(7.02,.059,.18,-18.9,y,north+.18,darkCafe);
 
   // Glass sneeze guard, steel food pans, timber facing and a free queue aisle.
   const buffetX=-16.32,buffetZ=-4.00,buffetW=.91,buffetD=3.60;
@@ -205,16 +231,35 @@ window.AvighnaOfficeWestWing=(()=>{
   cafeTable(-13.47,-6.16,2.14,1.02);booth(-13.47,-7.20,-1);booth(-13.47,-5.18,1);
   cafeTable(-13.28,-1.99,2.18,.91);
   for(const x of [-13.75,-12.76]){cafeChair(x,-2.77,-1);cafeChair(x,-1.17,1);}
+  cafeTable(-20.48,-6.12,2.12,1.02);booth(-20.48,-7.15,-1);booth(-20.48,-5.14,1);
+  cafeTable(-19.94,-1.98,2.54,.87);
+  for(const x of [-20.78,-19.96,-19.12]){cafeChair(x,-2.76,-1);cafeChair(x,-1.20,1);}
   const shadeGeo=new T.CylinderGeometry(.12,.28,.23,24),bulb=mat(0xfff6d5,{emissive:0xffdf9c,emissiveIntensity:.73});
-  for(const [x,z] of [[-13.5,-6.22],[-13.30,-2.02],[-16.0,-2.88],[-16.0,-5.26]]){
+  for(const [x,z] of [[-13.5,-6.22],[-13.30,-2.02],[-16.0,-2.88],[-16.0,-5.26],[-20.50,-6.12],[-20.0,-2.0]]){
    box(.022,.79,.022,x,2.96,z,darkCafe);
    const shade=new T.Mesh(shadeGeo,darkCafe);shade.position.set(x,2.47,z);shade.name='Café pendant';wing.add(shade);
    cylinder(.118,.128,.070,x,2.36,z,bulb);
   }
-  plant(west+.61,-1.28,.29);plant(west+.62,-7.25,.27);plant(spine-.46,-.99,.20);
+  plant(cafeWest+.59,-1.38,.29);plant(cafeWest+.59,-7.23,.27);plant(spine-.46,-.99,.20);
   const cafePeople=window.AvighnaCafeteriaPeople?.mount(T,{parent:wing,active,staff:{x:-17.19,z:-4.10,facing:-Math.PI/2},seats:[
     {x:-13.74,z:-7.16,facing:Math.PI},{x:-13.75,z:-2.77,facing:Math.PI},{x:-12.76,z:-1.17,facing:0}
   ]});
+  // The cook enters from the service landing and never traverses the work floor.
+  const cookRoute=[[-24.82,service.z],[-23.75,service.z],[-21.90,service.z],[-18.09,service.z],[-17.58,-4.69]];
+  const cook=window.AvighnaOfficePeople?.createActor?.(T,{name:'Arun',role:'Café Cook',shirt:0xe6e7de,seated:false});
+  let cookTarget=1,cookWait=0;
+  if(cook){cook.name='Café Cook • service arrival';cook.position.set(cookRoute[0][0],.04,cookRoute[0][1]);cook.rotation.y=-Math.PI/2;wing.add(cook);}
+  function updateCook(dt){
+   if(!cook||!active())return;
+   if(cookTarget===1&&camera?.position.x < spine+.25&&camera.position.z<cafeSouth)cookWait+=dt;
+   if(cookWait>2.2&&cookTarget<cookRoute.length){
+    const [x,z]=cookRoute[cookTarget],dx=x-cook.position.x,dz=z-cook.position.z,d=Math.hypot(dx,dz);
+    if(cookTarget===2&&Math.abs(service.pivot.rotation.y)<1.34){if(!service.goal)use(service);}
+    else if(d<.03){cookTarget++;if(cookTarget===cookRoute.length)cook.rotation.y=-Math.PI/2;}
+    else{const step=Math.min(d,dt*1.20);cook.position.x+=step*dx/d;cook.position.z+=step*dz/d;cook.rotation.y=Math.atan2(-dx,-dz);}
+   }
+   cook.userData.update?.(dt);
+  }
   // Two small private restrooms, each with sink, vanity mirror and its own cubicle.
   function restroom(z0,z1,palette){
    const z=(z0+z1)/2;
@@ -273,6 +318,8 @@ window.AvighnaOfficeWestWing=(()=>{
   function clear(x,z){
    if(x>=office+.35)return true;
    if(x<minX||z<north+r+.10||z>south-r-.10)return false;
+   if(x<cafeWest-.10 && (z<landingNorth+r||z>landingSouth-r))return false;
+   if(x<west-.10&&z>cafeSouth-r)return false;
    if(solids.some(a=>x>a.x0-r&&x<a.x1+r&&z>a.z0-r&&z<a.z1+r))return false;
    for(const d of doors){
     const t=d.pivot.rotation.y,a=x-d.x,b=z-d.z0,s=Math.sin(t),c=Math.cos(t);
@@ -283,7 +330,7 @@ window.AvighnaOfficeWestWing=(()=>{
   }
   function update(dt){
    const tick=Math.max(0,Math.min(.06,Number(dt)||0));
-   cafePeople?.(tick);
+   cafePeople?.(tick);updateCook(tick);
    for(const d of doors){
     if(d.queue&&!busy(d)){d.queue=false;d.goal=0;}
     d.pivot.rotation.y+= (d.goal-d.pivot.rotation.y)*Math.min(1,tick*10);

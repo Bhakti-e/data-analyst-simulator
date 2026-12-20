@@ -1,20 +1,20 @@
 /* Original procedural coworkers; no downloaded models, textures or personal data. */
 window.AvighnaOfficePeople=(()=>{
  const people={
-  rohan:{name:'Rohan',role:'Technical Lead',skin:0xbb825f,hair:0x29262b,shirt:0x547c72,style:'part',beard:true},
-  meera:{name:'Meera',role:'QA Engineer',skin:0xad7455,hair:0x2c2326,shirt:0x826383,style:'bun',glasses:true,slim:true},
-  nisha:{name:'Nisha',role:'Frontend Developer',skin:0xbb7e60,hair:0x272022,shirt:0x38786d,style:'bob',slim:true},
-  kabir:{name:'Kabir',role:'DevOps Engineer',skin:0xc69172,hair:0x302927,shirt:0x3f526e,style:'crop',beard:true},
-  ananya:{name:'Ananya',role:'Team Lead',skin:0xb98363,hair:0x302528,shirt:0x5c7d85,style:'bun',slim:true},
-  vikram:{name:'Vikram',role:'Senior Analyst',skin:0xc08a6d,hair:0x3d3739,shirt:0x586580,style:'part',glasses:true,beard:true},
-  isha:{name:'Isha',role:'QA / Test Engineer',skin:0x9c6e55,hair:0x241e20,shirt:0x886773,style:'bob',slim:true},
-  dev:{name:'Dev',role:'Manager',skin:0xa36b50,hair:0x302c2a,shirt:0x4d6a68,style:'part',glasses:true},
-  sana:{name:'Sana',role:'Product Designer',skin:0xbc8a68,hair:0x28212a,shirt:0xb08461,style:'bob',slim:true},
-  ajay:{name:'Ajay',role:'Backend Engineer',skin:0xb07b59,hair:0x292a2c,shirt:0x577379,style:'crop',glasses:true},
-  priya:{name:'Priya',role:'BI Analyst',skin:0xc6906b,hair:0x2c252b,shirt:0x9a7659,style:'bun',slim:true},
-  rohit:{name:'Rohit',role:'Data Analyst',skin:0x9c694d,hair:0x24252b,shirt:0x627453,style:'part',beard:true},
+  rohan:{name:'Rohan',role:'Technical Lead',skin:0x925e48,hair:0x29262b,shirt:0x456d64,style:'part',jaw:.021,faceWidth:1.07,beard:true},
+  meera:{name:'Meera',role:'QA Engineer',skin:0xdba27f,hair:0x2c2326,shirt:0x70568c,style:'waves',jaw:.026,faceWidth:.94,glassesFrame:0x7b3f58,iris:0x4a3630,glasses:true,slim:true},
+  nisha:{name:'Nisha',role:'Frontend Developer',skin:0xf3c5ab,shirt:0x2c7373,style:'bob',jaw:.018,faceWidth:.93,hair:0x49322e,iris:0x50342b,slim:true},
+  kabir:{name:'Kabir',role:'DevOps Engineer',skin:0x6d4038,hair:0x302927,shirt:0x596988,style:'curls',jaw:.010,faceWidth:1.09,beard:true},
+  ananya:{name:'Ananya',role:'Team Lead',skin:0x975c43,shirt:0x527481,style:'bun',jaw:.028,faceWidth:.92,glasses:true,glassesFrame:0x453743,hair:0x30282a,slim:true},
+  vikram:{name:'Vikram',role:'Senior Analyst',skin:0xd3a382,shirt:0x6d6080,style:'silver',jaw:.008,faceWidth:1.02,glassesFrame:0x404a52,hair:0x595458,glasses:true,beard:true},
+  isha:{name:'Isha',role:'QA / Test Engineer',skin:0x764130,shirt:0x9a5680,style:'coilPuff',jaw:.022,faceWidth:1.04,hair:0x1f2028,slim:true},
+  dev:{name:'Dev',role:'Manager',skin:0xc99674,hair:0x302c2a,shirt:0x4d6a68,style:'silver',faceWidth:1.10,glasses:true},
+  sana:{name:'Sana',role:'Product Designer',skin:0xa86d55,shirt:0x9c6f46,style:'ponytail',jaw:.025,faceWidth:1.00,hair:0x382925,slim:true},
+  ajay:{name:'Ajay',role:'Backend Engineer',skin:0xe5b897,hair:0x292a2c,shirt:0x576a7a,style:'crop',jaw:.019,faceWidth:.93,glasses:true},
+  priya:{name:'Priya',role:'BI Analyst',skin:0xe5af9a,shirt:0xa55d46,style:'braid',jaw:.026,faceWidth:.97,hair:0x2b2129,slim:true},
+  rohit:{name:'Rohit',role:'Data Analyst',skin:0x7b503d,hair:0x24252b,shirt:0x7a7954,style:'curls',jaw:.010,faceWidth:1.03,beard:true},
   'arvind rao':{name:'Arvind Rao',role:'Office Manager',skin:0xad7457,hair:0x211e20,shirt:0x252830,style:'part'},
-  arjun:{name:'Arjun',role:'Developer',skin:0xc59474,hair:0x2e2927,shirt:0x466979,style:'crop'},
+  arjun:{name:'Arjun',role:'Developer',skin:0xf1c8a5,hair:0x2e2927,shirt:0x466979,style:'side',jaw:.010,faceWidth:.96},
  };
  const desks={
   engineering:[['meera',-5,-4],['nisha',5,-4],['kabir',5,4],['rohan',-5,0],['sana',1,-4],['ajay',1,0]],
@@ -69,7 +69,7 @@ window.AvighnaOfficePeople=(()=>{
  }
  function createActor(T,{name,role,shirt,seated=false,executive=false}={}){
   const p=profile(name,role,shirt),g=group(T),body=group(T,g);
-  const y=seated?.99:1.23,shoulder=p.slim?.182:.204,cloth=executive?0x252830:p.shirt,skin=p.skin,hair=p.hair,trousers=executive?0x24262c:0x283540,shoe=0x27272a;
+  const y=seated?.99:1.23,shoulder=p.slim?.182+((p.faceWidth??1)-1)*.105:.204+((p.faceWidth??1)-1)*.14,cloth=executive?0x252830:p.shirt,skin=p.skin,hair=p.hair,trousers=executive?0x24262c:0x283540,shoe=0x27272a;
   g.name='AVIGHNA coworker: '+p.name;
   g.userData.coworker={name:p.name,role:p.role,seated};
   // Body faces toward -Z, matching the existing desk, lead turning and senior walking code.
@@ -112,7 +112,7 @@ window.AvighnaOfficePeople=(()=>{
   const face=new T.SphereGeometry(1,24,18),pts=face.attributes.position;
   for(let i=0;i<pts.count;i++){
    const height=pts.getY(i),t=Math.max(0,-height);
-   pts.setXYZ(i,pts.getX(i)*(.104-.017*t),height*.139,pts.getZ(i)*(.101+.017*t)-.020*t);
+   pts.setXYZ(i,pts.getX(i)*(.104-(p.jaw??.017)*t)*(p.faceWidth??1),height*.139,pts.getZ(i)*(.101+.017*t)-.020*t);
   }
   face.computeVertexNormals();mesh(T,head,face,material(T,skin),0,.016,0);
   const darker=new T.Color(skin).multiplyScalar(.81).getHex();
@@ -121,7 +121,7 @@ window.AvighnaOfficePeople=(()=>{
    oval(T,head,skin,s*.101,.001,.004,.020,.031,.019);
    oval(T,head,darker,s*.111,.001,-.007,.008,.017,.008,0);
    oval(T,head,0xe9dfd6,s*.039,.022,-.091,.021,.010,.013);
-   oval(T,head,0x3a3028,s*.040,.021,-.102,.008,.009,.005,0);
+   oval(T,head,p.iris??0x3a3028,s*.040,.021,-.102,.008,.009,.005,0);
    const brow=oval(T,head,hair,s*.040,.043,-.091,.023,.0047,.009,0);
    brow.rotation.z=s*.08;
   }
@@ -132,22 +132,59 @@ window.AvighnaOfficePeople=(()=>{
    // Shading beneath the chin instead of a hard, floating line across the mouth.
    oval(T,head,darker,0,-.075,-.045,.074,.035,.055);
   }
-  const cap=mesh(T,head,new T.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI*.49),material(T,hair),0,.052,.011);
+  const hairRig=group(T,head);hairRig.name='Hair: '+p.style;
+  const cap=mesh(T,hairRig,new T.SphereGeometry(1,20,10,0,Math.PI*2,0,Math.PI*.49),material(T,hair),0,.052,.011);
   cap.scale.set(.113,.105,.113);
-  if(p.style==='part'){
-   const swoop=oval(T,head,hair,-.024,.097,-.038,.085,.036,.071);swoop.rotation.z=.16;
-  }else if(p.style==='bun'){
-   oval(T,head,hair,0,.053,.102,.065,.073,.061);
-  }else if(p.style==='bob'){
-   for(const s of [-1,1]) oval(T,head,hair,s*.096,.012,.044,.030,.089,.056);
-   oval(T,head,hair,0,.026,.080,.102,.087,.043);
+  const volume=(x,v,z,a,b,c,tilt=0)=>{const o=oval(T,hairRig,hair,x,v,z,a,b,c);o.rotation.z=tilt;return o;};
+  if(p.style==='part') volume(-.026,.107,-.042,.084,.044,.069,.24);
+  if(p.style==='side') volume(.032,.119,-.042,.074,.047,.077,-.29);
+  if(p.style==='silver'){
+   volume(-.024,.119,-.046,.081,.043,.064,.28);
+   for(const side of [-1,1])oval(T,hairRig,0x7e797b,side*.100,.057,.024,.016,.038,.050);
+  }
+  if(p.style==='bun'){
+   volume(0,.113,.112,.068,.076,.071);volume(.011,.060,.077,.099,.065,.064);
+   volume(-.023,.103,-.035,.075,.027,.055,.25);
+  }
+  if(p.style==='bob'){
+   for(const side of [-1,1])volume(side*.101,-.030,.031,.041,.100,.073,-side*.11);
+   volume(0,-.024,.079,.111,.109,.043);
+   volume(.039,.092,-.064,.059,.035,.045,-.30);
+  }
+  if(p.style==='waves'){
+   for(const side of [-1,1])for(let i=0;i<4;i++)volume(side*(.096+.007*Math.sin(i*1.8)),-.023-i*.045,.033+i*.012,.046,.052,.067,side*(i%2?.4:-.4));
+   volume(0,-.062,.084,.098,.139,.047);
+   volume(-.035,.095,-.053,.075,.030,.053,.28);
+  }
+  if(p.style==='ponytail'){
+   volume(-.029,.094,-.048,.083,.037,.061,.29);
+   oval(T,hairRig,0x755735,.025,.063,.119,.034,.031,.023);
+   volume(.067,-.062,.119,.045,.118,.045,.35);
+   volume(.098,-.146,.106,.032,.070,.040,.28);
+  }
+  if(p.style==='braid'){
+   volume(.021,.089,-.059,.085,.027,.056,-.28);
+   for(let i=0;i<7;i++)volume(.107+(i%2)*.013,-.035-i*.033,.067-i*.012,.034-i*.0013,.033,.034,i%2?.63:-.63);
+   oval(T,hairRig,0x8c7156,.123,-.251,-.001,.022,.009,.021);
+  }
+  if(p.style==='curls'||p.style==='coilPuff'){
+   for(let i=0;i<10;i++){
+    const angle=i*2*Math.PI/10;
+    volume(Math.cos(angle)*.085,.102+.009*Math.sin(i*7),.008+Math.sin(angle)*.082,.046,.044,.044);
+   }
+   if(p.style==='coilPuff'){
+    for(let i=0;i<7;i++){
+     const a=i*2*Math.PI/7;
+     volume(.057*Math.cos(a),.173+.037*Math.sin(a),.095+.026*Math.sin(i*4),.055,.062,.053);
+    }
+   }else volume(0,.134,.008,.071,.052,.083);
   }
   if(p.glasses){
    for(const s of [-1,1]){
-    const ring=mesh(T,head,new T.TorusGeometry(.022,.0022,5,14),material(T,0x342b2c),s*.037,.023,-.111);
+    const ring=mesh(T,head,new T.TorusGeometry(.022,.0022,5,14),material(T,p.glassesFrame??0x342b2c),s*.037,.023,-.111);
     ring.scale.set(1.14,.78,1);
    }
-   block(T,head,0x342b2c,0,.024,-.111,.026,.004,.003);
+   block(T,head,p.glassesFrame??0x342b2c,0,.024,-.111,.026,.004,.003);
   }
   const badgeCenter=executive?[.115,y+.049,-.120]:[.080,y+.004,-.120];
   if(!executive)for(const s of [-1,1])limb(T,body,0x244d49,[s*.035,y+.193,-.079],[badgeCenter[0],y+.036,-.131],.004,.004);
@@ -170,8 +207,10 @@ window.AvighnaOfficePeople=(()=>{
  }
  function addDeskPlates(T,scene,{role='analyst',positions}={}){
   return (desks[role]||desks.analyst).map(([id,cx,cz])=>{
-   const p=people[id],spot=positions?.[id]||{},x=spot.x??cx,z=spot.z??cz,y=spot.y??(role==='engineering'?.892:.914);
-   const plate=group(T,scene,x-.91,y,z+.43);plate.rotation.y=spot.facing??0;plate.name='Desk nameplate: '+p.name;
+   const p=people[id],spot=positions?.[id]||{},x=spot.x??cx,z=spot.z??cz,y=spot.y??(role==='engineering'?.919:.914);
+   const target=scene.userData.officePods?.seat(cx,cz);
+   const top=target?scene.userData.officePods.transform(cx-.91,cz+.31,target):{x:x-.91,z:z+.31,facing:spot.facing??0};
+   const plate=group(T,scene,top.x,y,top.z);plate.rotation.y=top.facing;plate.name='Desk nameplate: '+p.name;
    block(T,plate,0x745941,0,.012,0,.410,.024,.095);
    const panel=group(T,plate,0,.078,-.008);panel.rotation.x=-.23;
    block(T,panel,0x3f544c,0,0,0,.392,.134,.023);

@@ -4,6 +4,7 @@ window.AvighnaOfficeLounge=(()=>{
   if(scene.userData.avighnaOfficeLounge)return scene.userData.avighnaOfficeLounge;
   const lodge=new T.Group();lodge.name='AVIGHNA shared lounge and quiet bench';(design||scene).add(lodge);
   const mats=new Map(),shapes=new Map(),solids=[];
+  let ox=4.08,oz=-.4;
   function paint(name,color,roughness=.86){if(!mats.has(name))mats.set(name,new T.MeshStandardMaterial({color,roughness}));return mats.get(name);}
   const oat=paint('Oat',0xe1d5bd),saffron=paint('Muted ochre',0xad7e49),ochre=paint('Ochre edge',0x98704a),
    moss=paint('Sage green',0x72836a),softMoss=paint('Sage seat',0x879784),ash=paint('Pale oak',0xc59d70),
@@ -23,13 +24,13 @@ window.AvighnaOfficeLounge=(()=>{
    shapes.set(code,box);return box;
   }
   function model(g,m,x,y,z,parent=lodge){
-   const p=new T.Mesh(g,m);p.position.set(x,y,z);p.receiveShadow=true;parent.add(p);return p;
+   const p=new T.Mesh(g,m);p.position.set(x+(parent===lodge?ox:0),y,z+(parent===lodge?oz:0));p.receiveShadow=true;parent.add(p);return p;
   }
   function box(w,h,d,x,y,z,m,parent=lodge,r=0){return model(roundShape(w,h,d,r),m,x,y,z,parent);}
   function disc(r0,r1,h,x,y,z,m,parent=lodge,n=24){
    const key=[r0,r1,h,n].join('/'),g=shapes.get(key)||new T.CylinderGeometry(r0,r1,h,n);shapes.set(key,g);return model(g,m,x,y,z,parent);
   }
-  function blocker(x,z,w,d,yaw=0){solids.push(Object.freeze({x,z,w,d,yaw}));}
+  function blocker(x,z,w,d,yaw=0){solids.push(Object.freeze({x:x+ox,z:z+oz,w,d,yaw}));}
   function clear(x,z){
    const walkRadius=.20;
    return solids.every(s=>{
@@ -38,7 +39,7 @@ window.AvighnaOfficeLounge=(()=>{
    });
   }
   function softSeat({x,z,w,d,yaw,cover,trim,slots=1}){
-   const team=new T.Group();team.position.set(x,0,z);team.rotation.y=yaw;lodge.add(team);
+   const team=new T.Group();team.position.set(x+ox,0,z+oz);team.rotation.y=yaw;lodge.add(team);
    const seatZ=-.071,span=(w-.25)/slots;
    box(w-.095,.192,d-.095,0,.305,0,trim,team,.056);
    box(w-.042,.46,.158,0,.658,d*.40,cover,team,.063);
@@ -61,7 +62,7 @@ window.AvighnaOfficeLounge=(()=>{
   function register(name,x,z,yaw,w,d,count,span){
    for(let i=0;i<count;i++){
     const u=(i-(count-1)/2)*span,v=-.068,s=Math.sin(yaw),c=Math.cos(yaw);
-    seats.push(Object.freeze({name:name+(count>1?' '+(i+1):''),x:x+c*u+s*v,z:z-s*u+c*v,y:0,facing:yaw}));
+    seats.push(Object.freeze({name:name+(count>1?' '+(i+1):''),x:x+ox+c*u+s*v,z:z+oz-s*u+c*v,y:0,facing:yaw}));
    }
   }
   function lampPlant(x,y,z,size){
@@ -103,6 +104,7 @@ window.AvighnaOfficeLounge=(()=>{
   box(.25,.025,.155,2.53,.510,-5.52,brick,lodge,.007).rotation.y=.17;
   box(.22,.011,.128,2.53,.527,-5.52,oat,lodge,.004).rotation.y=.17;
 
+  ox=0;oz=0;
   carpet(-2.28,6.82,2.43,1.63,'#947d6d','#bd9f81');
   const quiet=softSeat({x:-2.36,z:7.09,w:1.70,d:.79,yaw:0,cover:brick,trim:ochre,slots:2});
   quiet.team.name='Quiet two-seat reading bench';pillow(quiet.team,-.55,.215,.29,oat,.17);
@@ -111,7 +113,7 @@ window.AvighnaOfficeLounge=(()=>{
   disc(.13,.16,.037,-1.20,.045,6.94,legs);blocker(-1.20,6.94,.43,.43);
   lampPlant(-3.44,0,7.16,.19);
   const result={group:lodge,clear,seats:Object.freeze(seats),solidBounds:Object.freeze(solids),areas:[
-   {name:'Collaboration lounge',minX:.63,maxX:4.94,minZ:-7.31,maxZ:-4.01},
+   {name:'Conference common area',minX:4.71,maxX:9.02,minZ:-7.71,maxZ:-4.41},
    {name:'Quiet seating',minX:-3.65,maxX:-.95,minZ:6.68,maxZ:7.49}
   ]};
   scene.userData.avighnaOfficeLounge=result;return result;
