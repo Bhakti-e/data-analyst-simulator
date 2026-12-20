@@ -1,0 +1,27 @@
+/* AVIGHNA workstation identity. Marks are visual only, not student content. */
+#workstationHome.desktop-surface,.av-workstation #devDesktop{
+ background:#09090b url("./avighna-emblem.webp") center center / clamp(72px,10vw,134px) auto no-repeat;
+ background-attachment:local;
+}
+.av-workstation #devDesktop::before{display:none}
+#workstationHome .desktop-taskbar{background:#141417f2;border-top-color:#ffffff29}
+.brand-app-icon{touch-action:none;translate:var(--brand-x,0px) var(--brand-y,0px)}
+#workstationHome .desktop-apps button[data-launch]{touch-action:none}
+.brand-app-icon.brand-moving{z-index:5;cursor:grabbing;background:#293444e0!important}
+.brand-app-icon[style*="--brand-x"]{position:relative;z-index:1}
+.brand-app-icon.brand-moving[style]{z-index:5}
+#app-slides #slidePreview,#devPowerPoint #slidePreview,.writer-pages>.writer-page,.fd-stage .fd-board,#reportCanvas.bi-paper,#app-tableau .at-output{position:relative;isolation:isolate}
+:is(#app-slides #slidePreview,#devPowerPoint #slidePreview,.writer-pages>.writer-page,.fd-board,#reportCanvas,.at-output)::after{
+ content:"";position:absolute;inset:auto 10px 9px auto;width:clamp(19px,4vw,36px);aspect-ratio:1;z-index:2;pointer-events:none;
+ background:url("./avighna-engraving.webp") center / contain no-repeat;opacity:.24;
+}
+:is(#app-slides #slidePreview,#devPowerPoint #slidePreview,.writer-pages>.writer-page,.fd-board)::after{
+ inset:0;width:auto;aspect-ratio:auto;
+ background:url("./avighna-engraving.webp") right 11px bottom 10px / 28px auto no-repeat, url("./avighna-engraving.webp") center / min(24%,145px) auto no-repeat;
+ opacity:.13;
+}
+:is(#app-slides #slidePreview,#devPowerPoint #slidePreview,.fd-board)::before{
+ content:"";position:absolute;inset:auto 11px 10px auto;width:28px;height:31px;z-index:2;pointer-events:none;opacity:.2;
+ background:url("./avighna-engraving.webp") center / 28px auto no-repeat;
+}
+#reportCanvas .bi-paper-head{padding-inline-end:1px}
