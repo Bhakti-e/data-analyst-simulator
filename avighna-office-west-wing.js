@@ -144,30 +144,77 @@ window.AvighnaOfficeWestWing=(()=>{
   })});
   const blueTile=floorTiles('#c6d3d9','#9daeb4'),roseTile=floorTiles('#e5d2d4','#bba2a6');
   zoneWalls(north,-.78,cafeTone,cafeWall);
-  box(.72,1.02,4.48,west+.47,.53,-4.15,deep);
-  box(.85,.085,4.55,west+.47,1.083,-4.15,wood);
-  solid(west+.04,west+.91,-6.42,-1.86);
-  box(1.2,.118,.50,west+.74,1.16,-4.9,frame);
-  cylinder(.09,.079,.095,west+.58,1.20,-5.09,ceramic);
-  cylinder(.104,.086,.068,west+.52,1.16,-3.79,ceramic);
-  for(const z of [-5.44,-4.27,-3.16])box(.27,.052,.32,west+.58,1.154,z,teal);
-  sign('Coffee & tea','Cups  /  Water',west+.107,2.28,-4.7,Math.PI/2,1.60);
-  function bistro(x,z){
-   cylinder(.63,.63,.085,x,.803,z,wood);
-   cylinder(.064,.104,.72,x,.39,z,frame);cylinder(.36,.42,.067,x,.061,z,frame);
-   solid(x-.64,x+.64,z-.64,z+.64);
-   for(const offset of [-1.0,1.0]){
-    const zz=z+offset;
-    cylinder(.24,.24,.072,x,.44,zz,teal);
-    box(.444,.44,.071,x,.665,zz+(offset<0?-.20:.20),teal);
-    for(const dx of [-1,1])for(const dz of [-1,1])box(.040,.40,.040,x+dx*.155,.222,zz+dz*.149,frame);
-    solid(x-.25,x+.25,zz-.24,zz+.24);
-   }
-   cylinder(.054,.059,.10,x,.888,z,ceramic);
+  const darkCafe=mat(0x293c38),chromeCafe=mat(0x92a3a1,{metalness:.36,roughness:.35}),
+        boothFabric=mat(0x647e71),cafeGlass=new T.MeshPhysicalMaterial({color:0xc9e2db,roughness:.12,opacity:.22,transparent:true,depthWrite:false,side:T.DoubleSide});
+  // Large glazed daylight view expressed in the same in-game style as the office.
+  const vista=texture(1024,480,(c,w,h)=>{
+    const grad=c.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#b6d5dc');grad.addColorStop(.62,'#ecf2dc');grad.addColorStop(1,'#bacc99');c.fillStyle=grad;c.fillRect(0,0,w,h);
+    for(let i=0;i<21;i++){const x=i*54,y=155+(i*37)%126;c.fillStyle=['#b0c3be','#9caead','#d2dbcd'][i%3];c.fillRect(x,y,28+i%3*12,370-y);for(let r=y+12;r<352;r+=16){c.fillStyle='#e0e9df';c.fillRect(x+5,r,12,3);}}
+    for(let i=0;i<28;i++){const x=i*40,y=347+Math.sin(i*.84)*29;c.fillStyle=['#90ab7a','#779e70','#a2b989'][i%3];c.beginPath();c.ellipse(x,y,44,40+i%4*4,0,0,Math.PI*2);c.fill();}
+    c.fillStyle='#aac38d';c.fillRect(0,400,w,80);c.fillStyle='#d9dab1';c.beginPath();c.moveTo(430,h);c.lineTo(646,392);c.lineTo(684,392);c.lineTo(538,h);c.fill();
+  });
+  const cafeWindow=new T.Mesh(new T.PlaneGeometry(6.50,2.57),new T.MeshBasicMaterial({map:vista}));
+  cafeWindow.position.set(west+.104,1.95,-4.31);cafeWindow.rotation.y=Math.PI/2;cafeWindow.name='Cafeteria picture window';wing.add(cafeWindow);
+  for(const zz of [-7.56,-5.95,-4.31,-2.68,-1.06])box(.12,2.67,.059,west+.142,1.94,zz,darkCafe);
+  for(const y of [.64,3.25])box(.18,.053,6.59,west+.18,y,-4.31,darkCafe);
+
+  // Glass sneeze guard, steel food pans, timber facing and a free queue aisle.
+  const buffetX=-16.32,buffetZ=-4.00,buffetW=.91,buffetD=3.60;
+  box(buffetW,1.00,buffetD,buffetX,.544,buffetZ,cafeTone).name='Buffet base';
+  box(buffetW+.09,.08,buffetD+.08,buffetX,1.085,buffetZ,darkCafe);
+  box(.023,.85,buffetD-.07,buffetX+.466,.566,buffetZ,wood);
+  for(let i=0;i<25;i++)box(.015,.85,.025,buffetX+.482,.566,buffetZ-1.66+i*.138,deep);
+  solid(buffetX-.47,buffetX+.48,buffetZ-1.83,buffetZ+1.83);
+  const frontGlass=box(.028,.40,buffetD-.12,buffetX+.42,1.345,buffetZ,cafeGlass);frontGlass.name='Glass buffet sneeze guard';
+  frontGlass.renderOrder=8;
+  box(.68,.026,buffetD-.11,buffetX+.075,1.558,buffetZ,cafeGlass).renderOrder=8;
+  for(const zz of [buffetZ-1.72,buffetZ,buffetZ+1.72]){
+   box(.038,.46,.048,buffetX+.405,1.331,zz,chromeCafe);box(.73,.033,.045,buffetX+.065,1.55,zz,chromeCafe);
   }
-  bistro(-14.02,-5.85);bistro(-14.15,-2.28);
-  ceiling(-14.8,-4.64,3.51,3.82);
-  plant(west+1.04,-1.26,.23);
+  const food=[0x6b954d,0xd7a95b,0x87704a,0xb86d48,0x6e8c52,0xb49b70];
+  for(let i=0;i<6;i++){
+   const zz=buffetZ-1.40+i*.555;
+   box(.53,.060,.47,buffetX+.035,1.147,zz,chromeCafe).name='Buffet tray '+(i+1);
+   box(.43,.025,.38,buffetX+.035,1.180,zz,mat(food[i]));
+   for(let j=0;j<9;j++){
+    const px=buffetX+.038+((j%3)-1)*.116+(i%2?.012:0),pz=zz+(Math.floor(j/3)-1)*.105;
+    box(.060+(j%4)*.015,.027,.065+(j%2)*.018,px,1.198,pz,mat(food[(i+(j%5===0?1:0))%food.length]));
+   }
+  }
+  sign('CAFETERIA','Lunch and coffee',buffetX-.13,2.66,buffetZ,Math.PI/2,1.65);
+  // Photo two: upholstered booth plus an informal table with loose chairs.
+  function cafeTable(x,z,w,d){
+   const top=box(w,.083,d,x,.793,z,wood);top.name='Shared cafeteria table';
+   for(const dx of [-1,1])for(const dz of [-1,1])box(.043,.73,.043,x+dx*(w/2-.08),.394,z+dz*(d/2-.08),darkCafe);
+   for(const q of [-.38,.38]){cylinder(.16,.16,.024,x+q,.849,z,ceramic);cylinder(.052,.046,.106,x+q+.15,.906,z-.22,teal);}
+   solid(x-w/2,x+w/2,z-d/2,z+d/2);
+  }
+  function booth(x,z,dir){
+   const base=box(2.60,.47,.62,x,.253,z,wood);base.name='Cafeteria booth';
+   box(2.53,.105,.60,x,.519,z,boothFabric);
+   box(2.60,.63,.12,x,.88,z+dir*.30,wood);
+   box(2.49,.51,.072,x,.845,z+dir*.223,boothFabric);
+   solid(x-1.30,x+1.30,z-.32,z+.32);
+  }
+  function cafeChair(x,z,dir){
+   box(.49,.069,.47,x,.476,z,teal);
+   box(.49,.39,.076,x,.706,z+dir*.201,boothFabric);
+   for(const dx of [-1,1])for(const dz of [-1,1])box(.035,.46,.035,x+dx*.18,.254,z+dz*.176,darkCafe);
+   solid(x-.24,x+.24,z-.24,z+.24);
+  }
+  cafeTable(-13.47,-6.16,2.14,1.02);booth(-13.47,-7.20,-1);booth(-13.47,-5.18,1);
+  cafeTable(-13.28,-1.99,2.18,.91);
+  for(const x of [-13.75,-12.76]){cafeChair(x,-2.77,-1);cafeChair(x,-1.17,1);}
+  const shadeGeo=new T.CylinderGeometry(.12,.28,.23,24),bulb=mat(0xfff6d5,{emissive:0xffdf9c,emissiveIntensity:1.15});
+  for(const [x,z] of [[-13.5,-6.22],[-13.30,-2.02],[-16.0,-2.88],[-16.0,-5.26]]){
+   box(.022,.79,.022,x,2.96,z,darkCafe);
+   const shade=new T.Mesh(shadeGeo,darkCafe);shade.position.set(x,2.47,z);shade.name='Café pendant';wing.add(shade);
+   cylinder(.118,.128,.070,x,2.36,z,bulb);
+  }
+  plant(west+.61,-1.28,.29);plant(west+.62,-7.25,.27);plant(spine-.46,-.99,.20);
+  const cafePeople=window.AvighnaCafeteriaPeople?.mount(T,{parent:wing,active,staff:{x:-17.19,z:-4.10,facing:-Math.PI/2},seats:[
+    {x:-13.74,z:-7.16,facing:Math.PI},{x:-13.75,z:-2.77,facing:Math.PI},{x:-12.76,z:-1.17,facing:0}
+  ]});
   // Two small private restrooms, each with sink, vanity mirror and its own cubicle.
   function restroom(z0,z1,palette){
    const z=(z0+z1)/2;
@@ -236,6 +283,7 @@ window.AvighnaOfficeWestWing=(()=>{
   }
   function update(dt){
    const tick=Math.max(0,Math.min(.06,Number(dt)||0));
+   cafePeople?.(tick);
    for(const d of doors){
     if(d.queue&&!busy(d)){d.queue=false;d.goal=0;}
     d.pivot.rotation.y+= (d.goal-d.pivot.rotation.y)*Math.min(1,tick*10);
@@ -247,7 +295,7 @@ window.AvighnaOfficeWestWing=(()=>{
    }
   }
   const fixtures=Object.freeze(doors.map(d=>Object.freeze({title:d.title,x:d.x,z:d.z,lo:d.lo,hi:d.hi,angle:()=>d.pivot.rotation.y})));
-  return {clear,update,minX,wing,fixtures};
+  return {clear,update,minX,wing,fixtures,cafePeople};
  }
  return {mount};
 })();
