@@ -1,0 +1,50 @@
+/* Distinct AVIGHNA workday interface, scoped to this feature. */
+.av-shift-entry{background:#22655f!important;color:#fff!important;border:1px solid #80cdb7!important;font-weight:650}
+.av-shift-float{position:fixed!important;z-index:10000;right:14px;bottom:58px;padding:10px 15px!important;border-radius:999px!important;color:#ecfffa!important;background:#183d42!important;border:1px solid #8dd8c7!important;box-shadow:0 4px 18px #0005;font:600 13px system-ui!important;width:auto!important;max-width:calc(100vw - 28px)}
+.av-shift-float[hidden],.av-shift-dialog [hidden]{display:none!important}
+.av-shift-dialog{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;width:min(1080px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:min(860px,calc(100dvh - 24px))!important;border:1px solid #5b767c!important;border-radius:16px!important;box-shadow:0 24px 80px #0008!important;background:#eef4f2!important;color:#163038!important;font:14px/1.48 system-ui,sans-serif!important;overflow:auto!important;box-sizing:border-box;z-index:10001}
+.av-shift-dialog::backdrop{background:rgba(8,25,32,.68);backdrop-filter:blur(2px)}
+.av-shift-dialog *{box-sizing:border-box}
+.av-shift-dialog h2,.av-shift-dialog h3,.av-shift-dialog h4,.av-shift-dialog p{margin:0;color:inherit;font-family:inherit;line-height:1.45}
+.av-shift-dialog h2{font-size:25px;line-height:1.1}.av-shift-dialog h3{font-size:21px}.av-shift-dialog h4{font-size:15px}
+.av-shift-dialog small{font-size:12px;color:#50656a;line-height:1.4}
+.av-shift-dialog button{font:600 13px/1.3 system-ui!important;letter-spacing:0!important;text-transform:none!important;min-height:36px!important;padding:8px 12px!important;border:1px solid #296b63!important;border-radius:8px!important;color:white!important;background:#1f655c!important;width:auto!important;margin:0!important;cursor:pointer}
+.av-shift-dialog button:hover:not(:disabled){filter:brightness(1.12)}
+.av-shift-dialog button:disabled{opacity:.6;cursor:default}
+.av-shift-dialog button.av-shift-secondary{color:#26494c!important;background:#f1f6f4!important;border-color:#9eb9b4!important}
+.av-shift-shell{min-width:0;display:grid;gap:0}
+.av-shift-head{position:sticky;top:0;z-index:2;display:flex!important;justify-content:space-between!important;align-items:center!important;flex-wrap:wrap;gap:12px;padding:17px 21px!important;border-bottom:1px solid #315b61!important;background:#12383d!important;color:#effdfa!important;width:100%!important;height:auto!important}
+.av-shift-head small{color:#abd6ce;letter-spacing:.1em;font-size:11px;font-weight:700}
+.av-shift-head h2{margin-top:3px}.av-shift-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.av-shift-clock{font:700 18px/1 system-ui;color:#c5f8e6;font-variant-numeric:tabular-nums}
+.av-shift-start{padding:24px;display:grid;gap:14px}.av-shift-start-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.av-shift-start-options>div{border:1px solid #bbd1c9;border-radius:12px;background:#fff;padding:18px;display:grid;gap:12px;align-content:start}.av-shift-start-options h3{font-size:18px}
+.av-shift-overview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#dfece6;border-bottom:1px solid #bccec5;padding:12px 20px}.av-shift-overview button{margin-left:auto!important}
+.av-shift-layout{display:grid;grid-template-columns:minmax(190px,245px) minmax(0,1fr);min-width:0;align-items:start}
+.av-shift-list{display:grid!important;gap:8px;padding:14px!important;background:#e4eeea!important;align-content:start;margin:0!important;min-width:0;position:sticky;top:79px;max-height:calc(100dvh - 135px);overflow:auto}
+.av-shift-list .av-shift-task{width:100%!important;text-align:left!important;display:grid;gap:4px;padding:10px!important;background:#f9fcfb!important;color:#25454a!important;border-color:#c4d8d1!important;border-radius:10px!important}
+.av-shift-task small{font:600 11px system-ui!important;color:#52686b!important}.av-shift-task strong{font-size:14px;line-height:1.35}.av-shift-task[aria-current="true"]{outline:2px solid #24756b;background:#d4f0e5!important}
+.av-shift-state{font-size:11px;font-weight:650;color:#4e6666}.av-shift-state[data-state="Verified"]{color:#14764a}.av-shift-state[data-state="Overdue"],.av-shift-state[data-state="Late · verified"]{color:#aa4426}
+.av-shift-detail{min-width:0;padding:17px 20px 24px;display:grid;gap:10px;align-content:start}
+.av-shift-meta{font-size:12px;color:#52696a!important}.av-shift-timeleft{font-size:13px;font-weight:650;color:#287169!important}.av-shift-brief{padding:12px 14px;background:#fff;border-left:3px solid #3d9c8c;border-radius:0 8px 8px 0}
+.av-shift-source,.av-shift-log{padding:10px 12px;border:1px solid #c3d7d0;border-radius:9px;background:#f9fcfb}.av-shift-source summary,.av-shift-log summary{cursor:pointer;font-weight:650}
+.av-shift-source pre{white-space:pre;overflow:auto;max-height:230px;font:12px/1.5 ui-monospace,monospace;color:#123e40;background:#eaf3ef;padding:10px;border-radius:6px;margin:8px 0}
+.av-shift-source button{margin:4px 5px 4px 0!important}
+.av-shift-step{background:#fff;border:1px solid #c6d9d2;border-radius:11px;padding:14px;display:grid;gap:10px;min-width:0;align-items:start}.av-shift-step>button{justify-self:start}
+.av-shift-step-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.av-shift-pass,.av-shift-pending{font:700 11px/1.2 system-ui;white-space:nowrap;border-radius:999px;padding:5px 8px}.av-shift-pass{background:#d6f2df;color:#187347}.av-shift-pending{background:#e8eeed;color:#5d6e71}
+.av-shift-dialog textarea,.av-shift-dialog input,.av-shift-dialog select{width:100%!important;min-width:0!important;max-width:100%!important;color:#142f36!important;background:#f7faf9!important;border:1px solid #9bb9b1!important;border-radius:7px!important;padding:9px!important;font:14px/1.45 system-ui!important;outline-offset:2px;resize:vertical;margin:0!important;min-height:40px}
+.av-shift-dialog textarea.av-shift-code{font:13px/1.5 ui-monospace,Consolas,monospace!important}
+.av-shift-feedback{color:#465e62!important;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.av-shift-feedback:empty{display:none}
+.av-shift-interrupt,.av-shift-incident{background:#fff0cf;border:1px solid #d8a357;border-radius:10px;padding:13px;display:grid;gap:8px;color:#583b16}.av-shift-incident{background:#fae6df;border-color:#d47c66;color:#662d22}.av-shift-interrupt small{color:#76552a}
+.av-shift-alert{background:#fff1d6;padding:9px 13px;color:#79501e!important;border-radius:8px;margin:8px 14px!important}.av-shift-success{background:#d7efdc;padding:10px 12px;border-radius:8px;color:#1d6a3e!important;font-weight:650}.av-shift-log p{font-size:12px;margin:4px 0!important}
+@media(max-width:650px){
+ .av-shift-dialog{width:calc(100vw - 10px)!important;max-width:calc(100vw - 10px)!important;max-height:calc(100dvh - 10px)!important;border-radius:10px!important}
+ .av-shift-head{padding:13px!important;position:static}.av-shift-head h2{font-size:21px}.av-shift-clock{font-size:15px}
+ .av-shift-overview{padding:10px 12px;gap:6px}.av-shift-overview button{margin-left:0!important}
+ .av-shift-layout{display:block}.av-shift-list{position:static;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;padding:10px!important;gap:6px}.av-shift-task strong{font-size:12px}.av-shift-list .av-shift-task{padding:8px!important}
+ .av-shift-detail{padding:12px;gap:8px}.av-shift-step{padding:10px}.av-shift-step-heading h4{font-size:14px}.av-shift-start{padding:15px}.av-shift-start-options{grid-template-columns:1fr}
+ .av-shift-dialog button{min-height:40px!important}.av-shift-float{bottom:65px;right:9px}
+}
+/* Override global editor sizing without affecting other applications. */
+.av-shift-dialog textarea{height:auto!important;min-height:88px!important}
+.av-shift-dialog textarea.av-shift-code{min-height:112px!important}
