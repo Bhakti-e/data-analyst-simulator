@@ -1,0 +1,66 @@
+/* Capstone card and dialog. Scoped by id; several rules undo the simulator's global element styles. */
+#messyProjectCard,#messyProject{color:#172532;background:#f5f8fa;border:1px solid #c4d0d8;border-radius:10px;text-align:left;font:14px/1.5 system-ui,sans-serif}
+#messyProjectCard{margin:18px 0;padding:18px;min-width:0}
+#messyProject{box-sizing:border-box;width:min(1040px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:0;overflow:auto;scroll-padding:110px 0 16px;box-shadow:0 24px 80px #0008}
+#messyProject::backdrop{background:rgba(8,25,32,.68)}
+#messyProjectCard *,#messyProject *{box-sizing:border-box;min-width:0}
+#messyProjectCard :is(h3,p),#messyProject :is(h2,h3,h4,h5,p){color:inherit;margin:0 0 8px;overflow-wrap:anywhere}
+#messyProjectCard h3{font-size:20px}
+#messyProject h2{font-size:22px;line-height:1.2}#messyProject h3{font-size:19px;margin-top:4px}#messyProject h4{font-size:16px;margin-top:18px}#messyProject h5{font-size:15px}
+#messyProjectCard .mp-kicker,#messyProject .mp-kicker{font-weight:750;font-size:11px;letter-spacing:.09em;color:#206962}
+#messyProjectCard .mp-muted,#messyProject .mp-muted{color:#47606c;font-size:13px}
+#messyProjectCard button,#messyProject button{width:auto;max-width:100%;min-height:40px;margin:4px 6px 4px 0;padding:7px 11px;border-radius:6px;border:1px solid #9db4c0;background:#fff;color:#173749;font:600 13px/1.35 system-ui,sans-serif;text-align:left;white-space:normal;cursor:pointer}
+#messyProjectCard button.mp-primary,#messyProject button.mp-primary{background:#19695e;border-color:#19695e;color:#fff}
+#messyProject button.mp-danger{color:#8c2f22;border-color:#cf9f97}
+#messyProject :is(button,input,textarea,summary,[tabindex]):focus-visible,#messyProjectCard button:focus-visible{outline:3px solid #2269c0;outline-offset:2px}
+#messyProject .mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 18px;background:#eaf2f6;border-bottom:1px solid #c6d5dc}
+#messyProject .mp-head>button{flex:none}
+#messyProject .mp-save{font-size:12px;color:#426066;margin:0}
+#messyProject .mp-warning{color:#9e382b;font-weight:700}
+#messyProject .mp-steps{display:flex;flex-wrap:wrap;padding:8px 18px 4px;background:#eaf0f4;border-bottom:1px solid #cbd6dd}
+#messyProject .mp-steps button[aria-current=step]{background:#def2eb;border-color:#19695e;box-shadow:inset 0 -3px #19695e}
+#messyProject .mp-live{position:sticky;top:0;z-index:2;margin:0;padding:8px 18px;background:#e8f3ef;color:#1d504a;border-bottom:1px solid #b8d3ca;max-height:30dvh;overflow:auto}
+#messyProject .mp-live:empty{padding:0;border:0}
+#messyProject .mp-panel{padding:16px 18px;background:#fff}
+#messyProject .mp-foot{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 18px;border-top:1px solid #cbd6dd}
+#messyProject .mp-message,#messyProject .mp-box{display:block;border:1px solid #c5d5dc;border-radius:8px;background:#f7fafb;padding:12px;margin:0 0 10px}
+#messyProject .mp-message{border-left:4px solid #3d9c8c}
+#messyProject .mp-pushback{background:#fff4e3;border-color:#d8a357}
+#messyProject .mp-from{font-weight:700;color:#496570;margin-bottom:3px}
+#messyProject .mp-reply{margin:8px 0 0;padding:8px;background:#e8f3ef;border-radius:6px}
+#messyProject :is(.mp-questions,.mp-saved){list-style:none;margin:0 0 10px;padding:0}
+#messyProject .mp-questions button{width:100%;margin-right:0;font-weight:500}
+#messyProject .mp-saved li{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:1px solid #dbe4e8}
+#messyProject .mp-saved span{flex:1 1 140px;overflow-wrap:anywhere}
+#messyProject summary{cursor:pointer;font-weight:700;color:#172532}
+#messyProject .mp-dictionary{display:grid;grid-template-columns:minmax(120px,max-content) minmax(0,1fr);gap:3px 12px;margin:8px 0}
+#messyProject .mp-dictionary dt{font:700 12px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#messyProject .mp-dictionary dd{margin:0}
+#messyProject .mp-table{overflow:auto;max-height:320px;border:1px solid #cbd8e0;border-radius:6px;background:#fff;margin-bottom:8px}
+#messyProject table{width:100%;border-collapse:collapse;font-size:12px}
+#messyProject :is(th,td){padding:5px 8px;border-bottom:1px solid #dbe4e8;text-align:left;white-space:pre;color:#173343}
+#messyProject th{position:sticky;top:0;background:#eaf2f6;font-weight:700}
+#messyProject td.mp-null{color:#73858e;font-style:italic}
+#messyProject .mp-field{display:block;margin:8px 0;font-weight:700;color:#172532}
+#messyProject :is(textarea,input:not([type=checkbox])){display:block;width:100%;height:auto;min-height:40px;margin:4px 0 0;padding:9px;border:1px solid #9db3be;border-radius:6px;background:#fff;color:#183342;font:14px/1.45 system-ui,sans-serif;resize:vertical}
+#messyProject textarea[data-key=editor]{font:13px/1.5 ui-monospace,Consolas,monospace;min-height:180px}
+#messyProject .mp-actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+#messyProject .mp-actions .mp-field{flex:1 1 200px;margin:4px 0;font-size:12px}
+#messyProject .mp-state{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e8eeed;color:#4d6164;font-size:11px}
+#messyProject .mp-state.mp-ok{background:#d6f2df;color:#146239}
+#messyProject .mp-result{font-weight:700}
+#messyProject .mp-feedback{margin:6px 0;padding:8px;border-radius:6px;background:#eef4f6;white-space:pre-wrap}
+#messyProject .mp-drafts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#messyProject .mp-sent{white-space:pre-wrap;overflow-wrap:anywhere}
+#messyProject .mp-drafts .mp-sent{border:1px solid #c5d5dc;border-radius:6px;background:#f2f6f8;padding:10px;max-height:420px;overflow:auto}
+#messyProject fieldset legend{font-weight:700;padding:0 4px}
+#messyProject .mp-check{display:flex;gap:9px;align-items:flex-start;margin:0;padding:6px 0;color:#172532}
+#messyProject .mp-check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:#19695e}
+@media(max-width:660px){
+ #messyProject{font-size:14px}
+ #messyProject :is(.mp-head,.mp-steps,.mp-panel,.mp-foot,.mp-live){padding-left:10px;padding-right:10px}
+ #messyProject .mp-live:empty{padding:0}
+ #messyProject .mp-drafts,#messyProject .mp-dictionary{grid-template-columns:minmax(0,1fr)}
+ #messyProject :is(textarea,input:not([type=checkbox])){font-size:16px}
+ #messyProject button{min-height:44px}
+}

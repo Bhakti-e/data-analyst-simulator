@@ -22,6 +22,23 @@ const activeKey=()=>source?sourceKey(source):'practice:'+exerciseMode();
 const practiceKey=()=>$('day').textContent+':'+exerciseMode();
 const model=()=>source?.body??original.value;
 const state=$('daCodeStatus');
+// Foundation drafts, per working day and language, survive a reload.
+const draftKey='avighna-analyst-drafts-v1';
+let lastMode={};
+try{const saved=JSON.parse(localStorage.getItem(draftKey));for(const [k,v] of Object.entries(saved.code))if(typeof v==='string')practiceDrafts.set(k,v);lastMode={...saved.last};}catch{}
+const draftMode=()=>lastMode[$('day').textContent];
+function saveDrafts(){
+ try{localStorage.setItem(draftKey,JSON.stringify({code:Object.fromEntries(practiceDrafts),last:lastMode}));}
+ catch{message('This draft could not be saved in this browser. Copy it before you reload.');}
+}
+function rememberMode(){lastMode[$('day').textContent]=exerciseMode();saveDrafts();}
+// C11: an output that no longer matches the editor is labelled, not presented as current.
+const staleNote=el('p','From your previous run. Run again to check the current code.');
+staleNote.id='daCodeStale';staleNote.hidden=true;$('output').before(staleNote);
+let ranCode=null;
+const codeSignature=()=>(source?sourceKey(source):practiceKey())+'\n'+model();
+function markStale(){staleNote.hidden=ranCode===null||!$('output').textContent||ranCode===codeSignature();}
+const LIMIT_NOTE='Only the first 8,000 characters of this draft are saved. Shorten it before you leave or check it.';
 function langInfo(view,x){
  const line=view.state.doc.lineAt(view.state.selection.main.head);
  state.textContent='Ln '+line.number+', Col '+(view.state.selection.main.head-line.from+1)+' · UTF-8 · '+langs[x];
@@ -33,9 +50,13 @@ const editorState=(value,x)=>EditorState.create({doc:value,extensions:[
   if(update.docChanged&&!flushing){
     if(source){
      source={...source,body:update.state.doc.toString(),dirty:true};
-     if(source.careerCase)window.AvighnaCareerMonth?.setSqlDraft(source.careerCase.day,source.body);
+     if(source.careerCase){
+      if(window.AvighnaCareerMonth?.setSqlDraft(source.careerCase.day,source.body)===false)message(LIMIT_NOTE);
+      else if($('daCodeNotice').textContent===LIMIT_NOTE)message('');
+     }
     }
-    else {const body=update.state.doc.toString();practiceDrafts.set(practiceKey(),body);original.value=body;original.dispatchEvent(new Event('input',{bubbles:true}));}
+    else {const body=update.state.doc.toString();practiceDrafts.set(practiceKey(),body);original.value=body;original.dispatchEvent(new Event('input',{bubbles:true}));rememberMode();}
+    markStale();
   }
   langInfo(update.view,source?ext(source):exerciseMode());
  })]});
@@ -54,6 +75,7 @@ function refresh(){
   langInfo(view,x);const name=source?.name||(x==='py'?'analysis.py':'analysis.sql');$('daCodeFile').textContent=name;
   $('daCodeBreadcrumb').textContent=(source?.folder||'Sales Ledger')+' › '+name;
   if($('daRunCareerSql'))$('daRunCareerSql').hidden=!source?.careerCase;
+  markStale();
  }finally{flushing=false;}
 }
 const native=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
@@ -126,7 +148,9 @@ function stopCareer(){
 function runCareer(){
  if(!source?.careerCase||careerWorker)return;
  const file=source, output=$('output'), button=$('daRunCareerSql');
+ ranCode=codeSignature();
  $('daCodeOutput').hidden=false;$('daCodeTerminal').setAttribute('aria-expanded','true');output.textContent='Running the fictional case query…';
+ $('daCodeOutput').scrollIntoView({block:'nearest'});
  try{
   careerWorker=new Worker(new URL('./career-sql-worker.js?v=1',import.meta.url));
   button.disabled=true;
@@ -191,10 +215,26 @@ $('daCodeNew').onclick=()=>{
  form.onsubmit=e=>{e.preventDefault();const n=cleanName(name.value);if(!/\.(py|sql|txt|csv)$/i.test(n)){error.textContent='Use a .sql, .py, .csv, or .txt file name.';return;}d.close();activate({name:n,body:'',folder:'Documents',draftId:crypto.randomUUID()});};
 };
 $('daCodeOpen').onclick=chooseOpen;$('daCodeSave').onclick=save;$('daCodeSaveAs').onclick=saveAs;
-$('daCodePractice').onclick=()=>{if(leaveSource())enter();};
-for(const tab of [sql,py])tab.addEventListener('click',()=>{if(leaveSource())enter();});
+$('daCodePractice').onclick=()=>{
+ if(!leaveSource())return;
+ const last=draftMode();
+ if(last&&last!==exerciseMode())(last==='py'?py:sql).click();else enter();
+};
+for(const tab of [sql,py])tab.addEventListener('click',()=>{if(leaveSource()){enter();rememberMode();}});
 $('daCodeTerminal').onclick=()=>{const pane=$('daCodeOutput');pane.hidden=!pane.hidden;$('daCodeTerminal').setAttribute('aria-expanded',String(!pane.hidden));};
-$('run').addEventListener('click',()=>{enter();$('daCodeOutput').hidden=false;$('daCodeTerminal').setAttribute('aria-expanded','true');});
+$('run').addEventListener('click',()=>{enter();ranCode=codeSignature();markStale();$('daCodeOutput').hidden=false;$('daCodeTerminal').setAttribute('aria-expanded','true');});
+new MutationObserver(markStale).observe($('output'),{childList:true});
+document.addEventListener('avighna:foundation-reset',()=>{
+ practiceDrafts.clear();lastMode={};ranCode=null;
+ try{localStorage.removeItem(draftKey);}catch{}
+ refresh();markStale();
+});
+// "My reports" must show the reports, which sit inside the folded task brief.
+$('myReports').addEventListener('click',()=>{
+ $('daCodeBriefPane').open=true;$('savedReports').open=true;
+ $('savedReports').scrollIntoView({block:'start'});
+ $('savedReports').querySelector('summary').focus({preventScroll:true});
+});
 root.addEventListener('keydown',e=>{if(dialog?.open||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
  if(['s','o','n'].includes(k)){e.preventDefault();e.stopPropagation();if(k==='s'){e.shiftKey?saveAs():save();}if(k==='o')chooseOpen();if(k==='n')$('daCodeNew').click();}
 },true);
@@ -209,10 +249,13 @@ function mailSave(a){
  const file={id:crypto.randomUUID(),name,folder,body:a.body,kind:'code',trashed:false};
  return persist([...files,file])?name:null;
 }
-window.AvighnaAnalystCode={list:available,action,openLedger,openCsv,openCaseSql,mailFiles:()=>available().filter(f=>['csv','sql'].includes(ext(f))).map(f=>({...f,kind:ext(f)})),mailSave};
+window.AvighnaAnalystCode={draftMode,list:available,action,openLedger,openCsv,openCaseSql,mailFiles:()=>available().filter(f=>['csv','sql'].includes(ext(f))).map(f=>({...f,kind:ext(f)})),mailSave};
 function desktop(){
  const host=$('daCodeDesktop');host.replaceChildren();
  for(const f of available().filter(f=>f.folder==='Desktop'))host.append(window.AVFileShelf.wrap(action(f),true,true));
  host.hidden=!host.childElementCount;
 }
-document.addEventListener('avighna:analyst-code-files',()=>{desktop();tree();});desktop();tree();refresh();
+document.addEventListener('avighna:analyst-code-files',()=>{desktop();tree();});desktop();tree();
+if(matchMedia('(max-width:700px)').matches)root.querySelector('.dv-activity [data-dv-action="explorer"]').click();
+if(practiceDrafts.has(practiceKey()))original.value=practiceDrafts.get(practiceKey());
+refresh();

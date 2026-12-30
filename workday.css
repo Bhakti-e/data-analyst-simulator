@@ -24,7 +24,7 @@
 .av-shift-list{display:grid!important;gap:8px;padding:14px!important;background:#e4eeea!important;align-content:start;margin:0!important;min-width:0;position:sticky;top:79px;max-height:calc(100dvh - 135px);overflow:auto}
 .av-shift-list .av-shift-task{width:100%!important;text-align:left!important;display:grid;gap:4px;padding:10px!important;background:#f9fcfb!important;color:#25454a!important;border-color:#c4d8d1!important;border-radius:10px!important}
 .av-shift-task small{font:600 11px system-ui!important;color:#52686b!important}.av-shift-task strong{font-size:14px;line-height:1.35}.av-shift-task[aria-current="true"]{outline:2px solid #24756b;background:#d4f0e5!important}
-.av-shift-state{font-size:11px;font-weight:650;color:#4e6666}.av-shift-state[data-state="Verified"]{color:#14764a}.av-shift-state[data-state="Overdue"],.av-shift-state[data-state="Late · verified"]{color:#aa4426}
+.av-shift-state{font-size:11px;font-weight:650;color:#4e6666}.av-shift-state[data-state="Verified"],.av-shift-state[data-state="Complete"]{color:#14764a}.av-shift-state[data-state="Overdue"],.av-shift-state[data-state="Late · verified"],.av-shift-state[data-state="Late · complete"]{color:#aa4426}
 .av-shift-detail{min-width:0;padding:17px 20px 24px;display:grid;gap:10px;align-content:start}
 .av-shift-meta{font-size:12px;color:#52696a!important}.av-shift-timeleft{font-size:13px;font-weight:650;color:#287169!important}.av-shift-brief{padding:12px 14px;background:#fff;border-left:3px solid #3d9c8c;border-radius:0 8px 8px 0}
 .av-shift-source,.av-shift-log{padding:10px 12px;border:1px solid #c3d7d0;border-radius:9px;background:#f9fcfb}.av-shift-source summary,.av-shift-log summary{cursor:pointer;font-weight:650}
@@ -35,6 +35,7 @@
 .av-shift-dialog textarea,.av-shift-dialog input,.av-shift-dialog select{width:100%!important;min-width:0!important;max-width:100%!important;color:#142f36!important;background:#f7faf9!important;border:1px solid #9bb9b1!important;border-radius:7px!important;padding:9px!important;font:14px/1.45 system-ui!important;outline-offset:2px;resize:vertical;margin:0!important;min-height:40px}
 .av-shift-dialog textarea.av-shift-code{font:13px/1.5 ui-monospace,Consolas,monospace!important}
 .av-shift-feedback{color:#465e62!important;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.av-shift-feedback:empty{display:none}
+.av-shift-dialog .av-shift-paused{font-weight:650;color:#79501e}
 .av-shift-interrupt,.av-shift-incident{background:#fff0cf;border:1px solid #d8a357;border-radius:10px;padding:13px;display:grid;gap:8px;color:#583b16}.av-shift-incident{background:#fae6df;border-color:#d47c66;color:#662d22}.av-shift-interrupt small{color:#76552a}
 .av-shift-alert{background:#fff1d6;padding:9px 13px;color:#79501e!important;border-radius:8px;margin:8px 14px!important}.av-shift-success{background:#d7efdc;padding:10px 12px;border-radius:8px;color:#1d6a3e!important;font-weight:650}.av-shift-log p{font-size:12px;margin:4px 0!important}
 @media(max-width:650px){
@@ -48,3 +49,11 @@
 /* Override global editor sizing without affecting other applications. */
 .av-shift-dialog textarea{height:auto!important;min-height:88px!important}
 .av-shift-dialog textarea.av-shift-code{min-height:112px!important}
+/* Alerts stay with the sticky header; jumps land below it. */
+.av-shift-head .av-shift-new{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0!important}
+.av-shift-dialog .av-shift-detail :is(.av-shift-meta,.av-shift-interrupt,.av-shift-incident){scroll-margin-top:160px}
+@media(max-width:650px){
+ .av-shift-head:has(.av-shift-new:not([hidden])){position:sticky}
+ .av-shift-dialog .av-shift-detail :is(.av-shift-meta,.av-shift-interrupt,.av-shift-incident){scroll-margin-top:12px}
+ .av-shift-dialog:has(.av-shift-new:not([hidden])) .av-shift-detail :is(.av-shift-meta,.av-shift-interrupt,.av-shift-incident){scroll-margin-top:190px}
+}

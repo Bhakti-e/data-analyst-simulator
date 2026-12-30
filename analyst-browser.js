@@ -3,17 +3,17 @@
   const panel=document.querySelector('#app-browser');
   if(!panel)return;
   const catalog=[
-    {title:'ChatGPT · Simulation',terms:['chatgpt','chat gpt','gpt','work coach','analytics coach'],summary:'Ask the local analyst coach about your current work. Scripted replies only, not an OpenAI service.',coach:true},
-    {title:'Power BI practice · simulation',terms:['power bi','powerbi','dashboard','dashboard studio','charts','visualization','visualisation','reporting'],summary:'Build and filter charts with practice data or pasted CSV in Dashboard Studio.',body:'Choose a data source, group rows by a category, then select a measure to compare. Check the resulting bar chart against the source rows before using it as evidence.',app:'reporting',label:'Open Power BI practice'},
-    {title:'Power BI download · unavailable here',terms:['power bi','powerbi','software downloads','install powerbi','install power bi'],summary:'This training browser cannot download or install real software. Use the built-in practice instead.',body:'No software is installed on your device. The practice app opens from this workstation and lets you build charts, apply filters and explore sample data.',app:'reporting',label:'Open Power BI practice'},
-    {title:'VS Code practice · SQL and Python',terms:['sql','python','vs code','code editor','query','duplicate rows','data cleaning','pandas','refunds'],summary:'Find the code editor and learn how the workspace checks results.',body:'Open your assigned dataset. Run a small query first to understand the table and then compare a normal run with a check on changed input. Keep evidence for your handoff.',app:'analysis',label:'Open SQL / Python practice'},
+    {title:'Practice Assistant',terms:['practice assistant','assistant','chatgpt','chat gpt','gpt','work coach','analytics coach'],summary:'Ask the local analyst coach about your current work. Scripted replies only, not an AI service.',coach:true},
+    {title:'Dashboard Studio practice',guide:true,terms:['power bi','powerbi','dashboard','dashboard studio','charts','visualization','visualisation','reporting'],summary:'Build and filter charts with practice data or pasted CSV in Dashboard Studio, which is similar to Power BI.',body:'Choose a data source, group rows by a category, then select a measure to compare. Check the resulting bar chart against the source rows before using it as evidence.',app:'reporting',label:'Open Dashboard Studio'},
+    {title:'Software downloads · unavailable here',terms:['power bi','powerbi','software downloads','install powerbi','install power bi'],summary:'This training browser cannot download or install real software. Use the built-in practice instead.',body:'No software is installed on your device. The practice app opens from this workstation and lets you build charts, apply filters and explore sample data.',app:'reporting',label:'Open Dashboard Studio'},
+    {title:'Code Editor · SQL and Python',terms:['sql','python','vs code','code editor','query','duplicate rows','data cleaning','pandas','refunds'],summary:'Find the code editor and learn how the workspace checks results.',body:'Open your assigned dataset. Run a small query first to understand the table and then compare a normal run with a check on changed input. Keep evidence for your handoff.',app:'analysis',label:'Open SQL / Python practice'},
     {title:'Refunds spreadsheet',terms:['excel','spreadsheet','sheets','workbook','formula','csv'],summary:'Edit cells, use practice formulas and compare results in Sheets.',body:'Select a cell to edit its contents in the formula bar. This training workbook supports cell references, basic arithmetic and common aggregates such as SUM and AVERAGE.',app:'sheets',label:'Open Sheets'},
-    {title:'Analyst presentation guide',terms:['powerpoint','power point','presentation','slides','slide','briefing'],summary:'Prepare a deck when you need to present findings to a group.',body:'Choose a layout and state your finding clearly. Use the result you verified in your workbook, then explain what action you recommend and why.',app:'slides',label:'Open PowerPoint practice'},
-    {title:'Word practice · analyst reports',terms:['word','docx','word processor','memo','write a report'],summary:'Draft and save a local .docx report in the simulated Word app.',body:'State the question, summarize the result and record the decision or next step. In File, choose Save As to name the report inside this game.',app:'docs',label:'Open Word practice'},
+    {title:'Analyst presentation guide',terms:['powerpoint','power point','presentation','slides','slide','briefing'],summary:'Prepare a deck when you need to present findings to a group.',body:'Choose a layout and state your finding clearly. Use the result you verified in your workbook, then explain what action you recommend and why.',app:'slides',label:'Open Slides practice'},
+    {title:'Documents practice · analyst reports',terms:['word','docx','word processor','memo','write a report'],summary:'Draft and save a local .docx report in the Documents app.',body:'State the question, summarize the result and record the decision or next step. In File, choose Save As to name the report inside this game.',app:'docs',label:'Open Documents practice'},
     {title:'Mail practice · analyst handoff',terms:['mail','email','handoff','attachment','attach','inbox','send to vikram'],summary:'Attach a saved work file to simulated Mail and send it to a fictional colleague.',body:'Open Mail, write a subject and a brief explanation, then use the paperclip to browse in-game files. Check Sent for your message or Inbox for reviewer feedback.',app:'mail',label:'Open Mail practice'},
     {title:'File Explorer · training files',terms:['file explorer','downloads','documents','dataset location','datasets'],summary:'Browse this game’s training and saved files.',body:'Open Downloads for summaries saved by Dashboard Studio, or Work files for the ledger and assignment materials. This does not access your device folders.',app:'files',label:'Open File Explorer'}
   ];
-  const topics=[['ChatGPT · Simulation','ChatGPT'],['Power BI practice','Power BI'],['Power BI download','Download Power BI'],['Build a chart','How do I build a chart?'],['Run a SQL query','How do I run a SQL query?']];
+  const topics=[['Practice Assistant','practice assistant'],['Dashboard practice','dashboard'],['Software downloads','software downloads'],['Build a chart','How do I build a chart?'],['Run a SQL query','How do I run a SQL query?']];
   panel.innerHTML=`<div class="dab-tabbar"><div class="dab-tabs" aria-label="Browser tabs"></div><button type="button" class="dab-newtab" aria-label="New tab">＋</button></div>
     <div class="dab-toolbar"><button type="button" class="dab-back" aria-label="Back">‹</button><button type="button" class="dab-next" aria-label="Forward">›</button><button type="button" class="dab-home" aria-label="Browser home">⌂</button>
     <form class="dab-address"><label class="dab-sr" for="daBrowserAddress">Address and search bar</label><input id="daBrowserAddress" type="search" maxlength="240" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search training resources or enter an address"><button type="submit" aria-label="Search from address bar">↵</button></form><span class="dab-badge">Training browser</span></div>
@@ -38,25 +38,13 @@
   }
   function launch(item){ const app=document.querySelector('[data-launch="'+item.app+'"]');if(app)app.click(); }
 
-  const quotaKey='avighna-da-work-coach-limit-v1', limit=5;
-  let quota={day:'',count:0};
-  const today=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');};
-  function useQuota() {
-    const day=today();
-    if(quota.day!==day)quota={day,count:0};
-    try{
-      const saved=JSON.parse(localStorage.getItem(quotaKey));
-      if(saved?.day===day&&Number.isInteger(saved.count)&&saved.count>=0)quota.count=Math.min(limit,Math.max(quota.count,saved.count));
-    }catch{}
-    return quota;
-  }
   function answer(q) {
     const prompts=[
       [/sql|duplicate|group by|join|query|select|dataset/i,'Start in SQL / Python. In Files, check the dataset’s columns. If you are checking duplicates, group by the order ID and view the counts first. Next, use those counts to explain the difference between repeated IDs and extra rows.'],
       [/spreadsheet|excel|sheets|formula|cell|csv/i,'Open Sheets and put your raw values in separate columns. Test your formula against a small range you can total manually, then expand the range. Double-check that your column headers are outside an AVERAGE or SUM range when you report the result.'],
-      [/power\s*bi|dashboard|chart|visuali[sz]|\bbi\b/i,'In Power BI practice (Dashboard Studio), put the category you want to compare in Group by and select the measure under Value. Set one filter, then check that the resulting chart matches the data rows.'],
+      [/power\s*bi|dashboard|chart|visuali[sz]|\bbi\b/i,'In Dashboard Studio, put the category you want to compare in Group by and select the measure under Value. Set one filter, then check that the resulting chart matches the data rows.'],
       [/python|pandas|script|data frame|dataframe/i,'In SQL / Python, select the Python tab and check the input columns first. Make one small check at a time and inspect the output before combining your results. Compare your result before and after applying a filter.'],
-      [/slide|presentation|handoff|email|mail|review|recommend|report|feedback/i,'For Day 1, open Mail and choose Audit handoff. State your SQL result and recommend how to verify the repeated IDs. A Word note or SQL file is optional. Check the Inbox for feedback.'],
+      [/slide|presentation|handoff|email|mail|review|recommend|report|feedback/i,'For Day 1, open Mail and choose Audit handoff. State your SQL result, say it comes from repeated order IDs, and choose what should happen next. Vikram checks the count and the choice; you check your own wording before it is sent. A document note or SQL file is optional. Check the Inbox for feedback.'],
       [/assignment|mission|next step|first|lost|stuck|what (?:do|should) i do|where .*start|refund|analys[ite]/i,'Open Work Dashboard first and identify what your reviewer needs at the end of this shift. Then use Files to locate the source or ask Vikram in the office for a hint on your active assignment.']
     ];
     return prompts.find(p=>p[0].test(q))?.[1]||null;
@@ -68,31 +56,26 @@
     const submit=node('button','Send');submit.type='submit';
     const area=node('section');area.className='dab-coach';
     const turns=node('div');turns.className='dab-coach-turns';turns.setAttribute('role','log');turns.setAttribute('aria-live','polite');
-    const status=node('p');status.className='dab-coach-quota';status.setAttribute('role','status');
     function add(name, message){
       const turn=node('article');turn.className=name==='You'?'dab-coach-user':'dab-coach-local';
       turn.append(node('strong',name),node('p',message));turns.append(turn);
     }
-    function meter(){const remaining=limit-useQuota().count;status.textContent=remaining?remaining+' of '+limit+' guided replies left today':'Daily free practice limit reached. Come back tomorrow; paid access isn’t available in this playtest.';submit.disabled=!remaining;prompt.disabled=!remaining;}
-    add('ChatGPT · Simulation','I can guide you through analyst work in this simulator. Ask about SQL, Sheets, charts, or your handoff. I won’t do the assignment for you.');
+    add('Practice Assistant','I can guide you through analyst work in this simulator. Ask about SQL, Sheets, charts, or your handoff. I won’t do the assignment for you.');
     cur.turns.forEach(t=>add(...t));
     form.onsubmit=e=>{
       e.preventDefault();
       const message=prompt.value.trim();
-      const current=useQuota();
-      if(!message||current.count>=limit){meter();return;}
-      const response=answer(message);
-      if(response){current.count++;try{localStorage.setItem(quotaKey,JSON.stringify(current));}catch{}}
-      const reply=response||'I only cover analyst work inside this simulator. Ask about SQL, Sheets, Power BI practice, Python, or a work handoff.';
-      for(const turn of [['You',message],['ChatGPT · Simulation',reply]]){cur.turns.push(turn);add(...turn);}
+      if(!message)return;
+      const reply=answer(message)||'I only cover analyst work inside this simulator. Ask about SQL, Sheets, Dashboard Studio, Python, or a work handoff.';
+      for(const turn of [['You',message],['Practice Assistant',reply]]){cur.turns.push(turn);add(...turn);}
       if(cur.turns.length>28){cur.turns.splice(0,2);turns.removeChild(turns.children[1]);turns.removeChild(turns.children[1]);}
-      prompt.value='';meter();
+      prompt.value='';
       turns.scrollTop=turns.scrollHeight;
-      if(!prompt.disabled)prompt.focus();
+      prompt.focus();
     };
     form.append(prompt,submit);
-    area.append(node('h2','ChatGPT · Simulation'),node('p','Scripted Analyst practice, not OpenAI’s ChatGPT service. This conversation stays in this tab and clears when you close it or reload.'),status,turns,form);
-    meter();body.append(area);
+    area.append(node('h2','Practice Assistant'),node('p','Scripted analyst practice. Replies come from rules in this page, not an AI service. This conversation stays in this tab and clears when you close it or reload.'),turns,form);
+    body.append(area);
     turns.scrollTop=turns.scrollHeight;
   }
   function render(){
@@ -134,8 +117,8 @@
       body.append(main);
     }else{
       const section=node('div');section.className='dab-results';
-      const found=matching(current.q);section.append(node('h2','Search results'),node('p',found.length?found.length+(found.length===1?' in-game result':' in-game results')+' for “'+current.q+'”':'No local results for “'+current.q+'”. Try Power BI, SQL, Excel or Slides.'));
-      if(found[0]?.title==='Power BI practice · simulation'){const quick=node('section');quick.className='dab-guide';quick.append(node('strong','Quick guide · Power BI practice'),node('p','Pick a practice dataset, group values by one column, then compare the chart to the rows before writing your finding.'),button('Open Power BI practice',()=>launch(found[0]),'dab-open'));section.append(quick);}
+      const found=matching(current.q);section.append(node('h2','Search results'),node('p',found.length?found.length+(found.length===1?' in-game result':' in-game results')+' for “'+current.q+'”':'No local results for “'+current.q+'”. Try dashboard, SQL, spreadsheet or slides.'));
+      if(found[0]?.guide){const quick=node('section');quick.className='dab-guide';quick.append(node('strong','Quick guide · Dashboard Studio'),node('p','Pick a practice dataset, group values by one column, then compare the chart to the rows before writing your finding.'),button('Open Dashboard Studio',()=>launch(found[0]),'dab-open'));section.append(quick);}
       for(const item of found){
         const card=node('article');
         card.append(node('small','AVIGHNA TRAINING RESOURCE'),button(item.title,()=>push(item.coach?{kind:'coach',q:current.q,title:item.title,turns:[]}:{kind:'article',q:current.q,item,title:item.title}),'dab-result-link'),node('p',item.summary));

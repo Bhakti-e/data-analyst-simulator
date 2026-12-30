@@ -1,0 +1,18 @@
+/* Self-review panel, shared by career cases and the workday. !important beats the host panels' input rules. */
+.note-review{min-width:0;margin:10px 0 0;padding:14px;border:2px solid #3d8c80;border-radius:10px;background:#f4faf8;color:#163038;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;overflow-wrap:anywhere}
+.note-review:focus{outline:3px solid #ffd57b;outline-offset:2px}
+.note-review h4,.note-review h5,.note-review p{margin:0;color:inherit}
+.note-review h4{font-size:16px}.note-review h5{font-size:13px}
+.note-review fieldset{min-width:0;margin:0;padding:8px;border:1px solid #b7cdc6;border-radius:8px;display:grid;gap:6px}
+.note-review legend{font-weight:700}
+.note-review label.note-review-item{display:flex;gap:10px;align-items:flex-start;margin:0;padding:6px 4px;min-height:40px;font-weight:400;cursor:pointer}
+.note-review input[type=checkbox]{flex:0 0 auto;width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;margin:1px 0 0!important;padding:0!important;accent-color:#217366}
+.note-review .note-review-item>span{flex:1;min-width:0}
+.note-review .note-review-hint{display:block;margin:2px 0 0;font-size:12px;color:#4a6268}
+.note-review-status{font-size:12px;color:#40605a!important}
+.note-review-warnings{padding:10px 12px;border:1px solid #d8a357;border-radius:8px;background:#fff0cf;color:#583b16}
+.note-review-warnings ul{margin:6px 0 0;padding-left:18px}
+.note-review-model{padding:10px 12px;border-left:3px solid #3d9c8c;border-radius:0 8px 8px 0;background:#fff}
+.note-review-model p{margin-top:5px}
+.note-review-actions{display:flex;flex-wrap:wrap;gap:8px}
+.note-review-blocked{font-size:13px;font-weight:650;color:#79501e!important}

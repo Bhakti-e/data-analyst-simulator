@@ -23,6 +23,14 @@
 #simMailForm input:not([type=checkbox]),#simMailForm select,#simMailForm textarea{display:block;min-width:0;width:100%;margin:0;border:0!important;border-radius:0!important;background:#fff!important;color:#1e2d46!important;box-shadow:none!important;font:16px/1.4 system-ui,sans-serif;padding:.5rem;box-sizing:border-box}
 #simMailForm textarea{min-height:165px;resize:vertical}
 #simMailAuditHint,#reviewStatus{font-size:.77rem;color:#27436f;margin:.3rem 0}
+#simMailAuditHint ul{margin:.25rem 0;padding-left:1.1rem}
+#simMailNext{min-width:0;margin:.4rem 0;padding:.3rem .6rem;border:1px solid #c5d4ea;border-radius:8px}
+#simMailNext legend{font:700 .83rem/1.4 system-ui,sans-serif;color:#233b63;padding:0 .25rem}
+#simMailForm #simMailNext label{align-items:flex-start;gap:.55rem;border:0;padding:.3rem 0;min-height:32px;overflow-wrap:anywhere;cursor:pointer}
+#simMailForm #simMailNext input{flex:0 0 auto;display:inline-block;width:18px!important;height:18px!important;min-height:0;margin:1px 0 0!important;padding:0;accent-color:#225cae}
+#simMailNext span{flex:1;min-width:0}
+#simMailReview:not(:empty){padding:0 .75rem .75rem;font-size:.83rem}
+#simMailReview .note-review{scroll-margin-top:52px}
 .sim-mail-chips,.sim-mail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.48rem 0}.sim-mail-chips span{max-width:100%;box-sizing:border-box;display:inline-flex;gap:.4rem;align-items:center;padding:0 .3rem 0 .45rem;overflow-wrap:anywhere;background:#e9f1ff;border-radius:16px;color:#1e4380;font-size:.76rem}
 #app-mail .sim-mail-chips button{min-height:31px;background:none;border-radius:15px;padding:.15rem .45rem;font-size:1rem}
 #app-mail #simMailSend{border-radius:18px;padding-inline:1.15rem;background:#225cae;color:#fff}#app-mail #simMailDiscard{margin-left:auto;color:#85273a;background:#f9e9ec}
@@ -32,6 +40,8 @@
 #app-mail .sim-mail-picker-nav button[aria-current=page]{background:#cfe2ff}.sim-mail-picker-content label{display:flex;gap:6px;align-items:center;padding:.35rem;margin:0;color:#1f365b;font-size:.8rem}.sim-mail-picker-content strong{overflow-wrap:anywhere;min-width:0}.sim-mail-picker input[type=checkbox]{width:17px!important;height:17px!important;margin:0!important;accent-color:#2c65b6}.sim-mail-picker-content small{font-size:.7rem;font-weight:400;color:#54637c}
 .sim-mail-picker-footer span,#simMailPickerStatus{font-size:.75rem}#simMailPickerStatus{margin:.2rem .65rem;color:#85273a}
 #app-mail .sim-mail-preview{padding:.7rem;box-sizing:border-box}.sim-mail-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fd;color:#20344f;padding:.5rem}.sim-mail-preview td{color:#243553}.sim-mail-preview article{padding:.55rem;background:#eaf1fd}.sim-mail-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app-mail .sim-mail-row.sim-mail-unread{border-left:4px solid #225cae;font-weight:800;background:#f3f8ff}.sim-mail-new,.sim-mail-count{display:inline-block;border-radius:9px;background:#225cae;color:#fff;font:700 .68rem/1.5 system-ui,sans-serif;padding:0 .4rem;white-space:nowrap}
+#simMailFeedback button{margin-left:.35rem}
 @media(max-width:610px){
  .sim-mail-layout{grid-template-columns:minmax(0,1fr)}.sim-mail-sidebar{flex-direction:row;flex-wrap:wrap;min-height:0;border-right:0;border-bottom:1px solid #dce4f0;padding:.45rem}
  #app-mail .sim-mail-sidebar button{min-height:42px}#app-mail #simMailNew{margin:0}.sim-mail-top{padding:.55rem .65rem}.sim-mail-main{padding:.55rem}

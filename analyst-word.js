@@ -3,7 +3,7 @@ window.AvighnaAnalystWord=(()=>{
  const q=id=>document.getElementById(id), panel=q('app-docs'), key='avighna-da-word-';
  const get=k=>{try{return localStorage.getItem(key+k)||''}catch{return ''}};
  function set(k,v){try{localStorage.setItem(key+k,v);return true}catch{return false}}
- const folders=['Desktop','Documents','Downloads'], types={docx:'Word document'};
+ const folders=['Desktop','Documents','Downloads'], types={docx:'Document'};
  const knownName=v=>String(v||'').trim().replace(/\.docx$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,85);
  const filename=(v,fallback)=>knownName(v)||fallback;
  const fileLabel=f=>f.name+'.docx';
@@ -21,10 +21,10 @@ window.AvighnaAnalystWord=(()=>{
  function fileList(el,folder,choose){
   el.replaceChildren();const entries=allFolderItems(folder);
   if(!entries.length){const empty=document.createElement('p');empty.textContent='This in-game folder is empty.';el.append(empty);return;}
-  for(const f of entries){const b=document.createElement('button'), name=document.createElement('span'),type=document.createElement('small');b.type='button';name.textContent=f.externalType?f.name:fileLabel(f);type.textContent=f.format==='docx'?'Word document':f.format==='txt'?'Text document':'Excel workbook';b.append(name,type);b.disabled=!!f.externalType;b.onclick=()=>choose(f);el.append(b);}
+  for(const f of entries){const b=document.createElement('button'), name=document.createElement('span'),type=document.createElement('small');b.type='button';name.textContent=f.externalType?f.name:fileLabel(f);type.textContent=f.format==='docx'?'Document':f.format==='txt'?'Text document':'Workbook';b.append(name,type);b.disabled=!!f.externalType;b.onclick=()=>choose(f);el.append(b);}
  }
  function fileButton(f){
-  const b=document.createElement('button'),icon=document.createElement('i'),label=document.createElement('span');b.type='button';b.className='da-word-file';icon.className='da-word-file-icon';icon.textContent='W';icon.setAttribute('aria-hidden','true');label.textContent=fileLabel(f);b.dataset.fileName=fileLabel(f);b.dataset.folder=f.folder;
+  const b=document.createElement('button'),icon=document.createElement('i'),label=document.createElement('span');b.type='button';b.className='da-word-file';icon.className='da-word-file-icon';icon.innerHTML='<svg viewBox="0 0 16 16" width="80%" height="80%" aria-hidden="true" focusable="false"><path d="M4 4.5h8M4 8h8M4 11.5h5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';icon.setAttribute('aria-hidden','true');label.textContent=fileLabel(f);b.dataset.fileName=fileLabel(f);b.dataset.folder=f.folder;
   b.append(icon,label);b.onclick=()=>{document.querySelector('[data-launch="docs"]').click();virtualOpen(f);};window.AVFileShelf.source(b,'word', {...f,name:fileLabel(f)});return b;
  }
  function filesUI(){const desk=q('daWordDesktop'),list=q('daWordExplorer'),files=virtualFiles();desk.replaceChildren(...files.filter(f=>f.folder==='Desktop').map(f=>window.AVFileShelf.wrap(fileButton(f))));desk.hidden=!desk.children.length;list.replaceChildren(...files.map(fileButton));}
@@ -270,7 +270,7 @@ window.AvighnaAnalystWord=(()=>{
     q('devWriterRecent').setAttribute('aria-pressed',String(view==='recent'));q('devWriterDownloadCopy').setAttribute('aria-pressed',String(view==='export'));
     const list=q('devWriterRecentList');list.replaceChildren();
     for(const file of virtualFiles()){const b=document.createElement('button');b.type='button';b.textContent=fileLabel(file);b.onclick=()=>virtualOpen(file);list.append(b);}
-    if(!list.children.length)list.textContent='No saved Word files. Use Save As to create an in-game .docx.';
+    if(!list.children.length)list.textContent='No saved documents. Use Save As to create an in-game .docx.';
   }
   const debounce=()=>{clearTimeout(timer);count();updateState();timer=setTimeout(persist,250);};
   for(const target of [title,edit]){target.addEventListener('input',debounce);target.addEventListener('blur',persist);}
@@ -342,7 +342,7 @@ window.AvighnaAnalystWord=(()=>{
  function mailFiles(){return virtualFiles().map(f=>({kind:'docx',id:f.id,name:fileLabel(f),folder:f.folder,body:clean(f.body),plain:f.plain||'',margin:f.margin,paper:f.paper}));}
  function mailSave(a){
   if(a?.kind!=='docx'||typeof a.body!=='string')return null;
-  const title=knownName(a.name)||'Word attachment';let name=title,n=2;
+  const title=knownName(a.name)||'Document attachment';let name=title,n=2;
   while(virtualFiles().some(f=>f.folder==='Downloads'&&f.name.toLowerCase()===name.toLowerCase()))name=title+' ('+(n++)+')';
   const file={id:crypto.randomUUID(),name,format:'docx',folder:'Downloads',body:clean(a.body),plain:String(a.plain||'').slice(0,150000),margin:a.margin,paper:a.paper};
   if(!writeVirtual(file))return null;filesUI();return fileLabel(file);

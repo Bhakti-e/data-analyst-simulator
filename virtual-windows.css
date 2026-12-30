@@ -5,7 +5,7 @@
 #desk nav #daMinimize[hidden],#desk nav #daCloseApp[hidden]{display:none!important}
 #daRunningApps{display:flex;gap:.3rem;max-width:45%;overflow:auto;min-width:0;scrollbar-width:thin}
 #daRunningApps:empty{display:none}
-#workstationHome #daRunningApps button{font-size:.72rem;white-space:nowrap;background:#3a5670;border:1px solid #7793a966}
+#workstationHome #daRunningApps button{font-size:.72rem;white-space:nowrap;color:#f4fbff;background:#3a5670;border:1px solid #7793a966}
 #daDesktopActions{display:flex;align-items:center;gap:.65rem;font-size:.78rem;margin-bottom:10px;min-height:35px}
 #daDesktopActions button{font-size:.75rem;min-height:33px;margin:0}
 .da-file-select{position:relative;min-width:0}

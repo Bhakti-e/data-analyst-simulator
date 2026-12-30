@@ -392,7 +392,7 @@
   }
   function fileButton(file,subtitle){
     const b=el('button');b.type='button';b.className='xl-file';b.dataset.fileName=file.name;b.dataset.folder=file.folder;
-    const icon=el('i','X');icon.className='xl-file-icon';icon.setAttribute('aria-hidden','true');
+    const icon=el('i');icon.innerHTML='<svg viewBox="0 0 16 16" width="80%" height="80%" aria-hidden="true" focusable="false"><path d="M2.5 3h11v10h-11zM2.5 8h11M8 3v10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';icon.className='xl-file-icon';icon.setAttribute('aria-hidden','true');
     b.append(icon,el('span',file.name));if(subtitle)b.append(el('small',file.folder));b.onclick=()=>openSaved(file);window.AVFileShelf.source(b,'workbooks',file);return b;
   }
   function filesUI(){

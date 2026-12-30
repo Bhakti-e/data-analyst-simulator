@@ -1,0 +1,49 @@
+/* Next step strip */
+.da-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-sizing:border-box;padding:8px 12px;background:#17394a;border:1px solid #6fae9f;color:#edf8f7;text-align:left}
+.da-next[hidden],.da-next [hidden],#workstationHome:not([hidden])~#daNextApp{display:none!important}
+.da-next .da-next-text{flex:1 1 220px;min-width:0;margin:0;font:600 .85rem/1.35 system-ui,sans-serif;text-shadow:none}
+.da-next button{margin:0;min-height:40px;padding:6px 12px;font:650 .8rem/1.2 system-ui,sans-serif;border-radius:6px}
+.da-next .da-next-hide,.da-next .da-next-show{background:transparent;color:#d4e9ef;border:1px solid #6f93a3}
+#daNextDesk{flex:none;max-width:760px;width:100%;border-radius:9px;margin:0 0 10px}
+#daNextApp{border-width:0 0 1px}
+#workstationHome #daNextDesk.da-next-closed,.da-next.da-next-closed{background:transparent;border:0;padding:4px 0;width:auto;align-self:flex-start}
+#daNextApp.da-next-closed{padding:4px 12px}
+@media(max-width:520px){.da-next .da-next-text{flex-basis:100%}}
+
+/* Fewer apps during the foundation */
+#workstationHome .desktop-apps button[data-da-tucked]{display:none}
+#workstationHome #daAllApps{align-self:flex-start;flex:none;min-height:40px;margin:0 0 12px;padding:6px 12px;background:#203e50;color:#edf5fa;border:1px solid #5d8194;font:600 .8rem/1.2 system-ui,sans-serif}
+#workstationHome #daAllApps[hidden]{display:none}
+
+/* One path in the briefing panel */
+#daPath{list-style:decimal;margin:10px 0;padding:0 0 0 20px;font-size:12px;line-height:1.35;color:#b9cbd8}
+#daPath li{margin:3px 0}
+#daPath strong{display:block;color:#e3edf7;font-weight:600}
+#daPath li[aria-current=step] strong,#daPath li[aria-current=step] span{color:#a7f4df}
+#brief.collapsed #daPath{display:none}
+@media(min-width:801px){#brief{max-height:calc(100dvh - 104px);overflow:auto}}
+.av-shift-entry.da-later{background:#263b4e!important;color:#e3edf7!important;border-color:#42576a!important;font-weight:500}
+.da-later-label{display:block;font-size:11px;font-weight:400;color:#b9cbd8}
+.da-later-label[hidden]{display:none}
+
+/* Conversation */
+#coachDialogue{white-space:pre-line}
+#coachGo[hidden]{display:none}
+
+/* Run results */
+#daCodeOutput pre#output:has(.da-result){max-height:min(60vh,440px)}
+.da-result{white-space:normal;font-family:system-ui,sans-serif;font-size:13px}
+.da-result p{margin:0 0 6px;overflow-wrap:anywhere}
+.da-verdict{font-size:15px;font-weight:700;color:#ffd57b}
+.da-result[data-pass=true] .da-verdict{color:#9cf1d4}
+.da-error{color:#c9d6e2;font-family:Consolas,ui-monospace,monospace;font-size:12px}
+.da-table{overflow:auto;max-width:100%;margin:6px 0}
+.da-table table{width:auto;min-width:min(100%,240px)}
+.da-result summary{cursor:pointer;min-height:28px}
+.da-raw{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 Consolas,ui-monospace,monospace;padding:6px 0}
+.da-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Unread mail cue on the desktop icon */
+#workstationHome .desktop-apps button[data-launch=mail]{position:relative}
+.da-mail-badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;background:#c5303f;color:#fff;font:700 11px/18px system-ui,sans-serif;text-shadow:none;text-align:center}
+.da-mail-badge[hidden]{display:none}

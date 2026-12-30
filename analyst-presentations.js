@@ -158,7 +158,7 @@ window.AvighnaAnalystSlides=(()=>{
  }
  function fileButton(file,sub=false){
   const b=button('',()=>openSaved(file));b.className='da-ppt-file';b.dataset.fileName=file.name+'.pptx';b.dataset.folder=file.folder;
-  const icon=el('i','P');icon.className='dap-file-icon';icon.setAttribute('aria-hidden','true');
+  const icon=el('i');icon.innerHTML='<svg viewBox="0 0 16 16" width="80%" height="80%" aria-hidden="true" focusable="false"><path d="M2.5 3h11v7.5h-11zM8 10.5v3M5 13.5h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';icon.className='dap-file-icon';icon.setAttribute('aria-hidden','true');
   b.append(icon,el('span',b.dataset.fileName));if(sub)b.append(el('small',file.folder));
   window.AVFileShelf.source(b,'presentations',{id:file.id,name:b.dataset.fileName});return b;
  }
@@ -193,7 +193,7 @@ window.AvighnaAnalystSlides=(()=>{
  form.onsubmit=e=>{e.preventDefault();if(write($('dapFolder').value,$('dapFilename').value))dialog.close();};
  $('dapNewDeck').onclick=()=>{storage();session='draft-'+id();deck={title:'Untitled presentation',slides:[makeSlide()]};index=0;dialog.close();render();storage();};
  $('slideExport').onclick=()=>{
-  if(!window.AvighnaPptx){status('PowerPoint export is unavailable. Your in-game file is unchanged.');return;}
+  if(!window.AvighnaPptx){status('Slide export is unavailable. Your in-game file is unchanged.');return;}
   window.AvighnaPptx.download(snapshotDeck(),currentDisplayName());
  };
  $('dapPlay').onclick=$('dapFooterPlay').onclick=play;

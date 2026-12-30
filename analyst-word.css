@@ -162,6 +162,8 @@
 #app-docs #devWriterDraft .writer-group .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden}
 #app-docs #devWriterFooter{min-height:27px;padding-block:2px}
 #app-docs #devWriterFooter label{display:inline-flex;align-items:center;gap:5px;font-size:inherit}
+#app-docs #devWriterFooter small,#devPickerEntries small{color:#4a5b73}
+#devWriterDraft .writer-pages:focus-within>.writer-page{border-color:#2f6fc4}
 #app-docs #devWriterFooter select{min-height:21px;height:21px;width:61px;padding:0 4px;font-size:11px}
 @media(max-width:610px){#app-docs #devWriterDraft .writer-app-bar>span{font-size:9px;text-overflow:ellipsis;overflow:hidden}}
 @media(max-width:610px){

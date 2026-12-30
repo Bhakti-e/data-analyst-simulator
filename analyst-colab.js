@@ -83,7 +83,7 @@
   try{
    if(!/\.ipynb$/i.test(file.name)||file.size>6000000)throw Error('Select an .ipynb notebook under 6 MB.');
    const data=JSON.parse(await file.text());
-   if(data.nbformat!==4||!Array.isArray(data.cells)||data.cells.length>maxCells)throw Error('Choose a Jupyter v4 notebook with at most '+maxCells+' cells.');
+   if(data.nbformat!==4||!Array.isArray(data.cells)||data.cells.length>maxCells)throw Error('Choose a format 4 .ipynb notebook with at most '+maxCells+' cells.');
    const source=data.cells.filter(c=>c&&['code','markdown','raw'].includes(c.cell_type));
    if(data.cells.length&&!source.length)throw Error('No supported code or text cells were found.');
    if(source.some(c=>asText(c.source).length>maxCode))throw Error('One of the cells exceeds the 50,000-character limit.');
@@ -124,13 +124,13 @@
  }
  function resetDesk(){const desk=$('desk');if(desk)desk.scrollTop=0;}
  function showHome(){
-  root.innerHTML=`<div class="cb-homebar" role="banner"><span class="cb-brand" aria-label="Colab practice">∞</span><input id="cbSearch" type="search" placeholder="Search notebooks" aria-label="Search notebooks"><span class="cb-avighna">AVIGHNA PRACTICE</span></div>
+  root.innerHTML=`<div class="cb-homebar" role="banner"><span class="cb-brand" role="img" aria-label="Cloud Notebook"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect x="3" y="3" width="34" height="34" rx="9" fill="#4b55a8"/><path d="M14 29h13a6 6 0 0 0 1-12 8 8 0 0 0-15-1 6.5 6.5 0 0 0 1 13zM18 18l6 4-6 4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><input id="cbSearch" type="search" placeholder="Search notebooks" aria-label="Search notebooks"><span class="cb-avighna">AVIGHNA PRACTICE</span></div>
   <div class="cb-home"><div class="cb-actions"><button id="cbNew" type="button" class="cb-primary">＋ New notebook</button><button id="cbUpload" type="button">↑ Upload notebook</button></div>
   <input id="cbUploadInput" type="file" accept=".ipynb,application/x-ipynb+json" hidden>
-  <p id="cbStatus" role="status">Saved in this browser. No Google sign-in or Drive connection.</p>
+  <p id="cbStatus" role="status">Saved in this browser. No sign-in or cloud connection.</p>
   <h2>Example notebooks</h2><div id="cbExamples"></div>
   <div class="cb-home-grid"><section><h2>Recents</h2><div id="cbRecentList"></div></section>
-  <section class="cb-notes" aria-label="Practice guide"><h2>Practice guide</h2><dl><dt>Run Python</dt><dd>Code cells share variables until you restart the runtime.</dd><dt>Keep a copy</dt><dd>Download a standard .ipynb to open it in Jupyter or Colab.</dd><dt>Practice data</dt><dd>Each connected runtime starts with the fictional orders ledger in <code>df</code>.</dd></dl></section></div></div>`;
+  <section class="cb-notes" aria-label="Practice guide"><h2>Practice guide</h2><dl><dt>Run Python</dt><dd>Code cells share variables until you restart the runtime.</dd><dt>Keep a copy</dt><dd>Download a standard .ipynb to open it in other notebook tools.</dd><dt>Skills transfer</dt><dd>Cloud Notebook is similar to Google Colab.</dd><dt>Practice data</dt><dd>Each connected runtime starts with the fictional orders ledger in <code>df</code>.</dd></dl></section></div></div>`;
   $('cbSearch').value=searchTerm;
   $('cbSearch').oninput=e=>{searchTerm=e.target.value;listHome();};$('cbNew').onclick=()=>create();
   $('cbUpload').onclick=uploader;$('cbUploadInput').onchange=importNotebook;
@@ -204,7 +204,7 @@
   const pane=$('cbSide');if(!pane)return;pane.replaceChildren();pane.hidden=!side;
   root.querySelectorAll('.cb-rail button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===side)));
   if(!side)return;
-  const head=el('div',undefined,'cb-side-head');head.append(el('h2',side),btn('×',()=>{side='';renderSide();}));pane.append(head);
+  const head=el('div',undefined,'cb-side-head');head.append(el('h2',side),btn('×',()=>{side='';renderSide();}));head.lastChild.setAttribute('aria-label','Close panel');pane.append(head);
   if(side==='Commands'){
    const needle=el('input');needle.type='search';needle.placeholder='Search commands';needle.setAttribute('aria-label','Search notebook commands');const matches=el('div');
    const actions=[['Add code cell',()=>!active()&&add('code')],['Add text cell',()=>!active()&&add('markdown')],['Connect runtime',connect],['Run all cells',executeAll],['Download notebook',exportNotebook],['Find text in notebook',()=>setSide('Find')],['Notebook home',home]];
@@ -257,7 +257,7 @@
  function setSide(name){side=side===name?'':name;renderSide();if(side==='Find'||side==='Commands')$('cbSide').querySelector('input')?.focus();}
  function setBottom(name){bottom=bottom===name?'':name;renderBottom();}
  function showEditor(){
-  root.innerHTML=`<div class="cb-editor"><div class="cb-editor-head" role="banner"><button type="button" id="cbHome" class="cb-brand" aria-label="Notebook home">∞</button><div class="cb-file-head"><div class="cb-titlebar"><input id="cbTitle" aria-label="Notebook name" maxlength="120"><button type="button" id="cbStar" aria-label="Star notebook">☆</button><span class="cb-avighna">AVIGHNA PRACTICE</span></div><div class="cb-menubar" id="cbMenus" aria-label="Notebook menus"></div></div><button type="button" id="cbExport" title="Download a copy">↓ <span>Download</span></button></div>
+  root.innerHTML=`<div class="cb-editor"><div class="cb-editor-head" role="banner"><button type="button" id="cbHome" class="cb-brand" aria-label="Notebook home"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><rect x="3" y="3" width="34" height="34" rx="9" fill="#4b55a8"/><path d="M14 29h13a6 6 0 0 0 1-12 8 8 0 0 0-15-1 6.5 6.5 0 0 0 1 13zM18 18l6 4-6 4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="cb-file-head"><div class="cb-titlebar"><input id="cbTitle" aria-label="Notebook name" maxlength="120"><button type="button" id="cbStar" aria-label="Star notebook">☆</button><span class="cb-avighna">AVIGHNA PRACTICE</span></div><div class="cb-menubar" id="cbMenus" aria-label="Notebook menus"></div></div><button type="button" id="cbExport" title="Download a copy" aria-label="Download a copy">↓ <span>Download</span></button></div>
   <div class="cb-toolbar"><button type="button" id="cbCommands">⌕ Commands</button><button type="button" id="cbAddCode" data-cb-lock>＋ Code</button><button type="button" id="cbAddText" data-cb-lock>＋ Text</button><button type="button" id="cbRunAll" data-cb-lock>▷ Run all</button><button type="button" id="cbConnect">Connect</button></div>
   <input id="cbUploadInput" type="file" accept=".ipynb,application/x-ipynb+json" hidden>
   <p id="cbStatus" role="status">Run Python here in your browser. The first connection downloads the runtime.</p>

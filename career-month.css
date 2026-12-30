@@ -29,13 +29,17 @@
 #analystCareer fieldset{min-width:0;margin:11px 0 8px;border:1px solid #b7c9d2;border-radius:6px;padding:8px}
 #analystCareer legend{font-weight:700}
 #analystCareer .career-option{display:flex;gap:8px;min-height:37px;align-items:center;padding:4px}
-#analystCareer .career-option input{accent-color:#217366}
+#analystCareer .career-option input[type=radio]{display:inline-block;flex:0 0 auto;width:18px;height:18px;min-height:0;margin:0;padding:0;border:0;background:transparent;accent-color:#217366}
+#analystCareer .career-option span{flex:1;min-width:0}
 #analystCareer .career-actions{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}
 #analystCareer .career-actions button{max-width:100%;white-space:normal}
 #analystCareer .career-evidence{background:#f2f7fa;padding:7px;border:1px solid #cbd8e0;border-radius:4px;max-width:100%}
 #analystCareer .career-evidence pre{overflow:auto;max-height:220px;background:#eef4f6;color:#183746;padding:4px}
 #analystCareer .career-feedback{margin:9px 0 0;color:#245a54;padding:6px;background:#e8f3ef}
 #analystCareer .career-feedback:empty{display:none}
+#analystCareer .career-feedback.career-error{color:#8c1d12;background:#fdecea;border-left:4px solid #b3261e;font-weight:600}
+#analystCareer small.career-error{color:#8c1d12;font-weight:600}
+#analystCareer .career-detail{scroll-margin-top:72px}
 #analystCareer .career-approved{font-weight:700;color:#175c36}
 #analystCareer .career-form small{display:block;margin:7px 0 10px;color:#47606c}
 @media(max-width:660px){#analystCareer .career-grid{grid-template-columns:minmax(0,1fr)}#analystCareer .career-schedule{border-right:0;border-bottom:1px solid #cbd6dd}#analystCareer button{min-height:42px}#analystCareer .career-head{padding:11px}}

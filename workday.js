@@ -13,7 +13,8 @@ const PARTIAL=CSV.split('\n').filter(r=>!/^A108,|^A111,/.test(r)).join('\n');
 const PARTIAL_ALT=PARTIAL+'\nA112,West,200,Refunded\nA112,West,200,Refunded';
 const SUMMARY='region,gross_eligible,refund_amount,net_paid\nNorth,2900,600,2300\nWest,2500,800,1700\nSouth,3550,500,3050';
 const choice=(title,options,correct,feedback)=>({type:'choice',title,options,correct,feedback});
-const note=(title,criteria,hint,min=12)=>({type:'note',title,criteria,hint,min});
+// Notes with a model answer are self-reviewed; notes without one (developer track) keep rule-based grading.
+const note=(title,criteria,hint,min=12,model)=>({type:'note',title,criteria,hint,min,model});
 const number=(title,value,hint)=>({type:'number',title,value,hint});
 const sql=(title,source,alt,value,altValue,hint)=>({type:'sql',title,source,alt,value,altValue,hint});
 const verify=(title,kind,hint)=>({type:'verify',title,kind,hint});
@@ -21,32 +22,39 @@ const tasks=analyst?[
  {id:'DA-101',title:'Morning stand-up & scope',owner:'Ananya · Analytics lead',due:30,estimate:'20–30 min',app:'teamChat',brief:'Finance needs a trustworthy refund and revenue report for yesterday’s order cohort. Operations wants the numbers before the evening review. Agree on the scope before opening any data.',steps:[
   choice('Confirm the KPI definition with Finance',['Refunded unique orders / eligible unique paid or refunded orders','Refunded rows / every source row including duplicates','Refund amount / all order IDs, called a refund rate'],0,'Correct. The denominator must match the eligible cohort. Cancelled and pending orders do not enter this metric.'),
   choice('Prioritize the morning backlog',['Build charts first, reconcile later','Audit the source, reconcile measures, then publish','Send raw figures immediately because the manager is waiting'],1,'A trustworthy source is the dependency for the dashboard.'),
-  note('Post your stand-up update: goal, plan and blocker or risk',[/refund|revenue/i,/audit|validat|reconcil|duplicate/i,/risk|block|pending|depend|confirm/i],'Include the refund or revenue goal, an audit step, and one concrete blocker or risk.')
+  note('Post your stand-up update: goal, plan and blocker or risk',[['States the refund or revenue goal',/refund|revenue/i],['Plans an audit, validation or reconciliation step',/audit|validat|reconcil|duplicate/i],['Names a blocker, risk or dependency',/risk|block|pending|depend|confirm/i]],'Include the refund or revenue goal, an audit step, and one concrete blocker or risk.',12,
+   'Today my goal is a refund and revenue report for yesterday’s order cohort that Finance can trust. I will audit the export and reconcile repeated order IDs before building any charts. One risk is that I still need Finance to confirm which statuses count as eligible, so I will not publish figures until that is settled.')
  ]},
  {id:'DA-102',title:'Audit the order export',owner:'Vikram · Senior Analyst',due:120,estimate:'60–90 min',app:'prep',source:CSV,filename:'meridian-orders-workday.csv',requires:['DA-101'],brief:'The source is a fictional retail export. Inspect the repeated order IDs. Preserve the raw file, identify exact duplicates, and do not remove cancellations from the audit trail.',steps:[
   sql('Count the raw source rows, including duplicates',CSV,ALT,14,16,'Return one number from case_source. COUNT(*) counts every row.'),
   sql('Count extra repeated rows beyond the number of distinct order IDs',CSV,ALT,2,3,'Compare COUNT(*) with COUNT(DISTINCT order_id). The changed sample checks that the query is not a fixed answer.'),
-  note('Send a data-quality note to the ledger owner',[/duplicat|repeat/i,/exact|identical|same/i,/preserv|raw|quarantin|audit/i],'Explain the duplicate finding, compare the matching rows, and preserve the raw source before cleaning.')
+  note('Send a data-quality note to the ledger owner',[['Reports the duplicate or repeated rows',/duplicat|repeat/i],['Confirms the repeated rows match their originals exactly',/exact|identical|same/i],['Keeps the raw source or an audit trail',/preserv|raw|quarantin|audit/i]],'Explain the duplicate finding, compare the matching rows, and preserve the raw source before cleaning.',12,
+   'The export has 14 rows but only 12 distinct order IDs, because A101 and A106 each appear twice. Each repeated row is identical to its original in region, amount and status, so I am treating them as duplicates. I have preserved the raw file and will remove the extra copies only in the cleaned version.')
  ]},
  {id:'DA-103',title:'Investigate refund exposure',owner:'Finance · Priya',due:210,estimate:'60–90 min',app:'analysis',source:CSV,filename:'meridian-orders-workday.csv',requires:['DA-102'],brief:'Finance wants an order-based refund rate and the total refunded rupee amount. Use unique order records, and exclude pending or cancelled orders from the eligible denominator.',steps:[
   sql('Calculate the percentage of unique eligible orders that were refunded',CSV,ALT,30,400/11,'Return the percentage as 0–100, not a fraction. Use distinct IDs and filter on Paid and Refunded. Cast to REAL or multiply by 100.0.'),
   sql('Calculate total refunded amount (INR), removing exact duplicate records',CSV,ALT,1900,2100,'Use an intermediate SELECT DISTINCT order_id, amount, status before summing refunded rows.'),
-  note('Explain the finding to Finance without claiming causation',[/30\s*%|30\s*percent/i,/1900|1,900/i,/eligible|unique|denominator/i,/investigat|check|reason|cannot|not proof/i],'Mention both measured values, the unique eligible cohort and a sensible follow-up investigation.',15)
+  note('Explain the finding to Finance without claiming causation',[['Gives the 30% refunded-order rate',/30\s*%|30\s*percent/i],['Gives the INR 1,900 refunded amount',/1900|1,900/i],['Says the rate uses unique eligible orders',/eligible|unique|denominator/i],['Proposes a follow-up without claiming a cause',/investigat|check|reason|cannot|not proof/i]],'Mention both measured values, the unique eligible cohort and a sensible follow-up investigation.',15,
+   'Of the 10 unique eligible orders, 3 were refunded, so the order refund rate is 30% and the refunded value is INR 1,900. Pending and cancelled orders are left out of the denominator. These figures do not show why the refunds happened, so I would check the refund reasons by region before drawing any conclusion.')
  ]},
  {id:'DA-104',title:'Build the regional dashboard',owner:'Reporting · Aditi',due:345,estimate:'60–90 min',app:'reporting',source:SUMMARY,filename:'meridian-region-summary.csv',requires:['DA-103'],brief:'Finance approved the deduplicated regional summary. Build and save a chart showing net paid revenue by region, using the supplied clean summary. The dashboard must remain reproducible.',steps:[
   number('Reconcile the grand total of net paid revenue (INR) against the summary',7050,'Sum net_paid across all three regions.'),
   verify('Build and save a regional net-paid chart in Dashboard Studio','dashboard','Open the chart tool, import the supplied summary, select region and net_paid, Sum, bar or column, and save a named report. A saved matching report is required.'),
-  note('Add the explanation you would give the reporting lead',[/south/i,/3050|3,050/i,/net|paid/i,/exclu|refund|cancel|pend/i],'Name the highest net-paid region and amount, define the metric and clarify the exclusions.')
+  note('Add the explanation you would give the reporting lead',[['Names South as the highest region',/south/i],['Gives South’s INR 3,050 net paid',/3050|3,050/i],['Labels the measure as net paid revenue',/net|paid/i],['Clarifies what is excluded or deducted',/exclu|refund|cancel|pend/i]],'Name the highest net-paid region and amount, define the metric and clarify the exclusions.',12,
+   'South has the highest net paid revenue at INR 3,050, ahead of North at INR 2,300 and West at INR 1,700. Net paid means eligible order value minus refunds. Cancelled and pending orders are excluded, and repeated rows are counted only once.')
  ]},
  {id:'DA-105',title:'Incident: incomplete refresh',owner:'Ananya · Incident coordinator',due:390,estimate:'45–75 min',app:'analysis',source:PARTIAL,filename:'meridian-partial-refresh.csv',event:'incident',brief:'URGENT: the upstream export arrived incomplete. The approved control total before the refresh was INR 8,950 gross eligible. The new extract omits records. Freeze publication until Finance reconciles the discrepancy.',steps:[
   sql('Recalculate the gross eligible total from the incomplete extract (unique records)',PARTIAL,PARTIAL_ALT,7800,8000,'Deduplicate order records, then sum Paid and Refunded amounts. Do not add excluded statuses.'),
   number('Calculate the missing gross amount against the approved control total (INR)',1150,'Subtract the incomplete total from 8,950.'),
-  note('Send an incident update: impact, action and next checkpoint',[/1150|1,150/i,/hold|pause|freeze|stop|unpublish/i,/upstream|owner|finance/i,/reconcil|retry|re-export|refresh/i],'Report the INR 1,150 gap, pause publication, name an owner and request a reconciled refresh.',16)
+  note('Send an incident update: impact, action and next checkpoint',[['States the INR 1,150 gap',/1150|1,150/i],['Pauses or holds publication',/hold|pause|freeze|stop|unpublish/i],['Names who is involved in the fix',/upstream|owner|finance/i],['Asks for a reconciled or refreshed extract',/reconcil|retry|re-export|refresh/i]],'Report the INR 1,150 gap, pause publication, name an owner and request a reconciled refresh.',16,
+   'The new extract totals INR 7,800 gross eligible against the approved INR 8,950, a gap of INR 1,150. I have put publication on hold and asked the upstream export owner for a reconciled re-export. I will update Finance as soon as the new file has been checked.')
  ]},
  {id:'DA-106',title:'Executive handoff & retrospective',owner:'Finance director · Devika',due:495,estimate:'45–60 min',app:'mail',requires:['DA-104','DA-105'],brief:'The incident has been contained; no corrected upstream delivery has arrived. Prepare the executive handoff using the last approved figures and explicitly withhold the incomplete refresh.',steps:[
   choice('Decide what can safely be shared',['Publish the incomplete refresh as final','Share the last approved numbers with a freshness warning; hold the new data','Silently replace missing orders with estimates'],1,'The last approved baseline is usable with a clear caveat. The incomplete refresh remains on hold.'),
-  note('Write the executive handoff (findings, caveat, action, owner)',[/30\s*%|30\s*percent/i,/1900|1,900/i,/7050|7,050/i,/1150|1,150/i,/hold|incomplete|stale|not final/i,/owner|finance|upstream/i],'Include the 30% order rate, INR 1,900 refunded, INR 7,050 net paid, INR 1,150 refresh gap and an accountable next action.',25),
-  note('Retrospective: what control would prevent a repeat?',[/control|rule|check|alert|validat/i,/duplicate|unique|reconcil|missing/i,/before|publish|refresh|release/i],'Propose a specific data-quality control and state when it must run.')
+  note('Write the executive handoff (findings, caveat, action, owner)',[['Reports the 30% refunded-order rate',/30\s*%|30\s*percent/i],['Reports INR 1,900 refunded',/1900|1,900/i],['Reports INR 7,050 net paid',/7050|7,050/i],['Reports the INR 1,150 refresh gap',/1150|1,150/i],['Warns that the new refresh is incomplete or on hold',/hold|incomplete|stale|not final/i],['Names an owner for the next action',/owner|finance|upstream/i]],'Include the 30% order rate, INR 1,900 refunded, INR 7,050 net paid, INR 1,150 refresh gap and an accountable next action.',25,
+   'From the last approved data, the refunded-order rate is 30%, refunds total INR 1,900 and net paid revenue is INR 7,050. The latest refresh is incomplete, with INR 1,150 of gross eligible value missing, so it is on hold and these figures may be stale. The upstream export owner needs to send a corrected file, and I will reconcile it with Finance before anything is republished.'),
+  note('Retrospective: what control would prevent a repeat?',[['Proposes a specific control, check or alert',/control|rule|check|alert|validat/i],['Targets duplicates, missing records or reconciliation',/duplicate|unique|reconcil|missing/i],['Says when it runs, around refresh or release',/before|publish|refresh|release/i]],'Propose a specific data-quality control and state when it must run.',12,
+   'I would add an automated check that reconciles row counts, unique order IDs and the gross eligible total against the approved control total. It should run after every refresh and before publishing, and block the release if records are missing or duplicated.')
  ]}
 ]:[
  {id:'DEV-101',title:'Stand-up & clarify the tickets',owner:'Rohan · Engineering lead',due:30,estimate:'20–30 min',app:'team',brief:'Meridian Service Desk is in Sprint 04. You own two existing defects. The BA has clarified scope: do not redesign the whole app or add unrelated authentication, payment or notification features.',steps:[
@@ -80,17 +88,23 @@ const tasks=analyst?[
   note('Write the release handoff: tickets, evidence, incident, next step',[/av-?101|validat/i,/av-?102|filter/i,/9\s*\/\s*9|13\s*\/\s*13|nine|regression/i,/4\s*\/\s*4|13\s*\/\s*13|four|acceptance/i,/health|port|incident/i,/review|approval|lead/i],'Include both tickets, API/UI test evidence, the staging incident and the human review requirement.',24)
  ]}
 ];
+const managerNote=analyst?{min:12,hint:'Mention the validation in progress, that numbers are not final, and when you will update.',
+ criteria:[['Says validation or reconciliation is still in progress',/audit|validat|reconcil/i],['Says the numbers are not final or ready',/not final|prelim|hold|pending|not ready/i],['Says when you will update next',/next|by|update|time/i]],
+ model:'I am still validating the refund data, so the numbers are not final and I would rather not quote a figure yet. The audit of repeated order rows is under way and I will send the next update within the hour. If you need something sooner, I can share what has been checked so far and what is still open.'}:null;
 const miniTotal=tasks.reduce((n,t)=>n+t.steps.length,0);
 const fresh=()=>({mode:'practice',elapsed:0,since:0,started:false,selected:tasks[0].id,answers:{},finished:{},events:{},log:[]});
 let state=read(key,fresh());
 if(!state||typeof state!=='object'||!state.answers||!state.finished||!state.events||!Array.isArray(state.log))state=fresh();
-let busy=false,warning='',notice='',timer;
+let busy=false,warning='',notice='',noticeTarget='',timer;
+const reviews=new Map(); // open self-review panels; memory only, so a reload returns to the draft
+const resumeHint='Resume the clock to submit.';
 const span=(mode)=>mode==='real'?510:120;
 const virtual=()=>Math.max(0,(state.elapsed+(state.since?Math.max(0,Date.now()-state.since):0))/60000*510/span(state.mode));
 const clock=m=>{const total=540+Math.floor(Math.max(0,m));return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +'+Math.floor(total/1440)+'d':'');};
 function save(){try{localStorage.setItem(key,JSON.stringify(state));warning='';}catch{warning='Progress could not be saved in this browser.';}}
 function addLog(msg){state.log.unshift({at:Math.round(virtual()),msg});state.log=state.log.slice(0,120);}
 const done=t=>Boolean(state.finished[t.id]);
+const selfReviewed=t=>t.steps.some((_,i)=>record(t,i).reviewVersion===3);
 const record=(task,i)=>state.answers[task.id+':'+i]||(state.answers[task.id+':'+i]={value:'',attempts:0,passed:false,feedback:''});
 const available=t=>state.started&&(!t.event||!!state.events[t.event])&&(t.requires||[]).every(id=>state.finished[id]);
 const deadline=t=>t.event&&state.events[t.event]?state.events[t.event].due:t.due;
@@ -99,13 +113,14 @@ function trigger(){
  const now=virtual();
  if(!state.events.manager&&(now>=120||state.finished[tasks[1].id])){
   state.events.manager={at:now,due:now+30,response:'',done:false};
-  addLog('Manager requested an unplanned executive update.');notice='New: manager has requested an urgent update.';save();
+  addLog('Manager requested an unplanned executive update.');notice='New: manager has requested an urgent update.';noticeTarget='.av-shift-interrupt';save();
  }
  if(!state.events.incident&&(now>=255||state.finished[tasks[2].id])){
-  state.events.incident={at:now,due:now+75};addLog(tasks[4].title+' assigned.');notice='Urgent incident assigned. Reprioritize your work.';save();
+  state.events.incident={at:now,due:now+75};addLog(tasks[4].title+' assigned.');notice='Urgent incident assigned. Reprioritize your work.';noticeTarget='.av-shift-incident';save();
  }
 }
 function completedAll(){return tasks.every(done)&&!!state.events.manager?.done;}
+const paused=()=>state.started&&!state.since&&!completedAll();
 function launch(app){
  if(!app)return;
  closePanel();
@@ -191,20 +206,33 @@ async function grade(step,value){
 const dialog=make('dialog',undefined,'av-shift-dialog');dialog.id='avighnaWorkday';dialog.setAttribute('aria-label','AVIGHNA workday');
 const shell=make('div',undefined,'av-shift-shell');dialog.append(shell);document.body.append(dialog);
 const floating=button('Workday',openPanel,'av-shift-float');floating.hidden=true;document.body.append(floating);
-function openPanel(){if(state.started)trigger();notice='';render();if(!dialog.open)dialog.showModal();floating.hidden=true;}
+function openPanel(){if(state.started)trigger();render();if(!dialog.open)dialog.showModal();floating.hidden=true;if(notice)reveal(dialog.querySelector(noticeTarget));}
+function reveal(element,heading=element){
+ if(!element)return;
+ heading.tabIndex=-1;heading.focus({preventScroll:true});element.scrollIntoView({block:'start'});
+}
+// A newly chosen assignment starts at its top, with focus on its heading.
+function openTask(id){
+ state.selected=id;if(id===tasks[4].id)notice='';save();render();
+ const meta=dialog.querySelector('.av-shift-meta');reveal(meta,meta?.nextElementSibling);
+}
+function showAlert(){
+ if(noticeTarget==='.av-shift-incident'){openTask(tasks[4].id);return;}
+ render();reveal(dialog.querySelector(noticeTarget));
+}
 function closePanel(){if(dialog.open)dialog.close();updateClock();}
-dialog.addEventListener('close',updateClock);
+dialog.addEventListener('close',()=>{notice='';updateClock();});
 dialog.addEventListener('keydown',e=>e.stopPropagation());
 dialog.addEventListener('keyup',e=>e.stopPropagation());
 function start(mode){state.started=true;state.mode=mode;state.since=Date.now();addLog('Workday started · '+(mode==='real'?'real-time shift':'120-minute practice shift'));save();render();}
 function pause(){if(busy||completedAll())return;if(state.since){state.elapsed+=Math.max(0,Date.now()-state.since);state.since=0;addLog('Training clock paused.');}else{state.since=Date.now();addLog('Training clock resumed.');}save();render();}
-function status(t){return done(t)?(state.finished[t.id].late?'Late · verified':'Verified'):!available(t)?(t.event?'Awaiting alert':'Blocked'):virtual()>deadline(t)?'Overdue':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'Assigned';}
+function status(t){return done(t)?(selfReviewed(t)?(state.finished[t.id].late?'Late · complete':'Complete'):state.finished[t.id].late?'Late · verified':'Verified'):!available(t)?(t.event?'Awaiting alert':'Blocked'):virtual()>deadline(t)?'Overdue':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'Assigned';}
 function updateClock(){
  const completed=tasks.filter(done).length;
  floating.hidden=!state.started||dialog.open;
- floating.textContent=(notice?'New workplace alert · ':'Workday · ')+clock(virtual())+' · '+completed+'/6';floating.title=notice||'Open workday assignments';
+ floating.textContent=(notice||'Workday')+' · '+clock(virtual())+' · '+completed+'/6';floating.title=notice||'Open workday assignments';
  const time=$('avShiftClock');if(time)time.textContent=clock(virtual())+(completedAll()?' · Finished':state.since?'':' · Paused')+(virtual()>510?' · Overtime':'');
- const alert=$('avShiftNewAlert');if(alert){alert.hidden=!notice;alert.textContent=notice;}
+ const alert=$('avShiftNewAlert');if(alert){alert.hidden=!notice;const text=alert.firstChild;if(text.textContent!==notice)text.textContent=notice;}
  const summary=$('avShiftProgress');if(summary){const onTime=tasks.filter(t=>done(t)&&!state.finished[t.id].late).length;summary.textContent=completed+'/6 assignments · '+tasks.reduce((n,t)=>n+t.steps.filter((_,i)=>record(t,i).passed).length,0)+'/'+miniTotal+' subtasks · '+onTime+' on time';}
  for(const t of tasks){
   const item=dialog.querySelector('[data-shift-task="'+t.id+'"] .av-shift-state');
@@ -213,30 +241,73 @@ function updateClock(){
  const selected=tasks.find(x=>x.id===state.selected),remaining=$('avShiftRemaining');
  if(remaining&&selected)remaining.textContent=done(selected)?'Submitted at '+clock(state.finished[selected.id].at):'Due '+clock(deadline(selected))+' · '+(virtual()>deadline(selected)?Math.ceil(virtual()-deadline(selected))+' min overdue':Math.max(0,Math.ceil(deadline(selected)-virtual()))+' min remaining');
 }
+function selfReviewLines(rubric,entry,finalText){
+ const labels=rubric.criteria.map(([item])=>item),ticked=Array.isArray(entry.ticked)?entry.ticked:[];
+ const lines=['  Self-reviewed (not graded)','  Ticked by learner: '+(ticked.join(' | ')||'None'),'  Not ticked: '+(labels.filter(item=>!ticked.includes(item)).join(' | ')||'None')];
+ if(entry.firstNote&&entry.firstNote!==String(finalText).trim())lines.unshift('  First note (before revision): '+entry.firstNote);
+ return lines;
+}
 function report(){
- const lines=['AVIGHNA WORKDAY · '+(analyst?'Data Analyst':'Full Stack Developer'),'Fictional workplace training — not a professional certificate',new Date().toISOString(),'Mode: '+state.mode,'Virtual time: '+clock(virtual()),'Assignments verified: '+tasks.filter(done).length+'/6','On-time submissions: '+tasks.filter(t=>done(t)&&!state.finished[t.id].late).length+'/6','Manager response: '+(state.events.manager?.response||'Not submitted'),''];
+ const lines=['AVIGHNA WORKDAY · '+(analyst?'Data Analyst':'Full Stack Developer'),'Fictional workplace training — not a professional certificate',new Date().toISOString(),'Mode: '+state.mode,'Virtual time: '+clock(virtual()),(analyst?'Assignments completed: ':'Assignments verified: ')+tasks.filter(done).length+'/6','On-time submissions: '+tasks.filter(t=>done(t)&&!state.finished[t.id].late).length+'/6','Manager response: '+(state.events.manager?.response||'Not submitted')];
+ const manager=state.events.manager;
+ if(manager?.done&&manager.reviewVersion===3)lines.push(...selfReviewLines(managerNote,manager,manager.response));
+ lines.push('');
  for(const t of tasks){
   lines.push(t.id+' · '+t.title+' · '+status(t)+' · deadline '+clock(deadline(t)));
-  t.steps.forEach((s,i)=>{const r=record(t,i);lines.push('  '+(r.passed?'VERIFIED':'OPEN')+' · '+s.title+' · attempts '+r.attempts, '  Response: '+r.value,'  Review: '+r.feedback);});
+  t.steps.forEach((s,i)=>{const r=record(t,i);lines.push('  '+(r.passed?(r.reviewVersion===3?'SELF-REVIEWED':'VERIFIED'):'OPEN')+' · '+s.title+' · attempts '+r.attempts, '  Response: '+r.value,'  Review: '+r.feedback);if(r.reviewVersion===3)lines.push(...selfReviewLines(s,r,r.value));});
  }
- lines.push('','ACTIVITY LOG',...state.log.slice().reverse().map(x=>clock(x.at)+' · '+x.msg),'Notes use a rule-based rubric; actual SQL, saved report and developer lab evidence is checked where specified. No live customer systems were used.');
+ lines.push('','ACTIVITY LOG',...state.log.slice().reverse().map(x=>clock(x.at)+' · '+x.msg),analyst?'Self-reviewed notes are checked by the learner against a checklist and model answer; they are not graded. Notes marked VERIFIED were matched by an earlier rule-based rubric. Actual SQL and saved report evidence is checked where specified. No live customer systems were used.':'Notes use a rule-based rubric; actual SQL, saved report and developer lab evidence is checked where specified. No live customer systems were used.');
  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'})),a=make('a');a.href=url;a.download='AVIGHNA-workday-'+(analyst?'analyst':'developer')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+// The first submission is kept before the model answer is shown, so a reload cannot replace it.
+function openReview(id,entry,text){
+ entry.firstNote??=text.trim();reviews.set(id,{ticked:new Set(),focus:true});save();render();
+}
+function reviewPanel(id,rubric,pending,text,onFinish){
+ const home=()=>shell.querySelector('[data-note="'+id+'"]');
+ return window.AvighnaNoteReview.panel({
+  assessment:window.AvighnaNoteReview.assess(text,rubric),model:rubric.model,ticked:pending.ticked,blocked:paused()?resumeHint:'',reviseClass:'av-shift-secondary',
+  onRevise:()=>{if(busy)return;reviews.delete(id);render();home()?.querySelector('textarea')?.focus();},
+  onFinish:()=>{if(busy||paused())return;const labels=rubric.criteria.map(([item])=>item).filter(item=>pending.ticked.has(item));reviews.delete(id);onFinish(labels);save();render();home()?.focus();}
+ });
+}
+function showPanel(parent,element,pending){parent.append(element);if(pending.focus&&dialog.open){pending.focus=false;element.focus();}}
+function managerDone(response){
+ const e=state.events.manager;
+ e.response=response;e.done=true;e.completedAt=virtual();addLog(analyst?'Manager update self-reviewed and logged.':'Manager update accepted.');notice='';save();if(completedAll()&&state.since){state.elapsed+=Date.now()-state.since;state.since=0;save();}
 }
 function renderManager(parent){
  const e=state.events.manager;if(!e)return;
- const box=make('section',undefined,'av-shift-interrupt');
+ const box=make('section',undefined,'av-shift-interrupt');box.dataset.note='manager';box.tabIndex=-1;
  box.append(make('strong','Manager interruption · '+(e.done?'Responded':clock(e.due)+' deadline')),make('p',analyst?'Ananya: Finance needs a quick update now. A full dashboard is not ready. What can you say without compromising quality?':'Rohan: Customer success wants a status update now. They also asked for an unplanned feature. How will you protect the sprint while keeping them informed?'));
- if(e.done)box.append(make('p',e.response),make('small','Response logged at '+clock(e.completedAt)+(e.completedAt>e.due?' · late':'')));
- else{
-  const input=make('textarea');input.rows=3;input.maxLength=700;input.value=e.draft||'';input.placeholder='Write your concise, professional update…';input.setAttribute('aria-label','Manager interruption response');input.oninput=()=>{e.draft=input.value;save();};
-  const feedback=make('p',e.feedback||'','av-shift-feedback');feedback.setAttribute('role','status');
-  box.append(input,button('Send update',()=>{
-   const v=input.value.trim(),rules=analyst?[/audit|validat|reconcil/i,/not final|prelim|hold|pending|not ready/i,/next|by|update|time/i]:[/ticket|av-?10|sprint/i,/scope|defer|backlog|prioriti/i,/test|qa|evidence/i,/next|update|by/i];
-   if(v.split(/\s+/).length<12||rules.some(r=>!r.test(v))){e.feedback=analyst?'Mention the validation in progress, that numbers are not final, and when you will update.':'Mention the sprint tickets, how to handle the new scope, verification and the next update.';feedback.textContent=e.feedback;save();return;}
-   e.response=v;e.done=true;e.completedAt=virtual();addLog('Manager update accepted.');notice='';save();if(completedAll()&&state.since){state.elapsed+=Date.now()-state.since;state.since=0;save();}render();
-  }),feedback);
- }
  parent.append(box);
+ if(e.done){box.append(make('p',e.response),make('small','Response logged at '+clock(e.completedAt)+(e.completedAt>e.due?' · late':'')+(e.reviewVersion===3?' · Self-reviewed':'')));return;}
+ let pending=managerNote&&reviews.get('manager');
+ if(pending&&!window.AvighnaNoteReview.assess(e.draft||'',managerNote).ready){reviews.delete('manager');pending=null;}
+ const input=make('textarea');input.rows=3;input.maxLength=700;input.value=e.draft||'';input.readOnly=!!pending;input.placeholder='Write your concise, professional update…';input.setAttribute('aria-label','Manager interruption response');input.oninput=()=>{e.draft=input.value;save();};
+ const feedback=make('p',e.feedback||'','av-shift-feedback');feedback.setAttribute('role','status');
+ const send=button(analyst?'Send update for self-review':'Send update',()=>{
+  if(paused())return;
+  const v=input.value.trim();
+  if(managerNote){
+   const result=window.AvighnaNoteReview.assess(v,managerNote);
+   if(!result.ready){e.feedback=result.message+' '+managerNote.hint;feedback.textContent=e.feedback;save();return;}
+   e.draft=input.value;e.feedback='';openReview('manager',e,v);return;
+  }
+  const rules=[/ticket|av-?10|sprint/i,/scope|defer|backlog|prioriti/i,/test|qa|evidence/i,/next|update|by/i];
+  if(v.split(/\s+/).length<12||rules.some(r=>!r.test(v))){e.feedback='Mention the sprint tickets, how to handle the new scope, verification and the next update.';feedback.textContent=e.feedback;save();return;}
+  managerDone(v);render();
+ });
+ send.disabled=paused()||!!pending;
+ box.append(input,send);
+ if(paused()&&!pending)box.append(make('small',resumeHint,'av-shift-paused'));
+ box.append(feedback);
+ if(pending)showPanel(box,reviewPanel('manager',managerNote,pending,e.draft||'',labels=>{e.ticked=labels;e.reviewVersion=3;managerDone((e.draft||'').trim());}),pending);
+}
+function settle(task){
+ if(task.steps.every((_,j)=>record(task,j).passed)&&!done(task)){state.finished[task.id]={at:virtual(),late:virtual()>deadline(task)};addLog(task.id+' completed.');}
+ trigger();
+ if(completedAll()&&state.since){state.elapsed+=Date.now()-state.since;state.since=0;addLog('Workday completed.');}
 }
 function render(){
  const head=make('header',undefined,'av-shift-head'),title=make('div');title.append(make('small',analyst?'AVIGHNA / ANALYTICS':'AVIGHNA / ENGINEERING'),make('h2','Your workday'));
@@ -245,27 +316,30 @@ function render(){
  headActions.append(button('Close',closePanel,'av-shift-secondary'));head.append(title,headActions);
  shell.replaceChildren(head);
  if(!state.started){
-  const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected assignments, eighteen assessed subtasks, a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Choose your schedule; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
+  const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected assignments, eighteen '+(analyst?'subtasks':'assessed subtasks')+', a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Choose your schedule; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
   const options=make('div',undefined,'av-shift-start-options');
   for(const [mode,title,desc] of [['practice','120-minute practice shift','A full simulated workday at 4.25× speed. Pause whenever you need to study.'],['real','8½-hour real-time shift','One real minute is one workplace minute. Includes a suggested lunch break.']]){
    const item=make('div');item.append(make('h3',title),make('p',desc),button('Start shift',()=>start(mode)));options.append(item);
   }
   startbox.append(options,make('small','Your timer and evidence save in this browser. The active clock continues across reloads until you pause or finish.'));shell.append(startbox);return;
  }
- const top=make('div',undefined,'av-shift-overview');const progress=make('strong');progress.id='avShiftProgress';top.append(progress,make('small','09:00–17:30 · Lunch target 12:30–13:00 · '+(state.mode==='real'?'Real time':'4.25× practice time')),button('Download work log',report,'av-shift-secondary'));shell.append(top);const alert=make('div',notice,'av-shift-alert');alert.id='avShiftNewAlert';alert.hidden=!notice;alert.setAttribute('role','status');shell.append(alert);
+ const top=make('div',undefined,'av-shift-overview');const progress=make('strong');progress.id='avShiftProgress';top.append(progress,make('small','09:00–17:30 · Lunch target 12:30–13:00 · '+(state.mode==='real'?'Real time':'4.25× practice time')),button('Download work log',report,'av-shift-secondary'));shell.append(top);
+ // The alert lives in the sticky header, so it stays in view wherever the learner has scrolled.
+ const alert=make('div',undefined,'av-shift-alert av-shift-new');alert.id='avShiftNewAlert';alert.hidden=!notice;alert.setAttribute('role','status');alert.append(make('span',notice),button('Show',showAlert,'av-shift-secondary'));head.append(alert);
+
  if(warning)shell.append(make('p',warning,'av-shift-alert'));
  const layout=make('div',undefined,'av-shift-layout'),list=make('nav',undefined,'av-shift-list'),detail=make('section',undefined,'av-shift-detail');
  list.setAttribute('aria-label','Work assignments');
  for(const t of tasks){
-  const b=button('',()=>{state.selected=t.id;save();render();},'av-shift-task');b.dataset.shiftTask=t.id;b.setAttribute('aria-current',String(t.id===state.selected));
+  const b=button('',()=>openTask(t.id),'av-shift-task');b.dataset.shiftTask=t.id;b.setAttribute('aria-current',String(t.id===state.selected));
   b.append(make('small',t.id+' · '+(t.event?'Incident':clock(t.due))),make('strong',t.title),make('span',status(t),'av-shift-state'));list.append(b);
  }
- const reset=button('Restart this workday',()=>{if(busy||!confirm('Restart the workday clock and evidence? Your original career curriculum, code and files will remain.'))return;state=fresh();notice='';save();render();},'av-shift-secondary');list.append(reset);
+ const reset=button('Restart this workday',()=>{if(busy||!confirm('Restart the workday clock and evidence? Your original career curriculum, code and files will remain.'))return;state=fresh();reviews.clear();notice='';save();render();},'av-shift-secondary');list.append(reset);
  layout.append(list,detail);shell.append(layout);
  renderManager(detail);
  const task=tasks.find(t=>t.id===state.selected)||tasks[0];
  if(state.events.incident&&!done(tasks[4])&&task!==tasks[4]){
-  const urgent=make('div',undefined,'av-shift-incident');urgent.append(make('strong','Incident alert · due '+clock(state.events.incident.due)),make('p','Your current work is still due. Consider the priority and communicate any delay.'),button('Open incident',()=>{state.selected=tasks[4].id;notice='';save();render();}));detail.append(urgent);
+  const urgent=make('div',undefined,'av-shift-incident');urgent.append(make('strong','Incident alert · due '+clock(state.events.incident.due)),make('p','Your current work is still due. Consider the priority and communicate any delay.'),button('Open incident',()=>openTask(tasks[4].id)));detail.append(urgent);
  }
  const meta=make('p',task.id+' · '+task.owner+' · Estimate '+task.estimate,'av-shift-meta');
  const remaining=make('p','','av-shift-timeleft');remaining.id='avShiftRemaining';
@@ -274,7 +348,7 @@ function render(){
   detail.append(make('p',task.event?'Await the incident alert. It arrives during the shift or after the initial technical assignment is complete.':'Blocked by '+task.requires.join(', ')+'. Complete the dependency first.','av-shift-alert'));updateClock();return;
  }
  const tools=make('div',undefined,'av-shift-actions');
- tools.append(button('Open '+({teamChat:'Team Chat',team:'Team Chat',prep:'Data Prep',analysis:'VS Code',reporting:'Dashboard Studio',mail:'Mail',api:'API Client',editor:'Code Editor',devops:'Docker / DevOps'}[task.app]||'workstation'),()=>launch(task.app),'av-shift-secondary'));
+ tools.append(button('Open '+({teamChat:'Team Chat',team:'Team Chat',prep:'Data Prep',analysis:'Code Editor',reporting:'Dashboard Studio',mail:'Mail',api:'API Client',editor:'Code Editor',devops:'Docker / DevOps'}[task.app]||'workstation'),()=>launch(task.app),'av-shift-secondary'));
  if(task.source){
   const source=make('details',undefined,'av-shift-source');source.append(make('summary','Source attachment · '+task.filename),make('pre',task.source));
   const sf=make('p','','av-shift-feedback');sf.setAttribute('role','status');source.append(button('Save to virtual Downloads',()=>{sf.textContent=saveSource(task);},'av-shift-secondary'),button('Copy CSV',async()=>{try{await navigator.clipboard.writeText(task.source);sf.textContent='Copied. Paste the CSV into your tool.';}catch{sf.textContent='Clipboard unavailable. Select the CSV above and copy it manually.';}},'av-shift-secondary'),sf);
@@ -286,36 +360,50 @@ function render(){
  detail.append(tools);
  task.steps.forEach((step,i)=>{
   const rec=record(task,i),card=make('section',undefined,'av-shift-step'),heading=make('div',undefined,'av-shift-step-heading');
-  heading.append(make('h4',(i+1)+'. '+step.title),make('span',rec.passed?'Verified':'Pending',rec.passed?'av-shift-pass':'av-shift-pending'));card.append(heading);
+  const id=task.id+':'+i,selfReview=step.type==='note'&&!!step.model,passedLabel=rec.reviewVersion===3?'Self-reviewed':'Verified';
+  card.dataset.note=id;card.tabIndex=-1;
+  let pending=selfReview&&!rec.passed&&reviews.get(id);
+  if(pending&&!window.AvighnaNoteReview.assess(rec.value,step).ready){reviews.delete(id);pending=null;}
+  heading.append(make('h4',(i+1)+'. '+step.title),make('span',rec.passed?passedLabel:'Pending',rec.passed?'av-shift-pass':'av-shift-pending'));card.append(heading);
   let input;
   if(step.type==='choice'){input=make('select');input.setAttribute('aria-label',step.title);const blank=make('option','Choose your response');blank.value='';input.append(blank);step.options.forEach((o,j)=>{const opt=make('option',o);opt.value=String(j);input.append(opt);});}
   else if(step.type==='note'||step.type==='sql'){input=make('textarea');input.rows=step.type==='sql'?4:3;input.maxLength=step.type==='sql'?8000:1400;input.placeholder=step.type==='sql'?'SELECT … FROM case_source':'Write your professional response…';input.setAttribute('aria-label',step.title);if(step.type==='sql')input.classList.add('av-shift-code');}
   else if(step.type==='number'){input=make('input');input.type='text';input.inputMode='decimal';input.placeholder='Enter calculated value';input.setAttribute('aria-label',step.title);}
-  if(input){input.value=rec.value;input.disabled=rec.passed||busy;input.oninput=()=>{rec.value=input.value;save();};card.append(input);}
+  if(input){input.value=rec.value;input.disabled=rec.passed||busy;if(pending)input.readOnly=true;input.oninput=()=>{rec.value=input.value;save();};card.append(input);}
   if(step.type==='verify'||step.type==='sql')card.append(make('small',step.type==='verify'?step.hint:'Read-only SQLite · table case_source · your query is also checked on a changed sample.'));
   const feedback=make('p',rec.feedback||'', 'av-shift-feedback');feedback.setAttribute('role','status');
-  const check=button(rec.passed?'Verified':step.type==='verify'?'Verify actual work':step.type==='sql'?'Run and verify query':'Submit for review',async()=>{
-   if(busy||rec.passed)return;
+  const check=button(rec.passed?passedLabel:step.type==='verify'?'Verify actual work':step.type==='sql'?'Run and verify query':selfReview?'Submit for self-review':'Submit for review',async()=>{
+   if(busy||rec.passed||paused())return;
+   if(selfReview){
+    rec.attempts++;
+    const result=window.AvighnaNoteReview.assess(rec.value,step);
+    if(!result.ready){rec.feedback=result.message+' '+step.hint;feedback.textContent=rec.feedback;save();return;}
+    rec.feedback='';openReview(id,rec,rec.value);return;
+   }
    busy=true;check.disabled=true;if(input)input.disabled=true;feedback.textContent='Reviewing evidence…';
    rec.attempts++;
    try{
     rec.feedback=await grade(step,rec.value);rec.passed=true;addLog(task.id+' / '+(i+1)+' verified.');
-    if(task.steps.every((_,j)=>record(task,j).passed)&&!done(task)){state.finished[task.id]={at:virtual(),late:virtual()>deadline(task)};addLog(task.id+' completed.');}
-    trigger();
-    if(completedAll()&&state.since){state.elapsed+=Date.now()-state.since;state.since=0;addLog('Workday completed.');}
+    settle(task);
    }catch(err){rec.feedback=err.message||String(err);}
    finally{busy=false;save();if(dialog.open)render();else updateClock();}
   });
-  check.disabled=rec.passed||busy;card.append(check,feedback);detail.append(card);
+  check.disabled=rec.passed||busy||paused()||!!pending;card.append(check);
+  if(paused()&&!rec.passed&&!pending)card.append(make('small',resumeHint,'av-shift-paused'));
+  card.append(feedback);detail.append(card);
+  if(pending)showPanel(card,reviewPanel(id,step,pending,rec.value,labels=>{
+   rec.passed=true;rec.reviewVersion=3;rec.ticked=labels;rec.feedback='Self-reviewed and saved in your work log.';addLog(task.id+' / '+(i+1)+' self-reviewed.');settle(task);
+  }),pending);
  });
- if(done(task))detail.append(make('p','Assignment verified · '+(state.finished[task.id].late?'Submitted after deadline. Reflect on the delay.':'Submitted on time.'),'av-shift-success'));
+ if(done(task))detail.append(make('p',(selfReviewed(task)?'Assignment complete · ':'Assignment verified · ')+(state.finished[task.id].late?'Submitted after deadline. Reflect on the delay.':'Submitted on time.'),'av-shift-success'));
  if(completedAll())detail.append(make('p','Workday complete. Download your evidence log for mentor review.','av-shift-success'));
  const log=make('details',undefined,'av-shift-log');log.append(make('summary','Activity log'));for(const e of state.log.slice(0,12))log.append(make('p',clock(e.at)+' · '+e.msg));detail.append(log);
  updateClock();
 }
 function tick(){
  const before=Object.keys(state.events).length;trigger();
- if(Object.keys(state.events).length!==before&&dialog.open&&!busy){const active=document.activeElement;if(!active||!['TEXTAREA','INPUT','SELECT'].includes(active.tagName))render();else{notice='New workplace alert. Close and reopen the workday to review.';const header=$('avShiftClock');if(header)header.title=notice;}}
+ // While the learner is typing, only the sticky alert changes; "Show" redraws the panel.
+ if(Object.keys(state.events).length!==before&&dialog.open&&!busy){const active=document.activeElement;if(!active||!['TEXTAREA','INPUT','SELECT'].includes(active.tagName)&&!active.closest?.('.note-review'))render();}
  updateClock();
 }
 const entry=button('Start / resume workday',openPanel,'av-shift-entry');

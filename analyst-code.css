@@ -84,3 +84,42 @@
 #daCode .dv-open-tabs{display:flex}
 #daCode .dv-csv{color:#7acb9a}
 #daCodeBriefPane #data[hidden]{display:none!important}
+
+/* The editor fits under the window bar and next-step strip, and scrolls inside its own panes. */
+#desk:not([hidden]):has(>.work:not([hidden])){display:flex;flex-direction:column;overflow:hidden;overflow:clip}
+#desk:has(>.work:not([hidden]))>:is(nav,#daNextApp){flex:none}
+#desk>.work.da-ide-work:not([hidden]){display:flex!important;flex-direction:column;flex:1 1 0;min-height:0}
+#desk #daCode{flex:1;min-height:0;display:flex;flex-direction:column;overflow:clip}
+#desk #daCode>:is(.dv-title,.dv-status){flex:none}
+#desk #daCode .dv-body{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+#desk #daCode .dv-side{min-height:0;overflow:auto}
+#desk #daCode .dv-center{display:flex;flex-direction:column;min-height:0;overflow:auto}
+#desk #daCode .dv-center>:is(.dv-tabs,.dv-welcome){flex:none}
+#desk #daCodeEditor{flex:1 0 auto;display:flex;flex-direction:column;height:0;min-height:200px}
+#desk #daCodeEditor>.dv-breadcrumb{flex:none}
+#desk #daCodeMount{flex:1 1 0;min-height:110px}
+#desk #daCodeMount .cm-editor{height:100%}
+#desk #daCodeOutput:not([hidden]){flex:0 0 auto;display:flex;flex-direction:column;max-height:45%;min-height:150px;overflow:auto}
+#desk #daCodeOutput>*{flex:none}
+#desk #daCodeOutput pre#output{flex:0 1 auto;max-height:none;min-height:60px;overflow:auto}
+#desk #daCodeBriefPane{flex:none}
+#desk #daCode .dv-brief-data{max-height:min(38dvh,420px)}
+#desk #daCodeBriefPane:has(#savedReports[open]) .dv-brief-data{max-height:min(55dvh,560px)}
+#daCodeStale{margin:0;padding:5px 9px;background:#3d3113;border-bottom:1px solid #8a6d1d;color:#ffe2a1;font:600 12px/1.4 system-ui,sans-serif}
+#daCodeStale~pre#output{opacity:.75}
+#daCodeStale[hidden]~pre#output{opacity:1}
+@media(max-width:700px){
+ #desk #daCode .dv-body{grid-template-rows:auto minmax(0,1fr)}
+ #desk #daCode[data-sidebar=closed] .dv-body{grid-template-rows:minmax(0,1fr)}
+ #desk #daCode .dv-side{max-height:150px}
+}
+/* Short windows: the pane scrolls as one, so keep Run pinned to its top. */
+@media(max-height:700px){
+ #desk #daCodeEditor:not([hidden]){display:contents}
+ #desk #daCodeEditor>.dv-breadcrumb{position:sticky;top:0;z-index:6;background:#151516}
+ #desk #daCodeBreadcrumb{display:none}
+ #desk #daCodeMount{flex:none;height:160px}
+ #desk #daCode .dv-center{scroll-padding-top:52px}
+}
+@media(max-height:700px) and (max-width:700px){#desk #daCode .dv-center{scroll-padding-top:96px}}
+@media(max-height:450px){#desk #daCode>.dv-status{display:none}}

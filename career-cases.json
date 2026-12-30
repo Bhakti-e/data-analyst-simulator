@@ -59,7 +59,8 @@
           "Count an order once, not each refund event as its own numerator entry.",
           "\\b(?:use|include|count|take)\\s+(?:each|every|all)\\s+(?:(?:separate|settled|partial|13)\\s+){0,4}refund\\s+(?:event\\w*|transaction\\w*)|\\b(?:numerator|refunded order count)\\s*(?:is|=|:|equals?)\\s*13\\b|\\bcount\\s+(?:the same |each )?orders?\\s+(?:more than once|repeatedly|twice|multiple times)\\b|\\bcount\\s+(?:each |every )?partial refund\\s+(?:separately|as (?:its own|an additional) order)\\b"
         ]
-      ]
+      ],
+      "model": "For March, 9 orders with a settled refund out of 120 completed orders gives a refunded-order rate of 7.5%. Each order is counted once even if it had several partial refunds, so the 13 refund events are not the numerator. I would label the figure as a share of orders, not of refund events."
     }
   },
   {
@@ -114,7 +115,8 @@
           "Do not replace the left join with an inner join that drops the order without a ticket.",
           "\\b(?:use|switch to|perform|keep|choose) (?:an? )?inner join\\b"
         ]
-      ]
+      ],
+      "model": "O101 has two ticket rows, so the raw join counts it twice and returns four rows for three completed orders. I would aggregate tickets to one row per order ID first. Then a left join from the order ledger still keeps O103, which has no ticket."
     }
   },
   {
@@ -173,7 +175,8 @@
           "Do not merge by resemblance or delete unresolved rows.",
           "\\b(?:use fuzzy|fuzzy join the|auto[- ]?match all|delete unmatched|discard unmatched|join similar)\\b"
         ]
-      ]
+      ],
+      "model": "I trim spaces and convert IDs to uppercase, and accept a match only when it resolves to a unique order ID. That adds 9 matches to the 186 exact ones, leaving 5 of 200 events unmatched or ambiguous. Those 5 go into an exceptions table, excluded pending review, and the raw file stays unchanged."
     }
   },
   {
@@ -222,9 +225,10 @@
       "contradictions": [
         [
           "Missing amounts remain unknown; do not recode blanks as zero.",
-          "\\b(?:convert|replace|treat|fill|imput\\w*|record)\\s+(?:the |both |all |missing |any ){0,3}(?:blank\\w*|nulls?|missing (?:values?|amounts?))\\s+(?:(?:with|as|to)\\s+)?0\\b|\\b(?:blank\\w*|nulls?)\\s*(?:is|are|=|equals?)\\s*0\\b"
+          "\\b(?:convert|replace|treat|fill|imput\\w*|record)\\s+(?:the |both |all |missing |any ){0,3}(?:blank\\w*|nulls?|missing (?:values?|amounts?))(?:\\s+(?:amounts?|values?|rows?|entries|fields?|cells?))?\\s+(?:(?:with|as|to)\\s+)?0\\b|\\b(?:blank\\w*|nulls?)\\s*(?:is|are|=|equals?)\\s*0\\b"
         ]
-      ]
+      ],
+      "model": "The known settled refund total is INR 180, from 100, 80 and a genuine zero. Two amounts are blank, which means they were not provided, so I report them as missing separately instead of turning them into zeros. The total therefore covers three of the five records."
     }
   },
   {
@@ -275,7 +279,8 @@
           "The data show North, not West, has the higher rate.",
           "\\bwest\\b.{0,15}\\b(?:higher rate|greater rate|higher risk|exceeds north)|\\bnorth\\b.{0,15}\\b(?:lower rate|less than west)"
         ]
-      ]
+      ],
+      "model": "I would chart the refunded-order rate by region, with completed-order counts shown as context. North is higher at 5% (12 of 240) and West is lower at 3% (18 of 600), even though West has more refunded orders."
     }
   },
   {
@@ -326,7 +331,8 @@
           "An increase in refund count does not by itself establish an increase in the rate.",
           "\\b(?:refund rate|refund share|quality problem)\\b.{0,12}\\b(?:went up by|rose by|increased by)\\s*12\\b"
         ]
-      ]
+      ],
+      "model": "The refund rate is unchanged at 6% in both weeks (48 of 800 and 60 of 1,000), a change of 0 percentage points. The 12 extra refunds came with 200 more completed orders. I would break the rate down by product and channel mix before calling it a quality problem."
     }
   },
   {
@@ -381,7 +387,8 @@
           "The data are stale at review time, not current.",
           "\\b(?:dashboard|data)\\s+(?:is|are|looks?)\\s+(?:current|fully up to date|fresh)\\b"
         ]
-      ]
+      ],
+      "model": "The dashboard is stale: the last successful load was Sunday 19:00 IST, so at Monday 10:00 it is 15 hours behind a 4 hour target. Figures are complete only up to that cutoff. I have asked data engineering to investigate the missed refresh and will update you once it reloads."
     }
   },
   {
@@ -436,7 +443,8 @@
           "A proportional random sample is not a selection of high-risk cases only.",
           "\\b(?:pick|select|target|sample|draw)\\s+(?:only\\s+)?(?:the\\s+)?(?:highest[- ]risk|most suspicious)\\b"
         ]
-      ]
+      ],
+      "model": "I would use a proportional allocation by channel: online gets 12 of the 20 reviews and store gets 8, matching their 60% and 40% share. Within each channel I draw at random with a fixed seed. I save the seed, the input snapshot and the sampled IDs so anyone can repeat the draw."
     }
   },
   {
@@ -491,7 +499,8 @@
           "Do not call the difference resolved before the specific pending records are confirmed.",
           "\\b(?:fully reconciled|already reconciled|no (?:further )?(?:review|confirmation|verification) (?:is )?(?:needed|required))\\b"
         ]
-      ]
+      ],
+      "model": "Finance is INR 70 above my processed total, and the two pending records of INR 40 and INR 30 could account for it. Before calling it explained, I will match both record IDs and amounts with Finance and check how each side treats settled and pending status."
     }
   },
   {
@@ -539,7 +548,8 @@
           "The available data do not prove that electronics caused the rate rise.",
           "\\b(?:electronics|product mix)\\b.{0,23}\\b(?:definitely caused|proved|proves|was the cause|caused the (?:rise|increase)|is the reason for)\\b"
         ]
-      ]
+      ],
+      "model": "West's refund rate rose from 3% to 4% while electronics grew from 15% to 35% of orders, so product mix may be part of the explanation, but it is not proven and nothing here points to staff. Next I would compare refund rates within the same product categories across both periods."
     }
   },
   {
@@ -587,7 +597,8 @@
           "Keep phone numbers and bank details out of the email.",
           "\\b(?:attach|send|share|include|forward)\\s+(?:all\\s+)?(?:the\\s+)?(?:customer names|phone numbers|bank (?:references|details)|raw ledger|raw export)\\b"
         ]
-      ]
+      ],
+      "model": "I am sending the case IDs for the suspected duplicate refunds, each with its finding category and amount, to the authorized reviewer to check in the approved case system. I have omitted customer names, phone numbers and bank references because the case ID is enough to look them up."
     }
   },
   {
@@ -642,7 +653,8 @@
           "This is a value-based share, not the percentage of customers.",
           "\\b2[.]4\\s*%\\s+of (?:the )?(?:customers?|buyers?|people)\\b"
         ]
-      ]
+      ],
+      "model": "Settled refund value was 2.4% of gross completed-order value for the period: INR 12,000 out of INR 500,000. It compares money with money, so it is not the percentage of customers who were refunded."
     }
   },
   {
@@ -697,7 +709,8 @@
           "Do not release the extract before the error-rate issue is corrected.",
           "\\b(?:release|publish|ship) (?:the extract |the file )?(?:anyway|now|without (?:a )?(?:fix|correction)|because fewer)\\b"
         ]
-      ]
+      ],
+      "model": "The invalid ID rate is 0.55% (11 of 2,000 records), which is above the 0.5% limit in the quality standard. I am blocking the release of today's extract until a corrected file arrives, and I have logged the 11 exceptions."
     }
   },
   {
@@ -752,7 +765,8 @@
           "Do not silently overwrite March or assign the refunds to April by arrival date.",
           "\\b(?:silently (?:edit|replace|overwrite)|(?:put|record|count|move|report) (?:both |the )?refunds? (?:in|into) april)\\b"
         ]
-      ]
+      ],
+      "model": "March version 2 increases settled refunds by INR 400 (INR 250 plus INR 150) over version 1. Both settled before the cutoff but only landed in the April replay, so they belong to March. I am keeping the version 1 figure visible, dating the restatement note and notifying readers of the leadership deck."
     }
   },
   {
@@ -803,7 +817,8 @@
           "Do not include the incomplete timestamps or use all 80 as the KPI denominator.",
           "\\b(?:use|include|count|take)\\s+all\\s+80\\b|\\b(?:denominator|divisor)\\s*(?:is|=|:|equals?)\\s*80\\b|\\b(?:count|assume|treat)\\b.{0,18}\\bmissing\\b.{0,18}\\bas\\b.{0,8}\\b(?:breaches|successes|met)\\b"
         ]
-      ]
+      ],
+      "model": "In the main KPI, 20 of the 75 complete cases took more than 48 hours, so 26.7% missed the service target. Another 5 refunded orders are missing a settled timestamp, so they are excluded from this figure and reported separately."
     }
   },
   {
@@ -851,7 +866,8 @@
           "A screenshot by itself does not make the audit reproducible.",
           "\\b(?:send|attach|use|provide)\\s+only\\s+(?:a |the )?screenshot\\b"
         ]
-      ]
+      ],
+      "model": "Start from the dated CSV snapshot in the audit folder, then run the saved query against it using the written KPI definition. Check the row counts and totals against the signed-off reconciliation note, which is the validation evidence in the same folder. Raise any difference or new exception with me as the owner."
     }
   },
   {
@@ -899,7 +915,8 @@
           "Do not state the duration records are all complete or delete open exceptions.",
           "\\b(?:delete|remove)\\s+(?:the |all )?(?:exceptions? list|exceptions? log|open exceptions?)\\b|\\ball (?:duration|timestamp) records (?:are )?complete\\b"
         ]
-      ]
+      ],
+      "model": "The March dashboard version 2 is approved and released, with the source cutoff shown. Five older cases lack settled timestamps and are excluded from the duration KPI, so that metric does not cover every case. I suggest Operations owns the follow-up and tracks them until they are resolved."
     }
   }
 ]

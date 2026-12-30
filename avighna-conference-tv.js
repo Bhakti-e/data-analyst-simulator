@@ -9,7 +9,7 @@ window.AvighnaConferenceTV=(()=>{
   hud.style.cssText='position:fixed;z-index:23;right:clamp(10px,2vw,26px);bottom:clamp(12px,3vh,28px);width:min(333px,calc(100vw - 20px));background:#153039f5;color:#eef6f2;border:1px solid #6f9c91;border-radius:10px;padding:10px;font:14px/1.35 system-ui;box-shadow:0 8px 25px #0006';
   const controls=make('div');controls.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap';const summary=make('p');summary.style.cssText='margin:4px 0 8px;overflow-wrap:anywhere';summary.setAttribute('role','status');
   const create=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;b.style.cssText='margin:0;padding:7px 9px;min-height:38px;background:#264852;color:#fff;border:1px solid #749488;border-radius:5px;font:600 13px system-ui';return b;};
-  const computer=create('Conference TV computer',openInbox),pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',()=>{deck=null;index=0;draw();});
+  const computer=create('Conference TV computer',openInbox),pick=create('Open slides',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',()=>{deck=null;index=0;draw();});
   controls.append(computer,pick,before,next,read,stop);hud.append(summary,controls);document.body.append(hud);hud.hidden=true;
   const dialog=make('dialog');dialog.setAttribute('aria-label','Conference presentation');
   dialog.style.cssText='width:min(510px,calc(100vw - 20px));max-height:80dvh;overflow:auto;background:#13272a;color:#e6f5ef;border:1px solid #6f9c91;border-radius:14px;padding:16px;font:15px/1.5 system-ui';
@@ -37,7 +37,7 @@ window.AvighnaConferenceTV=(()=>{
    pen.fillStyle='#daeee3';pen.font='700 22px system-ui';pen.fillText('AVIGHNA  /  CONFERENCE',42,43);
    if(!deck){
     fillLines('Conference TV',42,171,876,62,2,'700 62px system-ui','#163a30');
-    fillLines('Use the Conference TV computer to open your in-game inbox and present a downloaded PowerPoint.',44,249,820,39,5,'30px system-ui','#39594c');
+    fillLines('Use the Conference TV computer to open your in-game inbox and present a downloaded slide deck.',44,249,820,39,5,'30px system-ui','#39594c');
    }else{
     const slide=deck.slides[index];
     fillLines(slide.title||'Untitled slide',42,140,880,51,2,'700 47px system-ui','#163a30');
@@ -62,7 +62,7 @@ window.AvighnaConferenceTV=(()=>{
   function openInbox(){
    if(!terminalNear)return;
    showDialog('Conference TV · My inbox');
-   dialog.append(make('p','This is your in-game inbox. Send yourself a PowerPoint attachment from Mail at your desk.'));
+   dialog.append(make('p','This is your in-game inbox. Send yourself a slide deck attachment from Mail at your desk.'));
    const messages=window.AvighnaConferenceDeck?.inbox()||[];
    if(!messages.length)dialog.append(make('p','No messages to yourself yet.'));
    for(const item of messages){
@@ -76,7 +76,7 @@ window.AvighnaConferenceTV=(()=>{
    dialog.append(make('p','From: '+item.sender));
    const message=make('p',item.body);message.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';dialog.append(message);
    const status=make('p');status.setAttribute('role','status');
-   if(!item.attachments.length)dialog.append(make('p','No PowerPoint attachments in this message.'));
+   if(!item.attachments.length)dialog.append(make('p','No slide decks attached to this message.'));
    for(const file of item.attachments){
     const row=make('p');row.append(create('Download '+file.title+'.pptx',()=>{
      const result=window.AvighnaConferenceDeck?.download(file.id);
@@ -92,7 +92,7 @@ window.AvighnaConferenceTV=(()=>{
    if(!terminalNear)return;
    showDialog('Conference TV · Room Downloads');
    const saved=window.AvighnaConferenceDeck?.downloaded()||[];
-   if(!saved.length)dialog.append(make('p','Nothing downloaded yet. Open My inbox, then download a PowerPoint attachment.'));
+   if(!saved.length)dialog.append(make('p','Nothing downloaded yet. Open My inbox, then download a slide deck attachment.'));
    for(const item of saved){
     const row=make('p');
     row.append(create('Present '+item.title,()=>{deck=item;index=0;dialog.close();draw();next.disabled?read.focus():next.focus();}));dialog.append(row);
