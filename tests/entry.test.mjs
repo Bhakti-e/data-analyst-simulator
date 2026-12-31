@@ -42,3 +42,11 @@ test('the 3D office loads only when someone walks in, from files that both versi
   assert.match(read('office-engine.js'), /window\.AvighnaOfficeEngine=\{start:/);
   assert.ok(size('analyst.bundle.js') < 60_000, 'the 3D engine is not shipped twice');
 });
+
+test('the logo is a small vector file, and the browser icon has a picture fallback', () => {
+  const page = read('index.html');
+  assert.match(page, /rel="icon" href="\.\/app\/logo-small\.svg"/);
+  assert.match(page, /rel="apple-touch-icon" href="\.\/app\/logo-180\.png"/);
+  assert.ok(size('app/logo.svg') + size('app/logo-small.svg') < 5_000);
+  assert.ok(size('app/logo-180.png') < 12_000);
+});

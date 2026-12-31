@@ -496,5 +496,5 @@ test('no markup injection, no outside requests, no em dashes, and local files ex
     }
   }
   const page = files.map(source).join('\n');
-  for (const reused of ['audit-handoff.js', 'note-review.js', 'editor-engine.js', 'sql-asm.js', 'onboarding.js', 'avighna-emblem.webp']) assert.ok(page.includes(reused), reused);
+  for (const reused of ['audit-handoff.js', 'note-review.js', 'editor-engine.js', 'sql-asm.js', 'onboarding.js']) assert.ok(page.includes(reused), reused);
 });
