@@ -191,7 +191,7 @@ test('developer track keeps rule-based notes with no model',()=>{
 });
 
 test('note-review loads before its users and never writes HTML',()=>{
- const html=read('index.html'),at=name=>{const i=html.search(new RegExp('<script defer src="\\./'+name+'\\.js\\?v='));assert.ok(i>=0,name+' is a versioned deferred script');return i;};
+ const html=read('classic.html'),at=name=>{const i=html.search(new RegExp('<script defer src="\\./'+name+'\\.js\\?v='));assert.ok(i>=0,name+' is a versioned deferred script');return i;};
  assert.ok(at('note-review')<at('career-month'));
  assert.ok(at('note-review')<at('workday'));
  assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(read('note-review.js')));

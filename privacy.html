@@ -24,7 +24,8 @@ li{margin:.35em 0}
 <p>There is no account or sign-in, and the simulator has no server of its own. Your work is saved in your browser. Its files contain no analytics, advertising or tracking scripts and set no cookies.</p>
 
 <h2>What is saved on your device</h2>
-<p>The simulator uses this browser's local storage for:</p>
+<p>The simulator uses this browser's local storage. The training month saves your progress, queries, code, answers and notes there. If it finds work from the old version, it reads it to carry finished days over and leaves the original as it is.</p>
+<p>The old version, which is still available, also saves:</p>
 <ul>
 <li>training progress, reviews, reports and case notes</li>
 <li>SQL and Python files, notebooks and their saved outputs</li>
@@ -39,16 +40,17 @@ li{margin:.35em 0}
 <p>Each service below receives the usual request details, such as your IP address and browser type.</p>
 <ul>
 <li><strong>The web host.</strong> The public copy linked from the project is on GitHub Pages, so GitHub receives a request whenever a page or file of the simulator loads.</li>
-<li><strong>cdn.jsdelivr.net.</strong> Running Python in the Code Editor, Notebook or Cloud Notebook downloads the Python runtime (Pyodide) and packages such as pandas and Matplotlib.</li>
+<li><strong>cdn.jsdelivr.net.</strong> Running Python in the training month, or in the old version's Code Editor, Notebook or Cloud Notebook, downloads the Python runtime (Pyodide) and packages such as pandas and Matplotlib.</li>
 <li><strong>pypi.org and files.pythonhosted.org.</strong> Notebook code that imports seaborn installs it from the Python Package Index.</li>
-<li><strong>en.wikipedia.org.</strong> Only when you press Search Wikipedia in the Browser app. The words you searched for are sent to Wikipedia, without cookies or a referrer.</li>
-<li><strong>avighnagame.netlify.app.</strong> Only if you follow the Back to AVIGHNA Games link.</li>
+<li><strong>en.wikipedia.org.</strong> Only when you press Search Wikipedia in the old version's Browser app. The words you searched for are sent to Wikipedia, without cookies or a referrer.</li>
+<li><strong>avighnagame.netlify.app.</strong> Only if you follow the Back to AVIGHNA Games link in the old version.</li>
 </ul>
 <p>Python code that you run can make its own web requests. Read imported notebooks before you run them.</p>
 
 <h2>Clearing your data</h2>
 <ul>
-<li>Restart does not erase everything. Saved reports and career-month casework are kept.</li>
+<li>Start over erases the training month only. Work from the old version is kept, and so is a copy of any save that could not be read.</li>
+<li>In the old version, Restart does not erase everything. Saved reports and career-month casework are kept.</li>
 <li>To erase everything, open your browser's settings, find the stored data for this site's address and delete it. Download anything you want to keep first.</li>
 <li>In a private or incognito window, the data is removed when you close the private session.</li>
 <li>On a shared computer, erase the site data when you finish.</li>

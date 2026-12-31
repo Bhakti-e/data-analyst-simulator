@@ -88,12 +88,12 @@ test('the literal reader sees interface text and ignores comments and patterns',
 test('no advertisement, paid access or reply limit remains',()=>{
   const banned=/advertis|av-office-ad|data-av-ad|ad space|paid access|practice limit|work-coach-limit|guided replies left/i;
   // privacy.html is left out because it states that there is no advertising.
-  for(const name of [...uiScripts,...uiStyles,'index.html'])assert.doesNotMatch(read(name),banned,name);
+  for(const name of [...uiScripts,...uiStyles,'classic.html'])assert.doesNotMatch(read(name),banned,name);
   assert.ok(!existsSync(join(root,'office-ad-rail.css')));
 });
 
 test('pages show no third-party product names',()=>{
-  for(const name of ['index.html','privacy.html'])
+  for(const name of ['classic.html','privacy.html'])
     for(const text of pageText(read(name)))assert.equal(oldName(text),undefined,name+': '+text.slice(0,120));
 });
 
@@ -113,7 +113,7 @@ test('the bundled app names and coach text use the new names',()=>{
 });
 
 test('every desktop app key still exists',()=>{
-  const html=read('index.html');
+  const html=read('classic.html');
   const keys=['dashboard','analysis','files','prep','teamChat','notebook','reporting','sheets','slides','notepad','docs','browser','mail','bin','paint','colab','tableau'];
   const present=[...html.matchAll(/<button[^>]*data-launch="([^"]+)"/g)].map(m=>m[1]);
   assert.deepEqual([...present].sort(),[...keys].sort());
@@ -123,12 +123,12 @@ test('every desktop app key still exists',()=>{
 });
 
 test('local links and assets in the pages resolve to files',()=>{
-  for(const page of ['index.html','privacy.html']){
+  for(const page of ['classic.html','privacy.html']){
     const links=[...read(page).matchAll(/\s(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(link=>!/^(?:[a-z]+:|#|\/\/)/i.test(link));
     assert.ok(links.length,page);
     for(const link of links)assert.ok(existsSync(join(root,link.split(/[?#]/)[0])),page+': '+link);
   }
-  assert.match(read('index.html'),/href="\.\/privacy\.html"/);
+  assert.match(read('classic.html'),/href="\.\/privacy\.html"/);
 });
 
 test('the privacy page names every external host found in the code',()=>{
@@ -145,7 +145,7 @@ test('the privacy page names every external host found in the code',()=>{
 });
 
 test('basic accessibility hooks are present',()=>{
-  const html=read('index.html');
+  const html=read('classic.html');
   assert.match(html,/id="scene" role="region" aria-label="[^"]+"/);
   for(const [,attributes] of html.matchAll(/<button([^>]*data-key="[wasd]"[^>]*)>/g))assert.match(attributes,/aria-label=/);
   assert.match(read('style.css'),/prefers-reduced-motion:\s*reduce/);

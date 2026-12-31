@@ -139,8 +139,8 @@ test('the checklist has four points and the model email passes the checks', () =
 
 test('the rules in the form are the ones checked', () => {
   assert.deepEqual([...audit.requirements].map(([code]) => code), ['evidence', 'choice', 'count', 'detail']);
-  assert.match(read('index.html'), /<fieldset id="simMailNext"[^>]*><legend>What should happen next\?<\/legend>/);
-  const html = read('index.html');
+  assert.match(read('classic.html'), /<fieldset id="simMailNext"[^>]*><legend>What should happen next\?<\/legend>/);
+  const html = read('classic.html');
   // Deferred scripts run in order, so the panel and length check exist before Mail can call them.
   assert.ok(html.indexOf('<script defer src="./note-review.js') > 0);
   assert.ok(html.indexOf('note-review.js') < html.indexOf('analyst-mail.js'), 'note-review.js loads first');

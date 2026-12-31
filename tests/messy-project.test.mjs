@@ -282,7 +282,7 @@ test('new files follow the house rules and index.html loads them', () => {
     assert.ok(!source.includes('\u2014'), name + ' has an em dash');
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(source), name);
   }
-  const html = read('index.html');
+  const html = read('classic.html');
   for (const tag of ['href="./messy-project.css?v=1"', 'src="./messy-project-data.js?v=1"', 'src="./messy-project.js?v=1"']) assert.equal(html.split(tag).length, 2, tag);
 });
 
