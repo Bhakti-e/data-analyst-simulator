@@ -29,3 +29,16 @@ test('pictures and fonts stay small, and the font licences ship with them', () =
   assert.ok(size('app/fonts/bodoni-moda-600.woff2') + size('app/fonts/space-mono-400.woff2') < 36_000);
   for (const name of ['bodoni-moda', 'space-mono']) assert.match(read(`app/fonts/${name}-LICENSE.txt`), /SIL Open Font License/i);
 });
+
+test('the 3D office loads only when someone walks in, from files that both versions share', () => {
+  const page = read('index.html'), office = read('app/office.js');
+  assert.match(page, /id="landingOffice"/);
+  assert.doesNotMatch(page, /office-engine|avighna-office/);
+  assert.match(office, /canWalk/);
+  for (const [, name] of office.matchAll(/'([\w-]+\.js)'/g)) {
+    assert.ok(existsSync(new URL(name, root)), name);
+    assert.ok(read('classic.html').includes('./' + name), name + ' in the old version');
+  }
+  assert.match(read('office-engine.js'), /window\.AvighnaOfficeEngine=\{start:/);
+  assert.ok(size('analyst.bundle.js') < 60_000, 'the 3D engine is not shipped twice');
+});

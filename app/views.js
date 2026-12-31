@@ -23,7 +23,7 @@ export function renderHome({ count, total, weeks, note, next, today }) {
         ? el('button', { type: 'button', class: 'path-row', onclick: row.go }, inside)
         : el('span', { class: 'path-row' }, inside));
     });
-    return el('li', {}, el('details', { class: 'week', open: week.open },
+    return el('li', { class: 'week-block' }, el('details', { class: 'week', open: week.open || window.matchMedia('(min-width: 901px)').matches },
       el('summary', {}, el('span', { class: 'week-name' }, week.name + ' · ' + week.theme), el('span', { class: 'week-count', text: week.done + ' of ' + week.rows.length })),
       el('ol', { class: 'week-days' }, rows)));
   }));

@@ -331,10 +331,10 @@ const rules = css => [...bare(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, se
 test('type stays on the scale and the three weights', () => {
   const tokens = source('tokens.css');
   const sizes = [...tokens.matchAll(/--fs-(\d+):\s*(\d+)px/g)];
-  assert.deepEqual(sizes.map(m => Number(m[2])), [13, 15, 17, 20, 26, 32, 48]);
+  assert.deepEqual(sizes.map(m => Number(m[2])), [13, 15, 17, 20, 26, 32, 48, 64]);
   for (const name of files) {
     for (const [, value] of source(name).matchAll(/(?<![-\w])(?:font-size|fontSize)['"]?\s*:\s*['"]?([^;'"}\n]+)/g)) {
-      assert.match(value.trim(), /^(?:var\(--fs-(?:13|15|17|20|26|32|48|input)\)|inherit)$/, name + ': ' + value);
+      assert.match(value.trim(), /^(?:var\(--fs-(?:13|15|17|20|26|32|48|64|input)\)|inherit)$/, name + ': ' + value);
     }
     for (const [, value] of source(name).matchAll(/(?<![-\w])(?:font-weight|fontWeight)['"]?\s*:\s*['"]?([^;'"}\n]+)/g)) {
       assert.match(value.trim(), /^(?:var\(--fw-(?:regular|medium|semibold)\)|[456]00(?: [456]00)?|inherit)$/, name + ': ' + value);
@@ -350,7 +350,7 @@ test('the display face is only used large, and spaced capitals only for short la
   const css = rules(source('workspace.css'));
   const display = css.filter(([, body]) => body.includes('var(--font-display)'));
   assert.ok(display.length >= 8);
-  for (const [selector, body] of display) assert.match(body, /font-size: var\(--fs-(20|26|32|48)\)/, selector);
+  for (const [selector, body] of display) assert.match(body, /font-size: var\(--fs-(20|26|32|48|64)\)/, selector);
   const labels = css.filter(([, body]) => body.includes('var(--font-label)'));
   assert.equal(labels.length, 1);
   assert.match(labels[0][1], /font-size: var\(--fs-13\)/);

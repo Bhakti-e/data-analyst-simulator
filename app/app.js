@@ -5,6 +5,7 @@ import { TOTAL, WEEKS, timeline, bringOver, importNote } from './timeline.js';
 import { importWork } from './imports.js';
 import * as finalRail from './tasks/finalrail.js';
 import * as shell from './shell.js';
+import * as office from './office.js';
 import * as views from './views.js';
 import * as codeTask from './tasks/code.js';
 import * as messageTask from './tasks/message.js';
@@ -95,7 +96,7 @@ const contextFor = target => ({
 
 function show(next, { push = true, focus = true } = {}) {
   view = next;
-  if (next !== 'home' && next !== 'closing') {
+  if (!shell.outside(next) && next !== 'closing') {
     mount(day);
     if (state().view !== next) dispatch({ type: 'go', view: next });
     if (data.current !== day.id) { data.current = day.id; persist(); }
@@ -112,6 +113,7 @@ function goTo(hash, options) {
   const wanted = shell.parseHash(hash, ids);
   const i = ids.indexOf(wanted.day);
   if (wanted.view === 'closing' && store.monthDone(days, data)) show('closing', options);
+  else if (wanted.view === 'month' || (wanted.view === 'office' && office.canWalk())) show(wanted.view, options);
   else if (i >= 0 && reachable(days[i], i, wanted.view)) { day = days[i]; show(wanted.view, options); }
   else show('home', options);
 }
@@ -149,11 +151,11 @@ function homeModel() {
 }
 
 const altFor = () => {
-  if (view === 'closing') return { label: 'All days', go: () => show('home') };
+  if (view === 'closing') return { label: 'All days', go: () => show('month') };
   const s = state();
   if (view === 'send' && s.status === 'review') return { label: 'Revise ' + (day.message.noun ?? 'email'), go: () => message.reviseInPlace() };
   if (view === 'send' && s.status !== 'approved') return { label: !day.code ? 'Back to the data' : day.code.modes.length > 1 ? 'Back to code' : 'Back to query', go: () => show('work') };
-  if (view === 'wrap') return days[days.indexOf(day) + 1] ? { label: 'Download my work', go: download } : { label: 'All days', go: () => show('home') };
+  if (view === 'wrap') return days[days.indexOf(day) + 1] ? { label: 'Download my work', go: download } : { label: 'All days', go: () => show('month') };
   return null;
 };
 const noteFor = () => {
@@ -201,17 +203,23 @@ function render() {
 }
 
 function draw() {
-  shell.showScreen(view, view !== 'home' && !day.code);
+  shell.showScreen(view, !shell.outside(view) && !day.code);
   $('storageWarning').hidden = storageOk;
-  if (view === 'home') {
-    document.title = 'AVIGHNA training: a month as a data analyst';
+  if (shell.outside(view)) {
     const model = homeModel();
+    document.title = view === 'month' ? 'All days | AVIGHNA' : view === 'office' ? 'The office | AVIGHNA' : 'AVIGHNA training: a month as a data analyst';
     views.renderHome(model);
     $('welcomePrimary').textContent = model.button;
     $('welcomeReset').hidden = !days.some(item => stateOf(item).started);
     $('oldSaveOpen').hidden = !oldSaves().length;
+    const walk = office.canWalk();
+    $('landingOffice').hidden = !walk;
+    $('landingWork').textContent = model.button;
+    $('landingWork').className = 'btn ' + (walk ? 'btn-secondary' : 'btn-primary');
+    if (view === 'office') drawOffice(model);
     return;
   }
+  $('officeButton').hidden = !office.canWalk();
   const closing = view === 'closing';
   $('helpButton').hidden = closing;
   if (closing) {
@@ -249,6 +257,18 @@ function draw() {
   if (view === 'feedback') views.renderFeedback(day, state());
   if (view === 'wrap') views.renderWrap(day, state());
   renderActions();
+}
+
+function drawOffice(model) {
+  const done = store.monthDone(days, data);
+  const target = nextUp();
+  $('officeDay').textContent = done ? 'Finished' : target.final ? 'After the month' : 'Day ' + target.n;
+  $('officeTask').textContent = model.today;
+  $('officeGoal').textContent = done ? 'Your month is ready to read back.' : target.brief.goal;
+  $('officeStatus').textContent = 'Opening the office';
+  office.enter(() => view === 'office').then(
+    () => { $('officeStatus').textContent = ''; },
+    () => { $('officeStatus').textContent = 'The 3D office could not open here. Your desk still works.'; });
 }
 
 /* ---------- Narrow screens: Task, Editor, Results ---------- */
@@ -296,7 +316,7 @@ const actions = {
   revise: () => { dispatch({ type: 'revise' }); show('send'); },
   seeReply: () => show('feedback'),
   wrap: () => dispatchAndShow({ type: 'wrap' }, 'wrap'),
-  nextDay: () => openDay(days.find(item => item.id === store.wrapAction(days, data, days.indexOf(day)).day)),
+  nextDay: () => cameByOffice ? enterOffice() : openDay(days.find(item => item.id === store.wrapAction(days, data, days.indexOf(day)).day)),
   export: download
 };
 
@@ -304,11 +324,28 @@ const actions = {
 $('primary').addEventListener('click', event => { if (event.detail < 2) actions[event.currentTarget.dataset.action]?.(); });
 $('welcomePrimary').addEventListener('click', event => {
   if (event.detail >= 2) return;
-  if (store.monthDone(days, data)) show('closing');
-  else openDay(days[ids.indexOf(store.homeAction(days, data).id)]);
+  startWork();
 });
 $('run').addEventListener('click', () => code?.run());
-$('homeButton').addEventListener('click', () => show('home'));
+$('homeButton').addEventListener('click', () => show('month'));
+$('landingMonth').addEventListener('click', () => show('month'));
+$('welcomeBack').addEventListener('click', () => show('home'));
+
+/* ---------- The office ---------- */
+
+let cameByOffice = false;   // then the next day also starts in the office
+const nextUp = () => days.find(item => item.id === store.homeAction(days, data).id);
+const startWork = () => store.monthDone(days, data) ? show('closing') : openDay(nextUp());
+const enterOffice = () => { cameByOffice = true; show('office'); };
+for (const id of ['landingOffice', 'officeButton']) $(id).addEventListener('click', enterOffice);
+for (const id of ['landingWork', 'officeSit']) $(id).addEventListener('click', event => { if (event.detail < 2) startWork(); });
+$('officeLeave').addEventListener('click', () => { cameByOffice = false; show('home'); });
+window.addEventListener('keydown', event => {
+  if (view !== 'office' || event.key.toLowerCase() !== 'e' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (document.querySelector('dialog[open]') || event.target.matches?.('input, select, textarea')) return;
+  event.preventDefault();
+  startWork();
+});
 $('sampleToggle').addEventListener('click', () => {
   const open = $('sample').hidden;
   $('sample').hidden = !open;
@@ -325,7 +362,7 @@ shell.wireDialogs({
     data.modules[target.id] = target.initial();
     persist();
     day = target;
-    show('home');
+    show('month');
   },
   resetAll() {
     unmount();
@@ -384,7 +421,7 @@ $('oldSaveCopy').addEventListener('click', async () => {
 });
 
 window.addEventListener('popstate', () => goTo(location.hash, { push: false }));
-narrow.addEventListener('change', () => { if (view !== 'home') placeTable(); });
+narrow.addEventListener('change', () => { if (!shell.outside(view) && view !== 'closing') placeTable(); });
 
 /* ---------- Start ---------- */
 

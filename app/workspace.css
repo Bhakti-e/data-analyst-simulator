@@ -17,31 +17,64 @@ input[type="checkbox"]:checked { border-color: var(--color-action); background: 
 input[type="checkbox"]:checked::before { content: ""; width: 4px; height: 8px; margin-bottom: 2px; border: solid var(--color-on-action); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 input:is([type="radio"], [type="checkbox"]):disabled { opacity: 0.65; cursor: default; }
 
-/* ---------- Welcome ---------- */
+/* ---------- Landing ---------- */
 
-.welcome { position: fixed; inset: 0; overflow: auto; background: var(--color-brand); }
-/* The painting keeps its subject to the right, clear of the panel. */
-.welcome-still { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 72% 50%; }
-.welcome-panel {
-  position: absolute;
-  left: var(--s-6);
-  top: var(--s-4);
-  bottom: var(--s-4);
-  width: min(460px, calc(100% - 2 * var(--s-6)));
-  height: fit-content;
-  max-height: calc(100% - 2 * var(--s-4));
-  margin-top: auto;
-  overflow-y: auto;
-  padding: var(--s-4) var(--s-5) var(--s-3);
-  background: var(--color-surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-overlay);
+/* The picture holds its left edge, where the open sky carries the words. */
+.landing { position: fixed; inset: 0; overflow: auto; display: flex; flex-direction: column; background: var(--paper-200); }
+.landing-picture { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 0 50%; }
+.landing-text { position: relative; width: min(41vw, 640px); padding: clamp(24px, 4vh, 48px) 0 0 clamp(32px, 4vw, 72px); }
+.landing-brand { display: flex; align-items: center; gap: var(--s-3); font-weight: var(--fw-semibold); letter-spacing: 0.08em; }
+.landing-brand img { width: 28px; height: auto; }
+.landing h1 { margin-top: clamp(16px, 4vh, 48px); font-family: var(--font-display); font-size: var(--fs-48); font-weight: var(--fw-regular); line-height: 1.04; letter-spacing: -0.01em; }
+.landing-lead { max-width: 40ch; margin-top: var(--s-4); font-size: var(--fs-17); }
+.landing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-5); }
+.landing-foot { position: relative; width: fit-content; margin-top: auto; padding: 0 0 clamp(16px, 3vh, 32px) clamp(32px, 4vw, 72px); background: none; }
+.landing-facts { list-style: none; line-height: 1.8; }
+.landing-links { display: flex; gap: var(--s-4); margin-top: var(--s-2); }
+@media (min-width: 1440px) and (min-height: 760px) { .landing h1 { font-size: var(--fs-64); } }
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .landing-picture { position: static; flex: none; height: auto; aspect-ratio: 840 / 484; }
+  .landing-text { width: auto; padding: var(--s-4) var(--s-4) var(--s-5); }
+  .landing h1 { font-size: var(--fs-32); margin-top: var(--s-3); }
+  .landing-actions { flex-direction: column; align-items: stretch; }
+  .landing-foot { width: auto; padding: var(--s-4) var(--s-4) max(var(--s-4), env(safe-area-inset-bottom)); background: var(--color-surface); }
 }
+
+/* ---------- The office ---------- */
+
+.office { position: fixed; inset: 0; overflow: hidden; background: var(--sea-800); }
+.office-scene canvas { display: block; touch-action: none; cursor: grab; }
+.office-scene canvas:active { cursor: grabbing; }
+.office-card { position: absolute; left: var(--s-5); bottom: var(--s-5); width: min(380px, calc(100% - 2 * var(--s-5))); max-height: calc(100% - 2 * var(--s-5)); overflow: auto; padding: var(--s-4) var(--s-5) var(--s-5); background: var(--color-surface); border-radius: var(--radius); }
+.office-card h1 { margin: var(--s-1) 0 var(--s-2); font-family: var(--font-display); font-size: var(--fs-26); font-weight: var(--fw-regular); line-height: 1.15; }
+.office-card .btn { margin-top: var(--s-4); }
+.office-card kbd { margin-left: var(--s-2); background: var(--sea-900); color: var(--paper-50); }
+.office-keys { margin-top: var(--s-3); font-size: var(--fs-13); color: var(--color-muted); }
+.office-status { position: absolute; top: 40%; left: 50%; transform: translateX(-50%); padding: var(--s-3) var(--s-4); background: var(--color-surface); border-radius: var(--radius); }
+.office-status:empty { display: none; }
+.office-leave { position: absolute; top: var(--s-4); left: var(--s-5); background: var(--color-surface); color: var(--color-ink); }
+.office-leave:hover { background: var(--color-sunken); }
+/* Door, blind and conference controls belong to the office files; they show only while you are in the room. */
+body:not([data-view="office"]) :is(.av-conference-tv, .av-office-room-controls, .av-office-west-control, body > button[aria-pressed]) { display: none !important; }
+.av-office-dialogue, .av-conference-tv, .av-office-room-controls button, .av-office-west-control, body > button[aria-pressed] { background: var(--sea-800) !important; color: var(--paper-50) !important; border-color: var(--sea-600) !important; border-radius: var(--radius) !important; font-family: var(--font-text) !important; }
+
+.av-office-dialogue button { min-height: var(--control-height); padding: 0 var(--s-4); background: var(--sea-700); color: var(--paper-50); border: 0; border-radius: var(--radius); cursor: pointer; }
+.av-office-dialogue button:hover { background: var(--sea-600); }
+.av-office-dialogue form { display: flex; gap: var(--s-2); }
+.av-office-dialogue input { flex: 1; min-height: var(--control-height); background: var(--color-field); color: var(--color-field-ink); border: 0; border-radius: var(--radius); }
+
+/* ---------- All days ---------- */
+
+.welcome { position: fixed; inset: 0; overflow: auto; }
+.welcome-panel { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); min-height: 100%; }
+.welcome-head { display: flex; flex-direction: column; padding: var(--s-6) var(--s-6) var(--s-4); background: var(--color-surface); }
+.welcome-foot { margin-top: auto; }
+button.welcome-brand { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; cursor: pointer; }
 .welcome-brand { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2); font-weight: var(--fw-semibold); letter-spacing: 0.08em; }
 .welcome-brand img { width: 28px; height: auto; }
-.welcome h1 { font-family: var(--font-display); font-size: var(--fs-26); font-weight: var(--fw-regular); line-height: 1.15; }
+.welcome h1 { margin-top: var(--s-5); font-family: var(--font-display); font-size: var(--fs-48); font-weight: var(--fw-regular); line-height: 1.15; }
 .welcome h1 + p { margin-top: var(--s-2); color: var(--color-muted); }
-.home-today { margin: var(--s-3) calc(-1 * var(--s-5)) 0; padding: var(--s-3) var(--s-5) var(--s-4); background: var(--color-canvas); }
+.home-today { margin: var(--s-6) calc(-1 * var(--s-6)) 0; padding: var(--s-4) var(--s-6) var(--s-5); background: var(--color-canvas); }
 .home-today-title { font-family: var(--font-display); font-size: var(--fs-20); line-height: 1.3; }
 .welcome-actions { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-2); }
 .welcome-actions .btn { min-width: 176px; }
@@ -51,7 +84,7 @@ input:is([type="radio"], [type="checkbox"]):disabled { opacity: 0.65; cursor: de
 .home-progress progress::-webkit-progress-value { background: var(--color-pass); }
 .home-progress progress::-moz-progress-bar { background: var(--color-pass); }
 .import-note { margin-top: var(--s-3); padding: var(--s-2) var(--s-3); background: var(--color-action-tint); border-radius: var(--radius); font-size: var(--fs-13); }
-.welcome-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-1); }
+.welcome-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: auto; padding-top: var(--s-5); }
 .welcome-foot { flex-direction: column; align-items: stretch; gap: 0; }
 .home-links { display: flex; align-items: center; gap: var(--s-4); }
 .home-links #welcomeReset { margin-left: auto; }
@@ -59,8 +92,7 @@ input:is([type="radio"], [type="checkbox"]):disabled { opacity: 0.65; cursor: de
 .home-link { display: inline-flex; align-items: center; min-height: var(--control-height); font-size: var(--fs-13); color: inherit; }
 
 .path, .week-days { list-style: none; }
-.path { margin-top: var(--s-1); }
-.path > li + li { border-top: 1px solid var(--color-line); }
+.path { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: var(--s-5); align-content: center; max-width: 1080px; padding: var(--s-5); }
 .week summary { display: flex; align-items: center; gap: var(--s-2); min-height: var(--control-height); font-weight: var(--fw-semibold); cursor: pointer; }
 .week summary::before { content: "+"; width: var(--s-3); color: var(--color-action); }
 .week[open] summary::before { content: "−"; }
@@ -431,12 +463,13 @@ kbd { padding: 1px var(--s-1); border-radius: var(--radius-small); background: v
 }
 
 @media (max-width: 760px) {
-  .welcome-still { position: static; display: block; height: 216px; object-position: 50% 0; }
-  .welcome-panel { position: static; width: auto; max-height: none; min-height: calc(100% - 216px); padding: var(--s-4) var(--s-4) max(var(--s-5), env(safe-area-inset-bottom)); border-radius: 0; box-shadow: none; }
-  .welcome { background: var(--color-surface); }
+  .welcome-panel { display: block; }
+  .welcome-head { padding: var(--s-4); }
+  .path { display: block; padding: var(--s-2) var(--s-4) var(--s-5); }
+  .path > li + li { border-top: 1px solid var(--color-line); }
   .welcome-actions { flex-direction: column; align-items: stretch; gap: var(--s-3); }
-  .welcome h1 { font-family: var(--font-display); font-size: var(--fs-26); }
-  .home-today { margin-inline: calc(-1 * var(--s-4)); padding: var(--s-4); }
+  .welcome h1 { margin-top: var(--s-3); font-size: var(--fs-32); }
+  .home-today { margin: var(--s-4) calc(-1 * var(--s-4)) 0; padding: var(--s-4); }
   .case-goal { padding: var(--s-3); }
 
   .body, .workspace[data-screen] .body { display: block; overflow-y: auto; }
@@ -569,7 +602,6 @@ kbd { padding: 1px var(--s-1); border-radius: var(--radius-small); background: v
 }
 
 @media (min-width: 761px) and (max-height: 500px) {
-  .welcome-panel { padding: var(--s-3) var(--s-4); }
 }
 
 /* ---------- Every page starts at the same height under the header ---------- */
@@ -680,7 +712,7 @@ kbd { padding: 1px var(--s-1); border-radius: var(--radius-small); background: v
 
 /* ---------- Short labels: spaced capitals. Never for sentences. ---------- */
 
-.step, .is-current .step, .goal-block h2, .task h3, .rail-extra h2, #tableBlock > summary, .panel-head h2, .panel-head .target-note, .brief-body h3, .wrap-grid h3, .split-side h3, .split .brief-body h3, .used h2, .summary h2, .picks legend, figcaption, .brief-title .from, #railFrom, .week-name, .week-count, .path-status, .home-progress span, .home-next, .month h3, .month-day {
+.step, .is-current .step, .goal-block h2, .task h3, .rail-extra h2, #tableBlock > summary, .panel-head h2, .panel-head .target-note, .brief-body h3, .wrap-grid h3, .split-side h3, .split .brief-body h3, .used h2, .summary h2, .picks legend, figcaption, .brief-title .from, #railFrom, .week-name, .week-count, .path-status, .home-progress span, .home-next, .landing-facts, .month h3, .month-day {
   font-family: var(--font-label);
   font-size: var(--fs-13);
   font-weight: var(--fw-regular);

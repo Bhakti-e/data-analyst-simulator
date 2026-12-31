@@ -15,6 +15,7 @@ Third-party components retain their respective licenses and notices.
 ## What is where
 
 - `index.html` and `app/`: the training month, 20 days and a final project.
+- `app/office.js`: opens the walkable 3D office from the landing page. It loads `office-engine.js` (Three.js and the walking controls) and the `avighna-*.js` room files only when someone walks in.
 - `classic.html` and the other files in the root: the old version with the 3D office and desktop. The training month also uses some of them, such as the SQL engine, the code editor and `career-cases.json`, so keep them.
 
 It is a static site with no build step. All links are relative, so it works from a subfolder such as GitHub Pages.

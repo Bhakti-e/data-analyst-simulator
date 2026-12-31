@@ -22,7 +22,7 @@ export function run(code, globals = {}) {
 }
 
 // Ledger builder (Kn), dedupe (qu), refunds (Yu, Qn), missions (rn) and grading (Dc, Nc).
-export const loadLedger = () => run(slice(read('analyst.bundle.js'), 'var Mi=[', 'var lM='));
+export const loadLedger = () => run(slice(read('analyst.bundle.js'), 'var Mi=[', 'function Ac('));
 
 export const loadReview = () => {
   const context = run(read('note-review.js'), { window: {} });

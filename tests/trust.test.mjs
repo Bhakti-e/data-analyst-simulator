@@ -106,9 +106,9 @@ test('scripts and styles show no third-party product names',()=>{
 
 test('the bundled app names and coach text use the new names',()=>{
   const bundle=read('analyst.bundle.js');
-  const start=bundle.indexOf('const $=Y, icons='),end=bundle.indexOf('@license',start);
+  const start=bundle.indexOf('const $=Y, icons='),end=bundle.length;
   assert.ok(start>0&&end>start);
-  for(const text of literals(bundle.slice(start,bundle.lastIndexOf('/**',end))))assert.equal(oldName(text),undefined,text.slice(0,120));
+  for(const text of literals(bundle.slice(start,end)))assert.equal(oldName(text),undefined,text.slice(0,120));
   for(const old of ['VS Code','A Word note','a Word note','Google Colab','Jupyter Notebook'])assert.ok(!bundle.includes(old),old);
 });
 

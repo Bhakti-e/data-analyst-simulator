@@ -85,6 +85,7 @@
   --fs-26: 26px;
   --fs-32: 32px;
   --fs-48: 48px;
+  --fs-64: 64px;
   --fs-input: var(--fs-15);
   --fw-regular: 400;
   --fw-medium: 500;
@@ -110,7 +111,7 @@
 /* ---------- Which area gets which colour ---------- */
 
 /* Sea: tools and the data you are given. */
-.bar, .switcher, .rail, .editor-panel, .welcome, .welcome-panel, #briefSide, .case-table, .sheet, .facts, .chart-output, .split-side {
+.bar, .switcher, .rail, .editor-panel, .welcome-head, .landing-foot, .office-card, .office-status, .office-leave, #briefSide, .case-table, .sheet, .facts, .chart-output, .split-side {
   color-scheme: dark;
   color: var(--color-ink);
   --color-canvas: var(--sea-900);

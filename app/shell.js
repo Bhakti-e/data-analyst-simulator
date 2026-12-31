@@ -2,19 +2,22 @@
 import { $, el, icon, setVisible } from './dom.js';
 
 export const VIEWS = Object.freeze(['brief', 'work', 'send', 'feedback', 'wrap']);
-const HEADINGS = { closing: 'closingHeading', home: 'welcomeHeading', brief: 'taskHeading', work: 'workHeading', case: 'caseHeading', send: 'sendHeading', feedback: 'feedbackHeading', wrap: 'wrapHeading' };
+// Screens outside the working frame: the landing page, all days, and the office.
+const OUTSIDE = { home: 'landing', month: 'welcome', office: 'office' };
+export const outside = view => view in OUTSIDE;
+const HEADINGS = { closing: 'closingHeading', home: 'landingHeading', month: 'welcomeHeading', office: 'officeTask', brief: 'taskHeading', work: 'workHeading', case: 'caseHeading', send: 'sendHeading', feedback: 'feedbackHeading', wrap: 'wrapHeading' };
 
-/* ---------- Addresses: #day2/work, and nothing for home ---------- */
+/* ---------- Addresses: #day2/work, and nothing for the landing page ---------- */
 
 export function parseHash(hash, ids) {
   const [first, second] = String(hash).replace(/^#/, '').split('/');
   if (ids.includes(first) && VIEWS.includes(second)) return { day: first, view: second };
-  if (first === 'closing') return { day: null, view: 'closing' };
+  if (['closing', 'month', 'office'].includes(first)) return { day: null, view: first };
   // Short addresses without a day mean day 1.
   if (VIEWS.includes(first)) return { day: ids[0], view: first };
   return { day: null, view: 'home' };
 }
-export const formatHash = (day, view) => view === 'home' ? '' : view === 'closing' ? '#closing' : '#' + day + '/' + view;
+export const formatHash = (day, view) => view === 'home' ? '' : ['closing', 'month', 'office'].includes(view) ? '#' + view : '#' + day + '/' + view;
 
 export function writeAddress(day, view, push) {
   const hash = formatHash(day, view);
@@ -25,11 +28,11 @@ export function writeAddress(day, view, push) {
 
 // A career day works on a data page instead of the editor, so its work step is its own screen.
 export function showScreen(view, paper) {
-  const home = view === 'home';
   const screen = view === 'work' && paper ? 'case' : view;
-  setVisible($('welcome'), home);
-  setVisible($('workspace'), !home);
-  if (!home) $('workspace').dataset.screen = screen;
+  for (const [name, id] of Object.entries(OUTSIDE)) setVisible($(id), name === view);
+  setVisible($('workspace'), !outside(view));
+  document.body.dataset.view = view;
+  if (!outside(view)) $('workspace').dataset.screen = screen;
   for (const name of [...VIEWS, 'case', 'closing']) setVisible($(name + 'View'), name === screen);
 }
 
