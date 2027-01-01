@@ -25,7 +25,20 @@
  ].map(Object.freeze));
  function countStated(message,expected){
   const text=String(message??'').toLowerCase().replace(orderRef,' ').replace(idList,' ');
-  return RegExp(alone(words[expected]?expected+'|'+words[expected]:String(expected))).test(text);
+  // Match the claimed quantity of extra/repeated rows, not any incidental number.
+  const numbers='(?:[0-9]+|'+words.join('|')+')';
+  const quantity=alone(numbers);
+  const claimPatterns=[
+    '('+quantity+')\\s+(?:extra|duplicate[ds]?|repeated|additional|more)\\s+(?:order\\s+)?(?:rows?|records?|entries?|transactions?)\\b',
+    '('+quantity+')\\s+(?:rows?|records?|entries?|transactions?)\\s+(?:are|were)\\s+(?:extra|duplicate[ds]?|repeated|additional)\\b',
+    '('+quantity+')\\s+duplicates?\\b',
+    '\\b(?:extra|duplicate[ds]?|repeated|additional)\\s+(?:rows?|records?|entries?|transactions?)\\s*(?:are|were|is|was|:|=)\\s*('+quantity+')'
+  ];
+  let claims=claimPatterns.flatMap(pattern=>[...text.matchAll(new RegExp(pattern,'gi'))]);
+  if(!claims.length)claims=[...text.matchAll(new RegExp('('+quantity+')\\s+(?:rows?|records?|entries?|transactions?)\\b','gi'))];
+  if(!claims.length)claims=[...text.matchAll(new RegExp('\\b(?:rows?|records?|entries?)\\b[^.!?;]{0,40}\\ball\\s+('+quantity+')\\s+of\\s+them\\b','gi'))];
+  const values=claims.map(m=>/^\d+$/.test(m[1])?Number(m[1]):words.indexOf(m[1]));
+  return values.length>0&&values.every(value=>value===expected);
  }
  const longEnough=message=>window.AvighnaNoteReview.assess(message,{criteria:[['any text',/(?:)/]],min:8}).ready;
  window.AvighnaAuditReview=Object.freeze({

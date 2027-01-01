@@ -14,6 +14,7 @@ window.AvighnaOfficeDialogue=(()=>{
   priya:['Analyst','I’m checking category totals before the report goes out.','I match the totals to a source query and check that the report is using the same date range.']
  };
  function reply(name,role,value){
+  const dynamic=window.AvighnaWorkplace?.advice(name,value,undefined,window.AvighnaWorkday?.currentFeedback()||document.getElementById('output')?.textContent||'');if(dynamic)return dynamic;
   const q=value.toLowerCase(), profile=work[name.toLowerCase()]||[role||'Teammate','I’m working on my team assignment and checking the results before I hand it over.','I can explain the work I’m doing. Ask what I’m working on or why I’m checking it.'];
   if(/\b(hi|hey|hello|morning)\b/.test(q)&&q.split(/\s+/).length<4)return 'Hey. '+profile[1];
   if(/\b(thanks|thank you)\b/.test(q))return 'No problem.';

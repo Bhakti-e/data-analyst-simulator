@@ -1,0 +1,49 @@
+/* Word reference commands, design and local view. All selectors scoped to Word windows. */
+.av-word-extra-dialog{width:min(460px,calc(100vw - 24px));max-height:84dvh;overflow:auto;padding:0;background:#f7f9fc;color:#213650;border:1px solid #9bacbf;border-radius:7px;box-shadow:0 12px 35px #0004}
+.av-word-extra-dialog::backdrop{background:#14243c75}
+.av-word-extra-head{display:flex;align-items:center;justify-content:space-between;background:#214f8d;color:white;padding:7px 12px;gap:10px}
+.av-word-extra-head h2{font:600 16px Segoe UI,Arial,sans-serif;margin:0}
+.av-word-extra-head button{color:white!important;background:transparent!important;border:0!important;padding:4px 8px!important}
+.av-word-extra-body{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:14px;font:13px Segoe UI,Arial,sans-serif}
+.av-word-extra-body label{display:flex;flex-direction:column;gap:4px;width:100%;padding:0;margin:0;color:#253d5c}
+.av-word-extra-body label input{width:100%;margin:0;box-sizing:border-box;padding:6px!important}
+.av-word-extra-body label input[type=color]{width:85px;height:42px}
+.av-word-extra-body p{width:100%;margin:5px 0;white-space:pre-wrap}
+.av-word-extra-body button{padding:7px 11px;border:1px solid #9bacbf;background:white;color:#1b365b;border-radius:4px}
+:is(#devWriterPanel,#app-docs) .writer-page{background:var(--word-page-color,white)!important}
+:is(#devWriterPanel,#app-docs) [data-word-border=true] .writer-page{outline:2px solid #6c8db4;outline-offset:-12px}
+:is(#devWriterPanel,#app-docs) [data-word-theme=formal] .writer-page{font-family:Georgia,'Times New Roman',serif}
+:is(#devWriterPanel,#app-docs) [data-word-theme=modern] .writer-page{font-family:Arial,Calibri,sans-serif}
+:is(#devWriterPanel,#app-docs).av-word-grid .writer-page{background-image:linear-gradient(#9ba8b51a 1px,transparent 1px),linear-gradient(90deg,#9ba8b51a 1px,transparent 1px)!important;background-size:22px 22px!important}
+:is(#devWriterPanel,#app-docs).av-word-ruler .writer-page:before{content:'0     1     2     3     4     5     6     7';display:block;height:15px;background:repeating-linear-gradient(90deg,#6c7e8f 0 1px,transparent 1px 20px),#fafafa;border:1px solid #c9d2db;color:#63768b;font:10px Segoe UI,Arial,sans-serif;word-spacing:20px;margin:-12px 0 10px;pointer-events:none}
+:is(#devWriterPanel,#app-docs).av-word-reading .writer-page{cursor:default}
+#devWriterImported .writing-menu{position:sticky;top:0;z-index:3;background:#e6eef9}
+#devWriterImported #devWriterBackToDraft{background:#214f8d!important;color:#fff!important;border-color:#426aa0!important;font-weight:700}
+#avWordPrint{display:none}
+@media print{body:has(#avWordPrint)>*:not(#avWordPrint){display:none!important}#avWordPrint{display:block!important;box-sizing:border-box;padding:22mm;min-height:100vh;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Additive Word ribbon: keep all original tools and ensure every group scrolls on smaller screens. */
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-ribbon-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;flex:none}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-ribbon-tabs button{flex:none;white-space:nowrap}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-ribbon{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;min-width:0;flex:none}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-ribbon [hidden]{display:none!important}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-ribbon[hidden]{display:none!important}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-group{flex:none;min-width:max-content}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .writer-group>div{flex-wrap:nowrap}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group{position:relative;gap:2px;padding:4px 7px;border-right:1px solid #d1d9e5}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group>div{display:flex;gap:3px;align-items:stretch}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:45px;white-space:nowrap;font:11px/1.15 'Segoe UI',Arial,sans-serif;padding:4px 5px}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button .av-writer-icon{display:inline-grid;place-items:center;font:700 18px/1 'Segoe UI Symbol','Segoe UI',Arial,sans-serif;color:#1c5798;min-height:15px}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button:hover:not(:disabled){background:#dce9fa;border-color:#b5cce6}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button.av-writer-unavailable{color:#7a8492;opacity:.78;cursor:not-allowed}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button.av-writer-unavailable small{display:block;color:#838c99;font-size:9px}
+:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group>small{white-space:nowrap;color:#52647b;font:10px/1.2 'Segoe UI',Arial,sans-serif}
+@media(max-height:520px){:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group{padding:1px 4px}:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button{min-height:29px;padding:1px 4px;font-size:10px;gap:2px;flex-direction:row}:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button .av-writer-icon{font-size:13px}:is(#app-docs,#devWriterPanel) #devWriterDraft .av-writer-extra-group button.av-writer-unavailable small{display:none}}
+
+/* The document page, not the entire Word application, is the vertical scroll surface. */
+#app-docs:not([hidden]){height:var(--av-word-available,calc(100dvh - 78px))!important;max-height:var(--av-word-available,calc(100dvh - 78px))!important;min-height:0!important;overflow:hidden!important}
+#app-docs #devWriterDraft{height:100%;min-height:0!important;max-height:100%;overflow:hidden}
+#app-docs #devWriterDraft :is(.writer-app-bar,.writer-ribbon-tabs,.writer-ribbon,.writer-status-bar){flex:none}
+#app-docs #devWriterDraft #devWriterCanvas{min-height:0;max-height:100%;flex:1 1 0;overflow:auto;overscroll-behavior:contain}
+#app-docs #devWriterDraft .writer-backstage{flex:1 1 0;min-height:0;overflow:auto}
+@media(max-height:520px){#app-docs:not([hidden]){height:var(--av-word-available,calc(100dvh - 58px))!important;max-height:var(--av-word-available,calc(100dvh - 58px))!important}}

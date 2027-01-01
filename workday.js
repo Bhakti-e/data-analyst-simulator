@@ -2,6 +2,7 @@
 (() => {
 'use strict';
 const analyst=!!document.getElementById('analystCareer');
+const workplaceMode=analyst&&new URLSearchParams(location.search).has('workplace');
 const $=id=>document.getElementById(id);
 const key='avighna-workday-'+(analyst?'analyst':'developer');
 const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -43,7 +44,7 @@ const tasks=analyst?[
   note('Add the explanation you would give the reporting lead',[['Names South as the highest region',/south/i],['Gives South’s INR 3,050 net paid',/3050|3,050/i],['Labels the measure as net paid revenue',/net|paid/i],['Clarifies what is excluded or deducted',/exclu|refund|cancel|pend/i]],'Name the highest net-paid region and amount, define the metric and clarify the exclusions.',12,
    'South has the highest net paid revenue at INR 3,050, ahead of North at INR 2,300 and West at INR 1,700. Net paid means eligible order value minus refunds. Cancelled and pending orders are excluded, and repeated rows are counted only once.')
  ]},
- {id:'DA-105',title:'Incident: incomplete refresh',owner:'Ananya · Incident coordinator',due:390,estimate:'45–75 min',app:'analysis',source:PARTIAL,filename:'meridian-partial-refresh.csv',event:'incident',brief:'URGENT: the upstream export arrived incomplete. The approved control total before the refresh was INR 8,950 gross eligible. The new extract omits records. Freeze publication until Finance reconciles the discrepancy.',steps:[
+ {id:'DA-105',title:'Incident: incomplete refresh',owner:'Ananya · Incident coordinator',due:390,estimate:'45–75 min',app:'analysis',source:PARTIAL,filename:'meridian-partial-refresh.csv',event:'incident',brief:'URGENT: Finance needs the regional revenue update. A replacement export arrived; the last approved gross eligible control total is INR 8,950. Reconcile this extract and decide what can safely be shared.',steps:[
   sql('Recalculate the gross eligible total from the incomplete extract (unique records)',PARTIAL,PARTIAL_ALT,7800,8000,'Deduplicate order records, then sum Paid and Refunded amounts. Do not add excluded statuses.'),
   number('Calculate the missing gross amount against the approved control total (INR)',1150,'Subtract the incomplete total from 8,950.'),
   note('Send an incident update: impact, action and next checkpoint',[['States the INR 1,150 gap',/1150|1,150/i],['Pauses or holds publication',/hold|pause|freeze|stop|unpublish/i],['Names who is involved in the fix',/upstream|owner|finance/i],['Asks for a reconciled or refreshed extract',/reconcil|retry|re-export|refresh/i]],'Report the INR 1,150 gap, pause publication, name an owner and request a reconciled refresh.',16,
@@ -54,7 +55,8 @@ const tasks=analyst?[
   note('Write the executive handoff (findings, caveat, action, owner)',[['Reports the 30% refunded-order rate',/30\s*%|30\s*percent/i],['Reports INR 1,900 refunded',/1900|1,900/i],['Reports INR 7,050 net paid',/7050|7,050/i],['Reports the INR 1,150 refresh gap',/1150|1,150/i],['Warns that the new refresh is incomplete or on hold',/hold|incomplete|stale|not final/i],['Names an owner for the next action',/owner|finance|upstream/i]],'Include the 30% order rate, INR 1,900 refunded, INR 7,050 net paid, INR 1,150 refresh gap and an accountable next action.',25,
    'From the last approved data, the refunded-order rate is 30%, refunds total INR 1,900 and net paid revenue is INR 7,050. The latest refresh is incomplete, with INR 1,150 of gross eligible value missing, so it is on hold and these figures may be stale. The upstream export owner needs to send a corrected file, and I will reconcile it with Finance before anything is republished.'),
   note('Retrospective: what control would prevent a repeat?',[['Proposes a specific control, check or alert',/control|rule|check|alert|validat/i],['Targets duplicates, missing records or reconciliation',/duplicate|unique|reconcil|missing/i],['Says when it runs, around refresh or release',/before|publish|refresh|release/i]],'Propose a specific data-quality control and state when it must run.',12,
-   'I would add an automated check that reconciles row counts, unique order IDs and the gross eligible total against the approved control total. It should run after every refresh and before publishing, and block the release if records are missing or duplicated.')
+   'I would add an automated check that reconciles row counts, unique order IDs and the gross eligible total against the approved control total. It should run after every refresh and before publishing, and block the release if records are missing or duplicated.'),
+  verify('Email your executive slides to the conference room and present them to the team','conference','Create a saved presentation with your findings and caveat, send it to conf@avighna.com in Mail, then open it on the conference computer and finish presenting every slide.')
  ]}
 ]:[
  {id:'DEV-101',title:'Stand-up & clarify the tickets',owner:'Rohan · Engineering lead',due:30,estimate:'20–30 min',app:'team',brief:'Meridian Service Desk is in Sprint 04. You own two existing defects. The BA has clarified scope: do not redesign the whole app or add unrelated authentication, payment or notification features.',steps:[
@@ -92,16 +94,24 @@ const managerNote=analyst?{min:12,hint:'Mention the validation in progress, that
  criteria:[['Says validation or reconciliation is still in progress',/audit|validat|reconcil/i],['Says the numbers are not final or ready',/not final|prelim|hold|pending|not ready/i],['Says when you will update next',/next|by|update|time/i]],
  model:'I am still validating the refund data, so the numbers are not final and I would rather not quote a figure yet. The audit of repeated order rows is under way and I will send the next update within the hour. If you need something sooner, I can share what has been checked so far and what is still open.'}:null;
 const miniTotal=tasks.reduce((n,t)=>n+t.steps.length,0);
-const fresh=()=>({mode:'practice',elapsed:0,since:0,started:false,selected:tasks[0].id,answers:{},finished:{},events:{},log:[]});
+const fresh=()=>({shiftId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),mode:'real',elapsed:0,since:0,started:false,selected:tasks[0].id,answers:{},finished:{},events:{},log:[]});
 let state=read(key,fresh());
 if(!state||typeof state!=='object'||!state.answers||!state.finished||!state.events||!Array.isArray(state.log))state=fresh();
+if(!state.shiftId)state.shiftId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36);
+// Retain elapsed workplace time and evidence when moving legacy accelerated shifts to real time.
+if(state.mode!=='real'){
+ const now=Date.now(),running=Boolean(state.since);
+ state.elapsed=(state.elapsed+(running?Math.max(0,now-state.since):0))*510/120;
+ state.since=running?now:0;state.mode='real';
+ try{localStorage.setItem(key,JSON.stringify(state));}catch{}
+}
 let busy=false,warning='',notice='',noticeTarget='',timer;
 const reviews=new Map(); // open self-review panels; memory only, so a reload returns to the draft
 const resumeHint='Resume the clock to submit.';
 const span=(mode)=>mode==='real'?510:120;
 const virtual=()=>Math.max(0,(state.elapsed+(state.since?Math.max(0,Date.now()-state.since):0))/60000*510/span(state.mode));
 const clock=m=>{const total=540+Math.floor(Math.max(0,m));return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +'+Math.floor(total/1440)+'d':'');};
-function save(){try{localStorage.setItem(key,JSON.stringify(state));warning='';}catch{warning='Progress could not be saved in this browser.';}}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));warning='';}catch{warning='Progress could not be saved in this browser.';}document.dispatchEvent(new Event('avighna:workday-updated'));}
 function addLog(msg){state.log.unshift({at:Math.round(virtual()),msg});state.log=state.log.slice(0,120);}
 const done=t=>Boolean(state.finished[t.id]);
 const selfReviewed=t=>t.steps.some((_,i)=>record(t,i).reviewVersion===3);
@@ -155,6 +165,7 @@ function query(csv,statement){
 }
 const normalizeCsv=s=>String(s??'').trim().replace(/\r/g,'');
 async function checkNative(kind){
+ if(kind==='conference'){const proof=window.AvighnaWorkplace?.currentReceipt();if(!proof)throw Error('No completed presentation for this workday. Send a saved deck to conf@avighna.com, open it in the room and finish presenting.');return 'Presented '+proof.title+' ('+proof.slideCount+' slides) from the current shift’s conference inbox.';}
  if(kind==='dashboard'){
   const reports=read('avighna.powerbi.practice.recent.v1',[]);
   const r=Array.isArray(reports)&&reports.find(x=>normalizeCsv(x.csv)===normalizeCsv(SUMMARY)&&String(x.group)==='0'&&String(x.metric)==='3'&&x.agg==='Sum'&&['bar','column'].includes(x.chart)&&(!x.filter||x.filter==='all'||x.filter==='All'));
@@ -224,12 +235,13 @@ function closePanel(){if(dialog.open)dialog.close();updateClock();}
 dialog.addEventListener('close',()=>{notice='';updateClock();});
 dialog.addEventListener('keydown',e=>e.stopPropagation());
 dialog.addEventListener('keyup',e=>e.stopPropagation());
-function start(mode){state.started=true;state.mode=mode;state.since=Date.now();addLog('Workday started · '+(mode==='real'?'real-time shift':'120-minute practice shift'));save();render();}
+function start(){state.started=true;state.mode='real';state.since=Date.now();addLog('Workday started · real-time shift');save();render();if(analyst&&new URLSearchParams(location.search).has('workplace')){closePanel();document.dispatchEvent(new Event('avighna:workday-updated'));}}
 function pause(){if(busy||completedAll())return;if(state.since){state.elapsed+=Math.max(0,Date.now()-state.since);state.since=0;addLog('Training clock paused.');}else{state.since=Date.now();addLog('Training clock resumed.');}save();render();}
 function status(t){return done(t)?(selfReviewed(t)?(state.finished[t.id].late?'Late · complete':'Complete'):state.finished[t.id].late?'Late · verified':'Verified'):!available(t)?(t.event?'Awaiting alert':'Blocked'):virtual()>deadline(t)?'Overdue':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'Assigned';}
 function updateClock(){
  const completed=tasks.filter(done).length;
- floating.hidden=!state.started||dialog.open;
+ floating.hidden=workplaceMode||!state.started||dialog.open;
+ const status=$('workplaceClock');if(status)status.textContent=clock(virtual())+' · '+(completedAll()?'Shift complete':paused()?'Paused':tasks.filter(done).length+'/6 assignments');
  floating.textContent=(notice||'Workday')+' · '+clock(virtual())+' · '+completed+'/6';floating.title=notice||'Open workday assignments';
  const time=$('avShiftClock');if(time)time.textContent=clock(virtual())+(completedAll()?' · Finished':state.since?'':' · Paused')+(virtual()>510?' · Overtime':'');
  const alert=$('avShiftNewAlert');if(alert){alert.hidden=!notice;const text=alert.firstChild;if(text.textContent!==notice)text.textContent=notice;}
@@ -316,14 +328,12 @@ function render(){
  headActions.append(button('Close',closePanel,'av-shift-secondary'));head.append(title,headActions);
  shell.replaceChildren(head);
  if(!state.started){
-  const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected assignments, eighteen '+(analyst?'subtasks':'assessed subtasks')+', a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Choose your schedule; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
+  const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected assignments, '+miniTotal+' '+(analyst?'subtasks':'assessed subtasks')+', a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Work at real-time speed; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
   const options=make('div',undefined,'av-shift-start-options');
-  for(const [mode,title,desc] of [['practice','120-minute practice shift','A full simulated workday at 4.25× speed. Pause whenever you need to study.'],['real','8½-hour real-time shift','One real minute is one workplace minute. Includes a suggested lunch break.']]){
-   const item=make('div');item.append(make('h3',title),make('p',desc),button('Start shift',()=>start(mode)));options.append(item);
-  }
+  const item=make('div');item.append(make('h3','Real-time workday'),make('p','One real minute is one workplace minute. Includes a suggested lunch break.'),button('Start shift',start));options.append(item);
   startbox.append(options,make('small','Your timer and evidence save in this browser. The active clock continues across reloads until you pause or finish.'));shell.append(startbox);return;
  }
- const top=make('div',undefined,'av-shift-overview');const progress=make('strong');progress.id='avShiftProgress';top.append(progress,make('small','09:00–17:30 · Lunch target 12:30–13:00 · '+(state.mode==='real'?'Real time':'4.25× practice time')),button('Download work log',report,'av-shift-secondary'));shell.append(top);
+ const top=make('div',undefined,'av-shift-overview');const progress=make('strong');progress.id='avShiftProgress';top.append(progress,make('small','09:00–17:30 · Lunch target 12:30–13:00 · '+'Real time'),button('Download work log',report,'av-shift-secondary'));shell.append(top);
  // The alert lives in the sticky header, so it stays in view wherever the learner has scrolled.
  const alert=make('div',undefined,'av-shift-alert av-shift-new');alert.id='avShiftNewAlert';alert.hidden=!notice;alert.setAttribute('role','status');alert.append(make('span',notice),button('Show',showAlert,'av-shift-secondary'));head.append(alert);
 
@@ -334,7 +344,7 @@ function render(){
   const b=button('',()=>openTask(t.id),'av-shift-task');b.dataset.shiftTask=t.id;b.setAttribute('aria-current',String(t.id===state.selected));
   b.append(make('small',t.id+' · '+(t.event?'Incident':clock(t.due))),make('strong',t.title),make('span',status(t),'av-shift-state'));list.append(b);
  }
- const reset=button('Restart this workday',()=>{if(busy||!confirm('Restart the workday clock and evidence? Your original career curriculum, code and files will remain.'))return;state=fresh();reviews.clear();notice='';save();render();},'av-shift-secondary');list.append(reset);
+ const reset=button('Restart this workday',()=>{if(busy||!confirm('Restart the workday clock and evidence? Your original career curriculum, code and files will remain.'))return;state=fresh();reviews.clear();notice='';if(workplaceMode)start();else{save();render();}},'av-shift-secondary');list.append(reset);
  layout.append(list,detail);shell.append(layout);
  renderManager(detail);
  const task=tasks.find(t=>t.id===state.selected)||tasks[0];
@@ -369,6 +379,12 @@ function render(){
   if(step.type==='choice'){input=make('select');input.setAttribute('aria-label',step.title);const blank=make('option','Choose your response');blank.value='';input.append(blank);step.options.forEach((o,j)=>{const opt=make('option',o);opt.value=String(j);input.append(opt);});}
   else if(step.type==='note'||step.type==='sql'){input=make('textarea');input.rows=step.type==='sql'?4:3;input.maxLength=step.type==='sql'?8000:1400;input.placeholder=step.type==='sql'?'SELECT … FROM case_source':'Write your professional response…';input.setAttribute('aria-label',step.title);if(step.type==='sql')input.classList.add('av-shift-code');}
   else if(step.type==='number'){input=make('input');input.type='text';input.inputMode='decimal';input.placeholder='Enter calculated value';input.setAttribute('aria-label',step.title);}
+  if(step.type==='sql'&&analyst&&input){
+   const importSaved=button('Use saved SQL from Code Editor',()=>{const files=window.AvighnaAnalystCode?.mailFiles?.().filter(f=>f.kind==='sql')||[];if(!files.length){feedback.textContent='Save a SQL file in the Code Editor first.';return;}const select=make('select');select.setAttribute('aria-label','Select your saved SQL');for(const f of files){const op=make('option',f.name);op.value=f.id;select.append(op);}const attach=button('Use this query',()=>{const f=files.find(x=>x.id===select.value);if(f){input.value=f.body;rec.value=f.body;save();select.remove();attach.remove();}});card.append(select,attach);},'av-shift-secondary');card.append(importSaved);
+  }
+  if(step.type==='note'&&analyst&&input){
+   const useDoc=button('Use saved document',()=>{const files=[...(window.AvighnaAnalystWord?.mailFiles?.()||[]),...(window.AvighnaAnalystNotes?.mailFiles?.()||[])];if(!files.length){feedback.textContent='Create a document or text note and save it in your virtual files first.';return;}const select=make('select');select.setAttribute('aria-label','Choose saved document');for(const f of files){const op=make('option',f.name);op.value=f.id;select.append(op);}const attach=button('Use document text',()=>{const f=files.find(x=>x.id===select.value);if(f){input.value=String(f.plain||f.body||'').slice(0,1400);rec.value=input.value;save();select.remove();attach.remove();}});card.append(select,attach);},'av-shift-secondary');card.append(useDoc);
+  }
   if(input){input.value=rec.value;input.disabled=rec.passed||busy;if(pending)input.readOnly=true;input.oninput=()=>{rec.value=input.value;save();};card.append(input);}
   if(step.type==='verify'||step.type==='sql')card.append(make('small',step.type==='verify'?step.hint:'Read-only SQLite · table case_source · your query is also checked on a changed sample.'));
   const feedback=make('p',rec.feedback||'', 'av-shift-feedback');feedback.setAttribute('role','status');
@@ -406,10 +422,23 @@ function tick(){
  if(Object.keys(state.events).length!==before&&dialog.open&&!busy){const active=document.activeElement;if(!active||!['TEXTAREA','INPUT','SELECT'].includes(active.tagName)&&!active.closest?.('.note-review'))render();}
  updateClock();
 }
-const entry=button('Start / resume workday',openPanel,'av-shift-entry');
+const entry=button('Start / resume workday',openPanel,'av-shift-entry');entry.id='workdayEntry';
 const anchor=analyst?$('open'):$('devDesk');if(anchor)anchor.before(entry);
 const dashboardEntry=button('Open workday assignments',openPanel,'av-shift-entry');
 if(analyst)$('app-dashboard')?.prepend(dashboardEntry);else $('sprint-board')?.before(dashboardEntry);
+if(analyst)window.AvighnaWorkday={
+ context(){const task=tasks.find(t=>t.id===state.selected)||tasks[0];return {started:state.started,shiftId:state.shiftId,clock:clock(virtual()),conference:state.started&&available(tasks[5]),incidentPending:!!state.events.incident&&!done(tasks[4]),task:{id:task.id,title:task.title,filename:task.filename,sender:task.owner,deadline:clock(deadline(task))}};},
+ mail(){if(!state.started)return [];const messages=tasks.filter(t=>available(t)||done(t)).map(t=>({id:'shift:'+state.shiftId+':'+t.id,taskId:t.id,sender:t.owner,subject:t.id+' · '+t.title,body:t.brief+'\n\nDue: '+clock(deadline(t))+(t.id==='DA-106'?'\nPrepare a saved presentation and send it to conf@avighna.com. Present it in the conference room.':''),attachments:t.source?[{kind:'csv',name:t.filename,body:t.source}]:[]}));if(state.events.manager)messages.push({id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent executive update',body:'Finance needs an update now. A full dashboard is not ready. What can you responsibly communicate?\n\nDue: '+clock(state.events.manager.due),attachments:[]});return messages;},
+ source(){const t=tasks.find(t=>t.id===state.selected);return t?.source&&available(t)?{shiftId:state.shiftId,taskId:t.id,filename:t.filename,csv:t.source}:null;},
+ open(id){if(id==='manager'){openPanel();reveal(dialog.querySelector('.av-shift-interrupt'));return;}if(tasks.some(t=>t.id===id)){state.selected=id;save();openPanel();}},
+ currentFeedback(){const t=tasks.find(x=>x.id===state.selected);return t?.steps.map((_,i)=>record(t,i).feedback).filter(Boolean).at(-1)||'';}
+};
+if(workplaceMode){
+ document.body.classList.add('workplace-mode');
+ if(!state.started){state.started=true;state.mode='real';state.since=Date.now();addLog('Workday started · real-time shift');save();}
+ // Mail is the source of assignments. A quiet clock sits next to the arrival notification.
+ if(!state.shiftId)state.shiftId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36);
+}
 setInterval(tick,1000);updateClock();
 // Explicit preview link opens the briefing without starting the clock.
 if(new URLSearchParams(location.search).has('workday'))setTimeout(openPanel,150);

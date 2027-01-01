@@ -74,7 +74,7 @@ function refresh(){
   }else view.dispatch({effects:docState.reconfigure(EditorState.readOnly.of(!!source?.readOnly||!source&&original.disabled))});
   langInfo(view,x);const name=source?.name||(x==='py'?'analysis.py':'analysis.sql');$('daCodeFile').textContent=name;
   $('daCodeBreadcrumb').textContent=(source?.folder||'Sales Ledger')+' › '+name;
-  if($('daRunCareerSql'))$('daRunCareerSql').hidden=!source?.careerCase;
+  if($('daRunCareerSql'))$('daRunCareerSql').hidden=!(source?.careerCase||source?.workdayCase);
   markStale();
  }finally{flushing=false;}
 }
@@ -125,14 +125,14 @@ root.addEventListener('click',e=>{
 document.addEventListener('click',e=>{for(const menu of root.querySelectorAll('.dv-menu[open]'))if(!menu.contains(e.target))menu.open=false;});
 
 function leaveSource(){
- if(source?.careerCase&&careerWorker)stopCareer();
+ if((source?.careerCase||source?.workdayCase)&&careerWorker)stopCareer();
  if(source?.dirty)drafts.set(sourceKey(source),{...source});
  source=null;$('daCodeExercise').hidden=false;message('');refresh();return true;
 }
 function activate(file){
  if(!leaveSource())return;
  $('dashboardRun').click();source={...file,dirty:false,...drafts.get(sourceKey(file))};$('daCodeExercise').hidden=true;enter();
- message(source.careerCase?'Read-only SQLite practice on the case_source table. Your SQL draft stays with this day.':source.readOnly?'Practice dataset · read-only. Use File → Save As for an editable copy.':ext(source)==='csv'?'CSV text file. Saving this file does not change the practice database.':'Source file editing only. Run & validate is available in the practice task.');return true;
+ message(source.workdayCase?'Current workday SQL · table case_source. Run against your downloaded CSV, then save the query for review.':source.careerCase?'Read-only SQLite practice on the case_source table. Your SQL draft stays with this day.':source.readOnly?'Practice dataset · read-only. Use File → Save As for an editable copy.':ext(source)==='csv'?'CSV text file. Saving this file does not change the practice database.':'Source file editing only. Run & validate is available in the practice task.');return true;
 }
 function openCaseSql({day,csv}={}){
  if(!Number.isInteger(day)||day<4||day>20||typeof csv!=='string'||csv.length>30000||!csv.trim())return false;
@@ -146,10 +146,10 @@ function stopCareer(){
  if($('daRunCareerSql'))$('daRunCareerSql').disabled=false;
 }
 function runCareer(){
- if(!source?.careerCase||careerWorker)return;
+ if(!(source?.careerCase||source?.workdayCase)||careerWorker)return;
  const file=source, output=$('output'), button=$('daRunCareerSql');
  ranCode=codeSignature();
- $('daCodeOutput').hidden=false;$('daCodeTerminal').setAttribute('aria-expanded','true');output.textContent='Running the fictional case query…';
+ $('daCodeOutput').hidden=false;$('daCodeTerminal').setAttribute('aria-expanded','true');output.textContent='Running the SQL query against your workspace data…';
  $('daCodeOutput').scrollIntoView({block:'nearest'});
  try{
   careerWorker=new Worker(new URL('./career-sql-worker.js?v=1',import.meta.url));
@@ -162,10 +162,16 @@ function runCareer(){
    show(line(r.columns)+'\n'+r.rows.map(line).join('\n')+'\n\n'+(r.truncated?'First 100 rows shown.':r.rows.length+' row(s).'));
   };
   careerWorker.onerror=()=>show('The local SQLite runtime could not open.');
-  careerWorker.postMessage({csv:file.careerCase.csv,sql:file.body});
+  careerWorker.postMessage({csv:(file.workdayCase||file.careerCase).csv,sql:file.body});
  }catch{stopCareer();output.textContent='The local SQL runner is unavailable.';}
 }
 $('daRunCareerSql')?.addEventListener('click',runCareer);
+function openWorkdaySql(){
+ const job=window.AvighnaWorkday?.source?.();if(!job)return false;
+ const csv=window.AvighnaAnalystCsv?.list().find(f=>f.name===job.filename&&f.body===job.csv);
+ if(!csv){message('Read the assignment email and download its CSV first.');return false;}
+ return activate({draftId:'shift-'+job.shiftId+'-'+job.taskId,name:job.taskId.toLowerCase()+'-analysis.sql',folder:'Documents',body:'-- '+job.taskId+' • '+job.filename+'\nSELECT * FROM case_source LIMIT 10;',workdayCase:job});
+}
 function openLedger(){const body=window.AvighnaAnalystLedgerCsv?.();return typeof body==='string'&&activate({id:'orders-ledger',name:'orders.csv',folder:'Work files',kind:'ledger',body,readOnly:true});}
 function openCsv(file){return !!(file&&ext(file)==='csv'&&activate(file));}
 function showDialog(title){
@@ -176,6 +182,7 @@ function showDialog(title){
 function chooseOpen(){
  const d=showDialog('Open an in-game source file');if(!d)return;
  d.append(el('h3','Work files'),btn('orders.csv',()=>{d.close();openLedger();}));
+ const job=window.AvighnaWorkday?.source?.();if(job)d.append(btn('Start SQL analysis · '+job.filename,()=>{d.close();openWorkdaySql();}));
  for(const folder of folders){
   const list=[...available(),...exported()].filter(f=>f.folder===folder);d.append(el('h3',folder));
   if(!list.length)d.append(el('p','No source files.'));
@@ -192,7 +199,7 @@ function saveAs(){
   e.preventDefault();const n=cleanName(name.value), x=ext({name:n});
   if(!/\.(py|sql|txt|csv)$/i.test(n)){error.textContent='Use a .sql, .py, .csv, or .txt file name.';return;}
   if([...available(),...exported()].some(f=>f.folder===folder.value&&f.name.toLowerCase()===n.toLowerCase())){error.textContent='A source file with this name already exists in that folder.';return;}
-  const file={id:crypto.randomUUID(),name:n,folder:folder.value,body:model(),kind:'code',trashed:false};
+  const file={id:crypto.randomUUID(),name:n,folder:folder.value,body:model(),kind:'code',trashed:false,...(source?.workdayCase?{workdayCase:source.workdayCase}:{})};
   if(!persist([...files,file])){error.textContent='In-game storage is full. The file was not saved.';return;}
   if(source){const before=sourceKey(source);opened.delete(before);drafts.delete(before);source={...file,dirty:false};enter();}
   d.close();message('Saved '+n+' to in-game '+file.folder+'. Extension: '+langs[x]+'.');
@@ -249,7 +256,7 @@ function mailSave(a){
  const file={id:crypto.randomUUID(),name,folder,body:a.body,kind:'code',trashed:false};
  return persist([...files,file])?name:null;
 }
-window.AvighnaAnalystCode={draftMode,list:available,action,openLedger,openCsv,openCaseSql,mailFiles:()=>available().filter(f=>['csv','sql'].includes(ext(f))).map(f=>({...f,kind:ext(f)})),mailSave};
+window.AvighnaAnalystCode={draftMode,list:available,action,openLedger,openCsv,openCaseSql,openWorkdaySql,mailFiles:()=>available().filter(f=>['csv','sql'].includes(ext(f))).map(f=>({...f,kind:ext(f)})),mailSave};
 function desktop(){
  const host=$('daCodeDesktop');host.replaceChildren();
  for(const f of available().filter(f=>f.folder==='Desktop'))host.append(window.AVFileShelf.wrap(action(f),true,true));

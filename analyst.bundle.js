@@ -89,12 +89,12 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
  $('daCloseApp').onclick=()=>{last=0;running.delete(current);go('desktop');};
  $('launchSelected').onclick=()=>{if(selected)go(selected);};
  for(const b of icons){
-  b.addEventListener('click',ev=>{const name=b.dataset.launch,now=performance.now();if(ev.detail===0||ev.detail>=2||(name===selected&&now-last<950)){choose(name);go(name);last=0;}else{choose(name);last=now;}});
+  b.addEventListener('click',ev=>{const name=b.dataset.launch,now=performance.now();if(matchMedia('(pointer:coarse)').matches||ev.detail===0||ev.detail>=2||(name===selected&&now-last<950)){choose(name);go(name);last=0;}else{choose(name);last=now;}});
   b.addEventListener('dblclick',ev=>{ev.preventDefault();choose(b.dataset.launch);go(b.dataset.launch);last=0;});
  }
  $('dashboardRun').onclick=()=>go('analysis');$('dashboardReports').onclick=()=>$('myReports').click();
  window.addEventListener('keydown',ev=>{
-  if(document.querySelector('dialog[open]'))return;if(ev.key.toLowerCase()==='e'&&desk.hidden&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){ev.preventDefault();ev.stopImmediatePropagation();if(!window.avighnaOfficeCoach?.interact())open();}
+  if(document.querySelector('dialog[open]'))return;if(ev.key.toLowerCase()==='e'&&desk.hidden&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){ev.preventDefault();ev.stopImmediatePropagation();if(window.AvighnaAnalystOfficeControls){if(!window.AvighnaAnalystOfficeControls.interact())window.avighnaOfficeCoach?.interact();}else if(!window.avighnaOfficeCoach?.interact())open();}
   else if(ev.key==='Escape'&&!desk.hidden&&current!=='desktop'){ev.preventDefault();ev.stopImmediatePropagation();go('desktop',true);}
  },true);
  document.addEventListener("avighna:open-coached-app",ev=>{if(Object.hasOwn(apps,ev.detail)){desk.hidden=false;go(ev.detail);}});
@@ -124,12 +124,15 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
   ];
  }
  $('coachNext').onclick=()=>{
+  const contextHint=window.AvighnaWorkplace?.advice('Vikram','What is my current task?'); if(contextHint){tipApp='mail';$('coachNextText').textContent=contextHint;$('coachNextApp').textContent='Open Mail';$('coachNextApp').hidden=false;return;}
   const choices=nextSteps(), i=Math.min(stage,choices.length-1), [app,message]=choices[i];
   tipApp=app;$('coachNextText').textContent=message;$('coachNextApp').textContent='Open '+appTitles[app];$('coachNextApp').hidden=false;
   stage=(i+1)%choices.length;$('coachNext').textContent=choices.length>1?(stage?'Show another hint':'Repeat first hint'):'Repeat hint';
  };
  $('coachNextApp').onclick=()=>{if(current!=='vikram'||!tipApp)return;dialog.close();document.dispatchEvent(new CustomEvent('avighna:open-coached-app',{detail:tipApp}));};
  const steps=(text,day)=>{
+  const dynamic=window.AvighnaWorkplace?.advice('Vikram',text,undefined,window.AvighnaWorkday?.currentFeedback()||$('output')?.textContent||'');
+  if(dynamic){const key=/slides|conference|ppt|presentation|deck/i.test(text)?'slides':/mail|email/i.test(text)?'mail':/chart|dashboard/i.test(text)?'reporting':/source|file|dataset/i.test(text)?'files':/query|sql|python|error|refund/i.test(text)?'analysis':'dashboard';return {key,title:'Current workday coaching',body:dynamic};}
   const q=text.toLowerCase().replace(/[’']/g,'');
   const mission=rn[day]?.title||'report review';
   if(/\b(sent|send|feedback|reply|inbox|mail|recipient)\b/.test(q)){

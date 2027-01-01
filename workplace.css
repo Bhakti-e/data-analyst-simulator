@@ -1,0 +1,49 @@
+/* The new AVIGHNA identity frames the existing, authentic desktop applications. */
+:root{--work-sea:#06303c;--work-coral:#e97466;--work-paper:#f7eee2}
+#trainingBack{color:var(--work-paper);font-size:12px;margin-left:12px}
+body>header{background:linear-gradient(#041e2af5,#06303ce6 88%,transparent)}
+body>header b{color:var(--work-paper)}
+#brief,#officeCoach{background:var(--work-sea);border-color:#48868e}
+#brief .eyebrow{background:#134652;border-color:#48868e;color:var(--work-paper)}
+#brief button:not(.subtle),.av-shift-entry{background:var(--work-coral);color:#041e2a}
+
+/* Independent workplace mode: assignments arrive in Mail, never as an intrusive task panel. */
+#workplaceHud{display:none}
+body.workplace-mode #workplaceHud{display:flex;align-items:center;gap:10px;position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:calc(100% - 24px)}
+#workplaceMailNotice{background:#06303ce8;border:1px solid #48868e;border-radius:6px;color:#f7eee2;padding:7px 12px;font:600 13px system-ui;white-space:nowrap}
+#workplaceMailNotice[hidden]{display:none}
+#workplaceClock{background:#041e2aaf;color:#f7eee2;padding:6px 9px;border-radius:5px;font:12px system-ui;white-space:nowrap}
+body.workplace-mode #brief{display:contents!important;background:none!important;border:0!important;box-shadow:none!important}
+body.workplace-mode #brief>:not(.mobile){display:none!important}
+body.workplace-mode #brief .mobile{position:fixed;left:8px;bottom:8px}
+body.workplace-mode #daNextApp{display:none!important}
+body.workplace-mode #app-dashboard #analystCareer,body.workplace-mode #dashboardTitle,body.workplace-mode #dashboardBrief,body.workplace-mode #dashboardProgress,body.workplace-mode #dashboardRun,body.workplace-mode #dashboardReports,body.workplace-mode #dashboardAuditEvidence,body.workplace-mode #dashboardAuditEmail{display:none!important}
+body.workplace-mode:has(#desk:not([hidden])) #workplaceHud{display:none!important}
+body.workplace-mode.av-presenting #workplaceHud{display:none!important}
+@media(max-width:800px),(pointer:coarse){body.workplace-mode #workplaceHud{top:44px;gap:4px}#workplaceMailNotice,#workplaceClock{font-size:11px;padding:5px 7px}body.workplace-mode #brief .mobile{display:grid!important;position:fixed!important;left:8px!important;bottom:8px!important;margin:0!important}body.workplace-mode #deskInteraction{bottom:8px!important}}
+body.workplace-mode.analyst-seated #brief .mobile{display:none!important}
+
+/* Warm coral-orange company chrome, echoing the original cover artwork.
+   Keep virtual application palettes and green/red success/error states independent. */
+:root{--work-deep:#3e201c;--work-orange:#e97466;--work-orange-dark:#ad392c;--work-light:#fff5eb;--work-edge:#e4b4a3}
+body.workplace-mode>header{background:linear-gradient(#3e201cf5,#542a24de 88%,transparent)}
+body.workplace-mode>header b,body.workplace-mode #websiteBack{color:#ffb59b}
+body.workplace-mode #officeCoach{background:#3e201cee;border-color:#c27b68}
+body.workplace-mode #officeCoach button:not(.subtle),body.workplace-mode #deskInteraction button,body.workplace-mode #brief .mobile button{background:var(--work-orange);color:#321917;border-color:var(--work-edge)}
+body.workplace-mode #workplaceMailNotice{background:#a83d30ed;border-color:#f0ad97;color:#fff5eb}
+body.workplace-mode #workplaceClock{background:#3e201cdd;color:#fff5eb}
+.av-shift-dialog{background:#fff5eb!important;color:#38221e!important;border-color:#bd8d7b!important}
+.av-shift-dialog .av-shift-head{background:#7a332b!important;color:#fff5eb!important;border-bottom-color:#b86451!important}
+.av-shift-head small,.av-shift-clock{color:#ffcab2}
+.av-shift-entry,.av-shift-dialog button:not(.av-shift-secondary):not(.av-shift-task){background:#ad392c!important;border-color:#ad392c!important;color:white!important}
+.av-shift-float{background:#7a332b!important;border-color:#e4a58f!important;color:white!important}
+.av-shift-dialog button.av-shift-secondary{background:#fff1e5!important;color:#70362d!important;border-color:#d7b29f!important}
+.av-shift-dialog .av-shift-start-options{grid-template-columns:1fr}
+.av-shift-overview,.av-shift-dialog .av-shift-list{background:#f5e2d5!important;border-color:#dfc0ae}
+.av-shift-list .av-shift-task{background:#fffaf5!important;color:#492821!important;border-color:#dfc0ae!important}
+.av-shift-task[aria-current="true"]{outline-color:#bd5744;background:#ffdfd0!important}
+.av-shift-timeleft{color:#9f382b!important}
+.av-shift-brief{border-left-color:#e97466}
+.av-shift-source,.av-shift-log,.av-shift-step,.av-shift-start-options>div{border-color:#e4c9b9;background:#fffaf5}
+.av-shift-source pre{background:#f9eade;color:#482a22}
+.av-shift-dialog textarea,.av-shift-dialog input,.av-shift-dialog select{background:#fffaf5!important;border-color:#d6b6a2!important;color:#38221e!important}

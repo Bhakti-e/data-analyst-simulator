@@ -33,7 +33,7 @@
 .dap-large .dap-editor{grid-template-columns:86px minmax(0,1fr)}
 #app-slides dialog{background:#faf9f8;color:#283344;padding:12px;border:1px solid #a8b2bf;border-radius:10px;width:min(610px,calc(100vw - 20px));max-height:85dvh;overflow:auto;box-sizing:border-box}#app-slides dialog::backdrop{background:#1a273695}
 .dap-dialog-title,.dap-file-tools{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.dap-dialog-title{justify-content:space-between;background:#ad4129;color:#fff;margin:-12px -12px 8px;padding:.45rem .6rem}.dap-dialog-title h2{font-size:1rem;margin:0}.dap-dialog-title button{background:#fbe4da;border:0;border-radius:4px;color:#7b2f21;padding:.35rem}
-#dapSaveForm label{margin:.35rem 0;color:#293b53}#dapSaveError{font-size:.8rem;color:#a13a2f}#dapRecent{display:flex;flex-wrap:wrap;gap:6px}.da-ppt-file{display:inline-flex;flex-direction:column;align-items:center;gap:.22rem;min-width:85px;max-width:166px;overflow-wrap:anywhere;font-size:.76rem}.dap-file-icon{display:inline-grid!important;place-items:center;width:26px;height:29px;background:#b64b35!important;color:white;font:bold 14px/1 system-ui;border-radius:3px;font-style:normal;box-shadow:inset -4px 0 #d6745d!important}.dax-row .dap-file-icon{width:17px;height:20px;font-size:10px}.da-ppt-file small{color:inherit}
+#dapSaveForm label{margin:.35rem 0;color:#293b53}#dapSaveError{font-size:.8rem;color:#a13a2f}#dapRecent{display:flex;flex-wrap:wrap;gap:6px}.da-ppt-file{display:inline-flex;flex-direction:column;align-items:center;gap:.22rem;min-width:85px;max-width:166px;overflow-wrap:anywhere;font-size:.76rem}.dap-file-icon{display:inline-grid!important;place-items:center;width:26px;height:29px;background:#b64b35!important;color:white;font:bold 14px/1 system-ui;border-radius:3px;font-style:normal;box-shadow:inset -4px 0 #d6745d!important}.dax-row .dap-file-icon{width:17px;height:20px;font-size:10px}
 #dapShowSlide{margin:0 0 .45rem;aspect-ratio:16/9;box-sizing:border-box;max-height:65dvh;overflow:auto;color:#243650;background:#fff7f1}#dapShowSlide p{white-space:pre-wrap}
 @media(max-width:660px){
  .dap-head{padding:.35rem .45rem}.dap-head span:last-child{font-size:.65rem}
@@ -43,3 +43,142 @@
  .dap-stage{padding:.4rem}
  #app-slides #slidePreview{width:100%}
 }
+
+/* PowerPoint-inspired practice ribbon. Real slide editing, local virtual files. */
+#app-slides .dap-head{min-height:34px;padding:3px 7px;gap:9px;background:#b7472a;border-radius:0;color:#fff;box-shadow:none}
+#app-slides .dap-head .dap-mark{width:22px;height:24px;border:0;background:#9a3928;border-radius:2px;box-shadow:inset 0 0 0 1px #ffffff60}
+#app-slides .dap-head strong{flex:1;text-align:center;font:400 13px 'Segoe UI',Arial,sans-serif;max-width:none}
+#app-slides .dap-quick{display:flex;gap:2px;align-items:center}
+#app-slides .dap-quick button{min-width:25px;min-height:27px;padding:1px 5px;background:none;color:white;border:0;border-radius:2px;font:400 17px 'Segoe UI Symbol',Arial,sans-serif;display:grid;place-items:center;margin:0}
+#app-slides .dap-quick button:hover{background:#ffffff24}
+#app-slides .dap-search{display:flex;align-items:center;gap:5px;border-radius:3px;background:#ffffff28;padding:2px 6px;max-width:160px}
+#app-slides .dap-search input{background:transparent!important;color:white!important;border:0!important;min-width:0;max-width:120px;padding:3px;margin:0;font:12px 'Segoe UI',Arial,sans-serif;min-height:0}
+#app-slides .dap-search input::placeholder{color:#fbe7df}
+#app-slides .dap-sim-tag{font:11px 'Segoe UI',Arial,sans-serif!important;white-space:nowrap;margin:0!important}
+#app-slides .dap-tabbar{background:#b7472a;gap:0;padding:0 5px;scrollbar-width:thin}
+#app-slides .dap-tabbar button{border-radius:0;color:white;font:400 13px 'Segoe UI',Arial,sans-serif;padding:7px 12px;min-height:32px}
+#app-slides .dap-tabbar button[aria-pressed=true]{background:#f9f9f9;color:#9e3c23}
+#app-slides .dap-tabbar button:hover{background:#fff2;color:inherit}
+#app-slides .dap-ribbon{padding:3px 4px 2px;background:#f9f9f9;border-bottom:1px solid #c4c4c4;min-height:105px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;flex:none}
+#app-slides .dap-ribbon>div{gap:0;align-items:stretch;min-width:max-content;min-height:101px}
+#app-slides .dap-group{display:flex;gap:3px;flex-direction:column;justify-content:center;position:relative;min-width:0;border-right:1px solid #d7d7d7;border-radius:0;margin:0;padding:1px 6px 19px;box-shadow:none;background:none}
+#app-slides .dap-group>small{font:11px 'Segoe UI',Arial,sans-serif;color:#666;position:absolute;bottom:1px;left:2px;right:2px;text-align:center}
+#app-slides .dap-group .dap-row{display:flex;gap:2px;align-items:center}
+#app-slides .dap-group .dap-stack{display:flex;flex-direction:column;gap:1px;align-items:flex-start}
+#app-slides .dap-ribbon button{border:1px solid transparent;background:transparent;color:#333;border-radius:2px;padding:2px 4px;min-height:20px;min-width:22px;display:inline-flex;align-items:center;gap:3px;font:400 11.5px/1.12 'Segoe UI',Arial,sans-serif;box-shadow:none;margin:0;white-space:nowrap}
+#app-slides .dap-ribbon button span{font-size:15px;color:#a9462e;font-weight:600;line-height:1}
+#app-slides .dap-ribbon button.dap-big{flex-direction:column;justify-content:center;gap:6px;white-space:normal;min-height:62px;min-width:44px;max-width:73px;text-align:center}
+#app-slides .dap-ribbon button.dap-big span{font-size:27px;line-height:1;color:#b34d30}
+#app-slides .dap-ribbon button:hover:not(:disabled),#app-slides .dap-ribbon button[aria-pressed=true]{border-color:#d5a892;background:#f2dacf!important}
+#app-slides .dap-ribbon button:disabled{opacity:.35}
+#app-slides .dap-ribbon select{padding:1px 4px!important;width:auto!important;max-width:125px;margin:0!important;min-height:23px!important;font:12px 'Segoe UI',Arial,sans-serif!important;border:1px solid #d2d2d2!important;border-radius:1px!important;color:#333!important}
+#app-slides .dap-color{display:flex;align-items:center;gap:4px;font:11px 'Segoe UI',Arial,sans-serif;color:#333;min-height:20px;white-space:nowrap}
+#app-slides .dap-color input{height:19px;width:24px;padding:1px!important;border:1px solid #d7d7d7;margin:0!important}
+#app-slides .dap-editor{background:#d9d9dc;grid-template-columns:142px minmax(0,1fr);grid-template-areas:"thumbs stage";min-height:0}
+
+#app-slides .dap-thumbs{grid-area:thumbs;padding:6px;background:#f2f2f2}
+#app-slides .dap-thumbs button{position:relative;display:block;aspect-ratio:16/9;padding:8px 4px 4px 17px;min-height:0;background:#fff!important;border-radius:0;font:9px 'Segoe UI',Arial,sans-serif!important;box-shadow:0 1px 2px #0002;text-align:left}
+#app-slides .dap-thumbs button small{position:absolute;top:3px;left:4px}
+#app-slides .dap-thumbs button span{display:block;padding:4px;border-bottom:1px solid #ddd}
+#app-slides .dap-thumbs button[aria-current=page]{outline:2px solid #d66837;outline-offset:-2px}
+#app-slides .dap-stage{grid-area:stage;place-items:center;position:relative;background:#dedee0;container-type:size;padding:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+#app-slides #slidePreview{border:1px solid #aeb1b5!important;box-shadow:0 2px 8px #0002;background:white;max-width:100%;width:min(calc(100% * var(--dap-zoom,1)),calc(100cqh * 16 / 9 * var(--dap-zoom,1)));position:relative;padding:8% 6%;font-size:12px}
+#app-slides #slidePreview #dapSlideKicker{display:none}
+#app-slides #slidePreview #slideTitle,#app-slides #slidePreview #slideNotes{border:1px dashed #bfbfbf;color:#242424;padding:5px;flex-shrink:0;font-family:Aptos,'Segoe UI',Arial,sans-serif;position:relative;z-index:2}
+#app-slides #slidePreview #slideTitle{font-size:clamp(15px,5cqw,36px);margin:0 0 8px;line-height:1.15;height:22%}
+#app-slides #slidePreview #slideNotes{flex:1 1 auto;font-size:clamp(11px,2.6cqw,21px);line-height:1.25;min-height:35%}
+#app-slides #slidePreview[data-slide-layout=blank] :is(#slideTitle,#slideNotes){border-color:transparent}
+
+#app-slides .dap-foot{padding:3px 7px;font:11px 'Segoe UI',Arial,sans-serif;background:#f9f9f9;color:#4a4a4a;min-height:23px}
+#app-slides .dap-zoom-control{display:flex;align-items:center;gap:5px;white-space:nowrap;font:11px 'Segoe UI',Arial,sans-serif}
+#app-slides .dap-zoom-control input{max-width:84px;padding:0;margin:0;height:16px}
+#app-slides #dapShapes{position:absolute;inset:0;z-index:3;pointer-events:none}
+#app-slides .dap-shape{position:absolute;display:grid;place-items:center;pointer-events:auto;color:#222;font:600 13px 'Segoe UI',Arial,sans-serif;white-space:pre-wrap;overflow:hidden;cursor:move;user-select:none}
+#app-slides .dap-shape[data-selected=true]{outline:2px dashed #da7239;outline-offset:2px}
+#app-slides #dapNotesArea{width:100%;flex:0 0 70px;max-height:90px;overflow:auto;background:#fff;border:1px solid #aaa}
+#app-slides #dapNotesArea textarea{width:100%;min-height:41px;box-sizing:border-box;font:12px 'Segoe UI',Arial,sans-serif}
+#app-slides.dap-sorter .dap-editor{display:block}
+#app-slides.dap-sorter .dap-thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;height:100%;overflow:auto}
+#app-slides.dap-sorter :is(.dap-stage){display:none}
+#app-slides #dapShowSlide{position:relative;background:white;border:1px solid #ccc!important;overflow:hidden}
+#app-slides #dapShowSlide p{white-space:pre-wrap}
+#app-slides .dap-transition-fade{animation:dapFade .6s ease-out}
+#app-slides .dap-transition-push{animation:dapPush .6s ease-out}
+#app-slides .dap-transition-zoom{animation:dapZoom .6s ease-out}
+#app-slides .dap-anim-appear{animation:dapFade .2s ease-out}
+#app-slides .dap-anim-fade{animation:dapFade .8s ease-out}
+#app-slides .dap-anim-fly{animation:dapPush .8s ease-out}
+@keyframes dapFade{from{opacity:0}to{opacity:1}}
+@keyframes dapPush{from{transform:translateX(12%);opacity:.1}to{transform:translateX(0);opacity:1}}
+@keyframes dapZoom{from{transform:scale(.75);opacity:.2}to{transform:scale(1);opacity:1}}
+@media(max-width:900px){#app-slides .dap-sim-tag{display:none}}
+@media(max-width:660px){#app-slides .dap-head strong{font-size:11px;white-space:nowrap}#app-slides .dap-search{max-width:80px}#app-slides .dap-search input{max-width:50px}#app-slides .dap-head .dap-quick button{min-width:20px;padding:0 3px}#app-slides .dap-tabbar button{min-height:32px;padding:7px 9px}#app-slides .dap-ribbon{min-height:91px}#app-slides .dap-ribbon>div{min-height:87px}#app-slides .dap-stage{padding:5px}#app-slides .dap-foot{gap:3px}#app-slides .dap-foot #dapStatus{display:none}}
+@media(max-height:520px){#app-slides .dap-head{min-height:28px}#app-slides .dap-ribbon{min-height:81px}#app-slides .dap-ribbon>div{min-height:77px}#app-slides .dap-ribbon button.dap-big{min-height:54px}#app-slides .dap-group{padding-bottom:14px}#app-slides .dap-group small{font-size:9px}#app-slides .dap-stage{padding:4px}}
+
+@media(max-width:1179px),(max-height:639px){}
+@media(max-width:660px){}
+#app-slides #dapCommandBody{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#app-slides .dap-command-btn{border:1px solid #ccc;background:white;color:#333;padding:8px;border-radius:3px}#app-slides #dapCommandBody input{width:100%;margin:0;padding:8px}
+
+#dapPrintDeck{display:none}@media print{body:has(#dapPrintDeck)>*:not(#dapPrintDeck){display:none!important}#dapPrintDeck{display:block!important;width:100%;color:#222;print-color-adjust:exact;-webkit-print-color-adjust:exact}#dapPrintDeck>section{break-inside:avoid;break-after:page}#dapPrintDeck>section:last-child{break-after:auto}#dapPrintDeck .dap-shape{position:absolute;display:grid;place-items:center;white-space:pre-wrap;overflow:hidden;font:600 13px Arial,sans-serif}@page{size:landscape;margin:0}}
+@media(max-height:520px){
+ #app-slides:not([hidden]){height:calc(100dvh - 71px)}
+ #app-slides .dap-head{min-height:26px;padding:1px 5px}
+ #app-slides .dap-tabbar button{padding:5px 8px;min-height:28px}
+ #app-slides .dap-ribbon{height:64px;min-height:64px;padding:1px 4px;overflow-x:auto;overflow-y:hidden}
+ #app-slides .dap-ribbon>div{height:60px;min-height:60px}
+ #app-slides .dap-group{padding:0 5px 12px;justify-content:center}
+ #app-slides .dap-group .dap-stack{flex-direction:row;align-items:center;max-height:46px}
+ #app-slides .dap-group .dap-row{flex-direction:row;align-items:center}
+ #app-slides .dap-group .dap-stack:has(>.dap-row){flex-direction:column;gap:0}
+ #app-slides .dap-ribbon button{padding:1px 4px;min-height:19px;font-size:11px}
+ #app-slides .dap-ribbon button.dap-big{min-height:42px;gap:2px;min-width:38px}
+ #app-slides .dap-ribbon button.dap-big span{font-size:20px}
+ #app-slides .dap-ribbon select{min-height:20px!important;font-size:11px!important}
+ #app-slides .dap-stage{padding:4px}
+ #app-slides #slidePreview{padding:5% 3%}
+ #app-slides .dap-foot{min-height:21px;padding:2px 5px}
+ #app-slides .dap-foot button{min-height:23px;padding:2px 5px}
+}
+/* Analyst audit evidence and recommendation remain visible when relevant. */
+#app-slides .dap-audit-group{min-width:150px}
+#app-slides .dap-audit-group #dapActionLabel{display:flex;flex-direction:column;align-items:flex-start;font:11px 'Segoe UI',sans-serif;color:#333}
+#app-slides .dap-audit-group #slideAction{max-width:220px!important}
+#app-slides #slidePreview :is(#slidePreviewEvidence,#slidePreviewAction):empty{display:none}
+#app-slides #slidePreview :is(#slidePreviewEvidence,#slidePreviewAction){flex:none;z-index:2;position:relative;padding:2px 4px;background:#edf4f8;margin:0;color:#31556c;font:11px 'Segoe UI',sans-serif}
+#app-slides #dapShowSlide{padding:6%;display:flex;flex-direction:column;gap:6px}
+#app-slides #dapShowSlide :is(h2,p){margin:0;color:#242424}
+
+#app-slides .dap-foot{height:31px!important;max-height:31px!important;flex:0 0 31px!important;box-sizing:border-box;padding:3px 7px!important;overflow:hidden} #app-slides .dap-foot button{min-height:24px!important;padding:2px 6px!important} @media(max-height:520px){#app-slides .dap-foot{height:28px!important;max-height:28px!important;flex-basis:28px!important}}
+
+
+/* Reference tab galleries, options and local-only features */
+#app-slides .dap-ribbon button.dap-unavailable{opacity:.48;min-width:70px;max-width:90px;font-size:11px;cursor:not-allowed}
+#app-slides .dap-ribbon button.dap-unavailable small{position:static;font-size:8px;color:#956f63;text-align:center}
+#app-slides .dap-theme-swatch{display:flex!important;flex-direction:column;gap:2px!important;padding:2px 3px!important;min-width:86px;min-height:64px!important;text-align:center;align-items:center}
+#app-slides .dap-theme-swatch span{display:grid;place-items:center;border:1px solid #bfc0c2;width:81px;height:42px;box-sizing:border-box;font:700 20px Georgia,serif!important}
+#app-slides .dap-control{display:flex;gap:3px;align-items:center;font:11px 'Segoe UI',Arial,sans-serif;white-space:nowrap;margin:0}
+#app-slides .dap-control input{width:52px;min-height:22px!important;font:12px 'Segoe UI',Arial,sans-serif!important;padding:0 3px!important;margin:0!important}
+#app-slides .dap-slide-footer{position:absolute;bottom:3%;left:5%;right:5%;font:10px 'Segoe UI',Arial,sans-serif;text-align:right;color:#737373;pointer-events:none;z-index:4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app-slides.dap-standard #slidePreview{aspect-ratio:4/3;width:min(calc(100% * var(--dap-zoom,1)),calc(100cqh * 4 / 3 * var(--dap-zoom,1)))}
+#app-slides.dap-standard #dapShowSlide{aspect-ratio:4/3}
+#app-slides.dap-hidden-slide .dap-thumbs button[aria-current=page],#app-slides .dap-thumbs button.dap-hidden-slide{opacity:.5;text-decoration:line-through}
+#app-slides.dap-outline .dap-thumbs button{aspect-ratio:auto;min-height:35px;border:0;box-shadow:none}
+#app-slides.dap-outline .dap-thumbs button span{white-space:normal;font-size:11px}
+#app-slides.dap-show-grid #slidePreview{background-image:linear-gradient(#91969a22 1px, transparent 1px),linear-gradient(90deg,#91969a22 1px,transparent 1px);background-size:18px 18px}
+#app-slides.dap-show-guides #slidePreview:after{position:absolute;inset:0;content:'';pointer-events:none;background:linear-gradient(90deg,transparent 49.8%,#d67d5d 49.8%,#d67d5d 50.2%,transparent 50.2%),linear-gradient(transparent 49.8%,#d67d5d 49.8%,#d67d5d 50.2%,transparent 50.2%);z-index:5;opacity:.6}
+#app-slides.dap-show-ruler .dap-stage:before{content:'0       1       2       3       4       5       6       7       8';font:10px 'Segoe UI',Arial,sans-serif;position:absolute;top:0;left:1%;right:1%;height:13px;word-spacing:1vw;background:repeating-linear-gradient(90deg,#666 0 1px,transparent 1px 20px),#f7f7f7;border-bottom:1px solid #aaa;pointer-events:none}
+#app-slides.dap-gray #slidePreview{filter:grayscale(1)}
+#app-slides.dap-bw #slidePreview{filter:grayscale(1) contrast(2)}
+#app-slides.dap-ink-active #slidePreview{cursor:crosshair;touch-action:none}
+#app-slides .dap-transition-cut{animation:none}
+#app-slides .dap-transition-wipe,#app-slides .dap-transition-reveal,#app-slides .dap-anim-wipe{animation:dapWipe .6s ease-out}
+#app-slides .dap-transition-split{animation:dapSplit .6s ease-out}
+#app-slides .dap-transition-cover{animation:dapPush .6s ease-out}
+#app-slides .dap-transition-dissolve{animation:dapFade .6s steps(7,end)}
+#app-slides .dap-anim-zoom{animation:dapZoom .8s ease-out}
+#app-slides .dap-anim-pulse{animation:dapPulse .8s ease-in-out}
+@keyframes dapWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes dapSplit{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes dapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes dapPush{from{transform:translate(var(--dap-motion-x,12%),var(--dap-motion-y,0));opacity:.1}to{transform:translate(0,0);opacity:1}}
+@media(max-height:520px){#app-slides .dap-theme-swatch{min-width:54px;min-height:40px!important;font-size:10px!important}#app-slides .dap-theme-swatch span{width:50px;height:25px;font-size:16px!important}#app-slides .dap-ribbon button.dap-unavailable{min-width:48px;max-width:67px;font-size:9px}#app-slides .dap-control input{width:43px;min-height:18px!important}}

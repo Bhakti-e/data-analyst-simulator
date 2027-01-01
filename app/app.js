@@ -214,8 +214,8 @@ function draw() {
     $('oldSaveOpen').hidden = !oldSaves().length;
     const walk = office.canWalk();
     $('landingOffice').hidden = !walk;
-    $('landingWork').textContent = model.button;
-    $('landingWork').className = 'btn ' + (walk ? 'btn-secondary' : 'btn-primary');
+    $('landingWork').textContent = 'Guided practice · ' + model.button;
+    $('landingWork').className = 'btn btn-secondary';
     if (view === 'office') drawOffice(model);
     return;
   }

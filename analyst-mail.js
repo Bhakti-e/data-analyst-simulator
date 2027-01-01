@@ -18,10 +18,12 @@
    if(Array.isArray(data?.read))seen=new Set(data.read);else markOldRead=!!data;}catch{}
  if(!draft&&(to.value||body.value||$('attachSlide').checked))draft={kind:'audit',to:to.value,subject:'Ledger audit handoff',body:body.value,attachments:[]};
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify({draft,sent,order,read:[...seen]}));return true;}catch{display('Mail storage is full. This change is not saved after reload.');return false;}};
+ const workplaceMode=new URLSearchParams(location.search).has('workplace');
  const self='self', ownOption=node('option','Me · My inbox');
  ownOption.value=self;to.append(ownOption);
+ const conference='conference', conferenceOption=node('option','Conference room · conf@avighna.com');conferenceOption.value=conference;to.append(conferenceOption);
  const roster=new Map([...to.options].filter(v=>v.value).map(v=>[v.value,v.textContent]));
- const available=()=>compose.dataset.handoffAvailable==='true';
+ const available=()=>!workplaceMode&&compose.dataset.handoffAvailable==='true';
  const typeName={txt:'Text document',xlsx:'Spreadsheet',docx:'Document',pptx:'Presentation',csv:'CSV file',sql:'SQL source',slide:'Audit slide preview'};
  function auditSlide(){
    if(window.AvighnaAnalystSlides)return window.AvighnaAnalystSlides.auditSnapshot();
@@ -66,20 +68,21 @@
    $('attachSlide').checked=draft.attachments.some(file=>file.kind==='slide');
  }
  const myMessages=()=>sent.filter(record=>record?.to===self).slice().reverse();
- window.AvighnaConferenceMailSource=()=>myMessages().map(record=>({
-   id:record.id,subject:record.subject,body:record.body,sender:'You',
+ window.AvighnaConferenceMailSource=()=>sent.filter(record=>record?.to===conference).slice().reverse().map(record=>({
+   id:record.id,subject:record.subject,body:record.body,sender:'You',assignment:record.assignment||'',
    attachments:(Array.isArray(record.attachments)?record.attachments:[]).filter(file=>file?.kind==='pptx'&&Array.isArray(file.deck?.slides)).map(file=>({
-     id:file.id,name:file.name,kind:'pptx',folder:file.folder,deck:{slides:clone(file.deck.slides)}
+     id:file.id,name:file.name,kind:'pptx',folder:file.folder,deck:{slideSize:file.deck.slideSize,slides:clone(file.deck.slides)}
    }))
  }));
  function fetchInbox(){
+   if(workplaceMode)return [...myMessages().map(record=>({...record,sender:'You'})),...(window.AvighnaWorkday?.mail()||[])];
    const rows=[...$('officeInbox').children].filter(row=>row.dataset.mailSender&&!row.dataset.mailSender.startsWith('You'));
    const list=rows.map((row,index)=>{
      const sender=row.dataset.mailSender, title=row.dataset.mailSubject;
      return {id:'office-'+index,sender,subject:title,body:row.querySelector('p')?.textContent||'',attachments:title==='Your first shift'?[starter]:[]};
    });
    list.unshift({id:'hr',sender:'People Operations · HR',subject:'Welcome to the Analytics team',body:'Keep this welcome note in Downloads on your virtual workstation. It explains who to ask when you need help.',attachments:[welcome]});
-   return [...myMessages().map(record=>({...record,sender:'You'})),...list];
+   return [...myMessages().map(record=>({...record,sender:'You'})),...(window.AvighnaWorkday?.mail()||[]),...list];
  }
  const isReply=m=>m.sender.startsWith('Vikram')&&(m.subject==='Revision requested'||m.subject==='Audit approved');
  const hash=text=>{let h=5381;for(const c of text)h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36);};
@@ -97,12 +100,13 @@
    const copies=new Map();
    return [...office.map(m=>{
      if(m.id==='hr')return {...m,key:'hr'};
-     const base=m.sender+'|'+m.subject+'|'+m.body, n=(copies.get(base)||0)+1;copies.set(base,n);
+     const base=(m.taskId?m.id+'|':'')+m.sender+'|'+m.subject+'|'+m.body, n=(copies.get(base)||0)+1;copies.set(base,n);
      return {...m,key:hash(base)+'#'+n};
    }),...own.map(m=>({...m,key:'self:'+m.id}))];
  }
  function updateUnread(entries){
    const count=entries.filter(m=>!seen.has(m.key)).length;
+   if(workplaceMode){const notice=$('workplaceMailNotice');if(notice){notice.hidden=count===0;notice.textContent=count===1?'You got one email.':count>1?'You got '+count+' emails.':'';}}
    const inbox=panel.querySelector('[data-mail-folder="inbox"]');inbox.textContent='Inbox';
    if(count){const tag=node('span',count+' unread');tag.className='sim-mail-count';inbox.append(' ',tag);}
    const icon=document.querySelector('[data-launch="mail"]');if(!icon)return;
@@ -175,6 +179,7 @@
      clearReader();[...$('simMailList').children].find(row=>row.dataset.mailKey===entry.key)?.focus();
    });
    e.append(back,node('h3',entry.subject||'(No subject)'),node('strong',folder==='sent'?'To: '+(roster.get(entry.to)||'Colleague'):entry.sender),node('p',entry.body||''));
+   if(entry.taskId)e.append(button('Open assignment',()=>window.AvighnaWorkday?.open(entry.taskId)));
    if(entry.subject==='Your first shift'&&available())e.append(button('Write audit handoff',()=>openComposer('audit')));
    for(const file of entry.attachments||[]){
      const row=node('div');row.className='sim-mail-read-file';row.append(node('strong',file.name),button('Preview',()=>attachmentPreview(file)));
@@ -210,7 +215,7 @@
    if(draft.kind==='audit'&&!available()){
      draft.kind='message';display('The Day 1 audit is not open. This message will be ordinary in-game mail.');
    }
-   ownOption.hidden=draft.kind==='audit';ownOption.disabled=ownOption.hidden;
+   ownOption.hidden=draft.kind==='audit';ownOption.disabled=ownOption.hidden;conferenceOption.hidden=conferenceOption.disabled=ownOption.hidden;
    closeReview();syncNextStep();
    compose.hidden=false;to.value=draft.to||'';subject.value=draft.subject||'';body.value=draft.body||'';
    $('simMailComposeTitle').textContent=draft.kind==='audit'?'Audit handoff':'New message';
@@ -226,11 +231,11 @@
    compose.hidden=true;persist();mountChips();
  }
  function complete(){
-   const record={...clone(draft),id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)};
+   const ctx=window.AvighnaWorkplace?.context();const record={...clone(draft),id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),assignment:draft.to===conference&&ctx?.conference?ctx.shiftId:''};
    sent=[...sent,record].slice(-20);clearComposer();
    if(record.kind==='audit'&&showReply())return;
    showFolder(record.to===self?'inbox':'sent');
-   display(record.to===self?'Message delivered to My inbox inside the simulator.':'Message sent inside the simulator.');
+   display(record.to===conference?'Delivered to conf@avighna.com. Open the conference room computer to present.':record.to===self?'Message delivered to My inbox inside the simulator.':'Message sent inside the simulator.');
  }
  function openReply(){
    const reply=latestReply();if(!reply)return;
@@ -315,8 +320,10 @@
      if(draft.to==='senior'&&window.AvighnaAuditReview.check({message:draft.body.trim(),expected,choice:draft.choice}).approved){message.textContent='';selfReview(expected);return;}
      sendAudit();return;
    }
+   if(draft.to===conference&&!draft.attachments.some(f=>f.kind==='pptx'&&f.deck?.slides?.length)){display('Attach a saved presentation before sending to the conference room.','reviewStatus');return;}
    complete();
  };
+ document.addEventListener('avighna:workday-updated',()=>{if(folder==='inbox')renderList();else inboxEntries();});
  document.addEventListener('avighna:audit-mailed',()=>{if(draft?.kind==='audit')complete();});
  document.addEventListener('avighna:mail-updated',()=>{
    $('simMailAudit').hidden=!available();auditProgress();

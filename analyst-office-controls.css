@@ -1,0 +1,42 @@
+/* Keep desktop briefing intact; on phones use a caption-height strip with optional details. */
+#brief #leadTalk,#brief #open{display:none!important}
+#mobileTaskPrompt{display:none}
+#officeCoach{display:none}
+#officeCoach:has(#coachInteract:not([hidden])){display:block}
+body.analyst-desk-near #officeCoach:has(#coachOpen:not([hidden])){display:block}
+body:not(.analyst-desk-near) #coachOpen{display:none!important}
+body.analyst-seated #coachInteract{display:none!important}
+body.analyst-seated #officeCoach:not(:has(#coachOpen:not([hidden]))){display:none!important}
+#deskInteraction{position:fixed;right:20px;bottom:24px;z-index:3;display:flex;gap:6px;align-items:center;padding:4px 7px;border:1px solid #698d94;border-radius:10px;background:#112b39e8}
+#deskInteraction[hidden],#deskInteraction button[hidden]{display:none!important}
+#deskInteraction button{margin:2px;min-height:44px;white-space:nowrap}
+#standFromDesk{background:#304b5a;color:#ecf6fa;border:1px solid #698d94}
+#desk #close{min-height:42px;white-space:nowrap;background:#32586a;color:#f2fffc;border:1px solid #8bb8b9}
+#desk #close:focus-visible{outline:3px solid #ffd57b}
+@media(max-width:800px),(max-width:950px) and (max-height:550px),(pointer:coarse){
+ #brief{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));top:auto;width:auto;max-height:50dvh;overflow:auto;padding:6px 8px;border-radius:10px;z-index:3}
+ #brief.collapsed{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px 7px;max-height:76px;overflow:visible}
+ #brief.collapsed #missionTitle{display:block!important;grid-column:1;grid-row:1;margin:0;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #brief.collapsed #mobileTaskPrompt{display:block;grid-column:1;grid-row:2;margin:0;font-size:11px;line-height:1.25;color:#c6dedb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #brief.collapsed #mission,#brief.collapsed #stats,#brief.collapsed .eyebrow,#brief.collapsed #myReports,#brief.collapsed #reset{display:none!important}
+ #brief #briefToggle{display:inline-block;min-height:38px;font-size:11px;padding:6px 9px;margin:0}
+ #brief.collapsed #briefToggle{grid-row:1 / span 2;grid-column:2}
+ #brief .av-shift-entry{font-size:11px!important;min-height:38px!important;padding:6px 8px!important;margin:0!important;max-width:112px}
+ #brief.collapsed .av-shift-entry{grid-column:3;grid-row:1 / span 2;max-width:86px}
+ #brief .mobile{position:fixed;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 68px);left:8px;width:190px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;z-index:3}
+ #brief .mobile button{margin:0;min-width:0;min-height:44px;padding:6px;background:#173a4bdc;color:#f2f9f9;border:1px solid #87a4a9}
+ #brief:not(.collapsed) .mobile{position:static;margin:8px 0 3px}
+ #brief .hint{display:none}
+ #deskInteraction{right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 68px);max-width:calc(100vw - 208px);padding:2px;flex-wrap:wrap;justify-content:flex-end}
+ #deskInteraction button{font-size:12px;padding:6px;min-height:42px;margin:0}
+ #officeCoach{top:auto;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 170px);width:auto;max-width:min(220px,calc(100vw - 16px));padding:3px 6px}
+ #officeCoach p{display:none}
+ #officeCoach button{font-size:12px;margin:2px;min-height:42px;padding:6px 9px}
+ body.analyst-seated #brief .mobile{display:none!important}
+ #desk nav{gap:5px;padding:5px 7px;min-height:52px;flex-wrap:wrap}
+ #desk .desk-nav-main{flex:1;min-width:0;gap:3px}
+ #desk .desk-nav-main b{font-size:11px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #desk .studio-floor{display:none}
+ #desk .da-window-controls{flex-shrink:0;gap:3px;display:flex;align-items:center}
+ #desk .da-window-controls button{margin:0!important;font-size:12px;padding:5px 8px;min-height:40px}
+}

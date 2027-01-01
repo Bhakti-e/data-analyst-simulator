@@ -211,20 +211,27 @@ window.AvighnaOfficeLayout = (() => {
     const deckSlide=new T.Mesh(new T.PlaneGeometry(3.47,1.76),new T.MeshBasicMaterial({map:deckMap}));
     deckSlide.position.set(14.55,1.89,-7.595);design.add(deckSlide);
     // A separate room computer drives the wall-mounted display; the desk remains outside the door swing.
-    const terminalX=11.42,terminalZ=-6.85;
-    table(terminalX,terminalZ,1.19,.59,desk);
-    box(.68,.385,.085,terminalX,1.241,terminalZ-.112,frame);
-    box(.072,.19,.066,terminalX,1.01,terminalZ-.116,frame);
-    box(.31,.023,.108,terminalX,.861,terminalZ+.095,frame);
+    const terminalX=11.42,terminalZ=-3.52;
+    table(terminalX,terminalZ,.75,1.19,desk);
+    // Open laptop on the presenter work surface, facing west toward the player.
+    box(.38,.029,.68,terminalX-.08,.861,terminalZ,frame);
+    box(.29,.012,.58,terminalX-.12,.883,terminalZ,navy);
+    box(.077,.385,.68,terminalX+.12,1.067,terminalZ,frame);
     const terminalMap=texture(512,282,(c,w,h)=>{
       c.fillStyle='#173235';c.fillRect(0,0,w,h);c.fillStyle='#2c5349';c.fillRect(0,0,w,45);
       c.fillStyle='#d6eee3';c.font='700 22px system-ui';c.fillText('CONFERENCE ROOM COMPUTER',20,29);
       c.fillStyle='#fcf2dc';c.font='700 59px system-ui';c.fillText('Conference TV',21,121);
-      c.fillStyle='#a8e0cb';c.font='500 32px system-ui';c.fillText('My inbox  ·  Room Downloads',21,188);
+      c.fillStyle='#a8e0cb';c.font='500 32px system-ui';c.fillText('Conference inbox  ·  Downloads',21,188);
     });
     const terminal=new T.Mesh(new T.PlaneGeometry(.633,.342),new T.MeshBasicMaterial({map:terminalMap}));
-    terminal.position.set(terminalX,1.241,terminalZ-.066);terminal.name='Conference TV computer monitor';design.add(terminal);
-    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas});
+    terminal.position.set(terminalX+.078,1.067,terminalZ);terminal.rotation.y=-Math.PI/2;terminal.name='Conference laptop screen';design.add(terminal);
+    const audience=[], audienceNames=role==='engineering'?['Rohan','Nisha','Meera','Kabir']:['Vikram','Ananya','Isha','Arjun'];
+    for(const [i,z] of [-5.00,-4.02,-3.04,-2.06].entries()){
+      const actor=window.AvighnaOfficePeople?.createActor(T,{name:audienceNames[i],seated:true});
+      if(actor){actor.position.set(confX+1.24,0,z);actor.rotation.y=Math.PI/2;actor.visible=false;actor.name='Conference audience: '+audienceNames[i];design.add(actor);audience.push(actor);}
+    }
+    const presenter={position:[10.35,1.58,-3.52],target:[14.55,1.53,-4.72]};
+    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas,presenter,audience});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // The glass beside the manager is independent of the artwork on the rear wall.
     const sideBlinds=[], sideTop=3.246, sideSill=.58, sideX=EAST-.37;
@@ -351,7 +358,7 @@ window.AvighnaOfficeLayout = (() => {
         }
       }
       if(buttons.length){
-        let any=false;for(const {kind,button} of buttons){const a=onFloor()?nearest(kind):null;
+        let any=false;for(const {kind,button} of buttons){const a=onFloor()&&!document.body.classList.contains('av-presenting')?nearest(kind):null;
           button.hidden=!a;if(a){any=true;const title=word(a);if(button.textContent!==title)button.textContent=title;}}
         const hud=design.userData.hud;hud.hidden=!any;hud.style.display=any?'flex':'none';
       }
