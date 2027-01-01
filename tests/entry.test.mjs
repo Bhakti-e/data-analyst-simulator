@@ -10,7 +10,7 @@ const size = name => statSync(new URL(name, root)).size;
 test('the front page is the training month and links to the old version and privacy', () => {
   const page = read('index.html');
   assert.match(page, /src="\.\/app\/app\.js"/);
-  for (const link of ['./classic.html', './privacy.html']) assert.ok(page.includes(`href="${link}"`), link);
+  for (const link of ['./classic.html?workplace=1', './privacy.html']) assert.ok(page.includes(`href="${link}"`), link);
   assert.match(read('classic.html'), /data-launch="dashboard"/);
   assert.match(read('app/app.js'), /has\('workday'\)\) location\.replace\('\.\/classic\.html'/);
 });

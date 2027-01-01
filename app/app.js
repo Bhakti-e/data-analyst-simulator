@@ -214,8 +214,6 @@ function draw() {
     $('oldSaveOpen').hidden = !oldSaves().length;
     const walk = office.canWalk();
     $('landingOffice').hidden = !walk;
-    $('landingWork').textContent = 'Guided practice · ' + model.button;
-    $('landingWork').className = 'btn btn-secondary';
     if (view === 'office') drawOffice(model);
     return;
   }
@@ -338,7 +336,7 @@ const nextUp = () => days.find(item => item.id === store.homeAction(days, data).
 const startWork = () => store.monthDone(days, data) ? show('closing') : openDay(nextUp());
 const enterOffice = () => { cameByOffice = true; show('office'); };
 for (const id of ['landingOffice', 'officeButton']) $(id).addEventListener('click', enterOffice);
-for (const id of ['landingWork', 'officeSit']) $(id).addEventListener('click', event => { if (event.detail < 2) startWork(); });
+$('officeSit').addEventListener('click', event => { if (event.detail < 2) startWork(); });
 $('officeLeave').addEventListener('click', () => { cameByOffice = false; show('home'); });
 window.addEventListener('keydown', event => {
   if (view !== 'office' || event.key.toLowerCase() !== 'e' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
