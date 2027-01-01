@@ -47,3 +47,17 @@ body.workplace-mode #workplaceClock{background:#3e201cdd;color:#fff5eb}
 .av-shift-source,.av-shift-log,.av-shift-step,.av-shift-start-options>div{border-color:#e4c9b9;background:#fffaf5}
 .av-shift-source pre{background:#f9eade;color:#482a22}
 .av-shift-dialog textarea,.av-shift-dialog input,.av-shift-dialog select{background:#fffaf5!important;border-color:#d6b6a2!important;color:#38221e!important}
+
+/* Original cover illustration, without overlay text, as the virtual PC wallpaper. */
+#workstationHome.desktop-surface{
+ background:#06303c url("./app/home.webp") center center / cover no-repeat;
+}
+#workstationHome .desktop-apps button>span:not(.app-icon),#workstationHome .desktop-apps button>svg+span{
+ background:#142c3ad9;border-radius:4px;padding:2px 4px;color:#fff;text-shadow:none;
+}
+#workstationHome .desktop-apps button:is(:hover,:focus-visible,[aria-pressed=true]){
+ background:#ffffff48;border-color:#fff9;
+}
+@media(max-width:520px){
+ #workstationHome.desktop-surface{background-position:65% center}
+}
