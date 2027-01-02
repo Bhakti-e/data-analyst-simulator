@@ -5,14 +5,14 @@
  const read=(key,fallback)=>{try{return JSON.parse(root.localStorage.getItem(key))??fallback}catch{return fallback}};
  const key='avighna-workplace-presentation-v2';
  function context(){return root.AvighnaWorkday?.context?.()||null;}
- function receipt(deck,visited){
+ function receipt(deck,visited,answers=[]){
    const ctx=context();
    if(!ctx?.conference||deck?.assignment!==ctx.shiftId||!Array.isArray(deck.slides)||deck.slides.length<2||
-      deck.slides.some((_,i)=>!visited.has(i)))return {ok:false,message:'Present every slide in a deck emailed for this shift’s executive assignment (at least two slides).'};
+      deck.slides.some((_,i)=>!visited.has(i))||answers.length!==presentationQuestions(deck).length)return {ok:false,message:'Present every slide in a deck emailed for this shift’s executive assignment (at least two slides).'};
    const body=deck.slides.map(s=>[s.title,s.notes,s.evidence,s.action].join(' ')).join(' ');
    const missing=[[/30\s*(%|percent)/i,'refund rate'],[/\b1,?900\b/,'refund amount'],[/\b7,?050\b/,'net paid'],[/\b1,?150\b/,'refresh gap'],[/\b(hold|incomplete|stale|not final)\b/i,'freshness warning']].filter(([re])=>!re.test(body)).map(([,name])=>name);
    if(missing.length)return {ok:false,message:'Bring an executive deck with the required evidence: '+missing.join(', ')+'. Revise and send a new deck.'};
-   const proof={shiftId:ctx.shiftId,deckId:deck.id,slideCount:deck.slides.length,title:deck.title,at:Date.now()};
+   const proof={shiftId:ctx.shiftId,deckId:deck.id,slideCount:deck.slides.length,title:deck.title,answers,at:Date.now()};
    try{root.localStorage.setItem(key,JSON.stringify(proof));}catch{return {ok:false,message:'Unable to record presentation evidence. Check browser storage.'}}
    return {ok:true,message:'Presentation recorded: '+deck.title+'. The team can now review your evidence.'};
  }
@@ -41,12 +41,20 @@
    if(/\b(block|risk|issue|missing|help|stuck)\b/.test(q))return prefix+(role.includes('manager')||role==='dev'?'Tell me what is confirmed, what is uncertain, who owns the blocker and when you will update.':'Show me what you tried, which source you used and the result or error. I can guide you without doing the assignment.');
    return prefix+'Tell me what you have tried so far. '+(ctx.incidentPending?'The new refresh also needs investigation.':'Keep your work traceable to the source and ask a specific question.');
  }
+ const slideText=s=>[s?.title,s?.notes,s?.body,s?.evidence,s?.action,...(s?.shapes||[]).map(o=>o.label)].join(' ');
+ function slideQuestion(deck,pattern,fallback,excluded=-1){
+   const i=deck.slides.findIndex((s,n)=>n!==excluded&&pattern.test(slideText(s)));
+   if(i>=0)return i;
+   return Math.min(deck.slides.length-1,Math.max(0,fallback===excluded?excluded+1:fallback));
+ }
+ const titleCue=(deck,i)=>{const title=text(deck.slides[i]?.title).trim().slice(0,100);return title?'On your “'+title+'” slide: ':'';};
  function presentationQuestions(deck){
    if(!context()?.conference||!deck?.slides?.length)return [];
+   const first=slideQuestion(deck,/refund|eligible|duplicate|cohort/i,0),second=slideQuestion(deck,/refresh|reconcil|gap|hold|incomplete/i,Math.max(1,Math.floor(deck.slides.length/2)),first);
    return [
-    {slide:0,speaker:'Vikram',question:'How did you establish that the refund metric uses unique eligible orders?',hint:'Explain how you verified the eligible cohort and handled duplicates.',check:/unique|distinct|deduplic/i},
-    {slide:Math.max(1,Math.floor(deck.slides.length/2)),speaker:'Ananya',question:'Finance needs the new figures. What must happen before we publish them?',hint:'Explain the incomplete refresh, reconciliation and the next action.',check:/reconcil|verif|check|confirm/i}
-   ].filter(q=>q.slide<deck.slides.length);
+    {slide:first,speaker:'Vikram',question:titleCue(deck,first)+'How did you establish that the refund metric uses unique eligible orders?',hint:'Explain how you verified the eligible cohort and handled duplicates.',check:/unique|distinct|deduplic|once|repeat/i},
+    {slide:second,speaker:'Ananya',question:titleCue(deck,second)+'Finance needs the new figures. What must happen before we publish them?',hint:'Explain the incomplete refresh, reconciliation and the next action.',check:/reconcil|verif|check|confirm|validat/i}
+   ].filter(q=>q.slide<deck.slides.length).sort((a,b)=>a.slide-b.slide);
  }
  function reviewAnswer(q,value){const answer=text(value).trim();if(answer.split(/\s+/).length<5)return {ok:false,feedback:'Please explain your reasoning in an actual sentence.'};
    return {ok:true,feedback:q.check.test(answer)?q.speaker+': Thanks. Let’s continue.':q.speaker+': I noted your answer. Revisit this point: '+q.hint};

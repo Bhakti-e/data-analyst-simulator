@@ -11,23 +11,32 @@ window.AvighnaConferenceTV=(()=>{
   const controls=make('div');controls.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap';const summary=make('p');summary.style.cssText='margin:4px 0 8px;overflow-wrap:anywhere';summary.setAttribute('role','status');
   const create=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;b.style.cssText='margin:0;padding:7px 9px;min-height:38px;background:#264852;color:#fff;border:1px solid #749488;border-radius:5px;font:600 13px system-ui';return b;};
   const draftNote=create('Write sticky note',writeNote),retro=create('Retrospective board',openRetro),computer=create('Conference TV computer',openInbox),pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',stopPresentation);
-  const finish=create('Finish presentation',()=>{if(pendingQuestion()||questions.some(q=>!answers.has(q)))return;const result=window.AvighnaWorkplace?.receipt(deck,visited);if(!result)return;summary.textContent=result.message;if(result.ok)finish.disabled=true;});
+  const finish=create('Finish presentation',()=>{if(pendingQuestion()||questions.some(q=>!answers.has(q)))return;const result=window.AvighnaWorkplace?.receipt(deck,visited,[...answers].map(([q,answer])=>({speaker:q.speaker,question:q.question,answer})));if(!result)return;summary.textContent=result.message;if(result.ok){finished=true;finish.disabled=true;savePresentation();}});
   const questionPanel=make('div');questionPanel.hidden=true;questionPanel.style.cssText='margin:8px 0 0;border-top:1px solid #749488;padding-top:7px';questionPanel.setAttribute('aria-label','Audience question');
   const questionText=make('p');questionText.style.cssText='margin:0 0 5px;font-weight:600';
   const answer=make('textarea');answer.rows=2;answer.maxLength=1000;answer.placeholder='Explain your answer…';answer.setAttribute('aria-label','Answer the audience');answer.style.cssText='width:100%;box-sizing:border-box;color:#162f30;background:#fff;border:1px solid #749488;border-radius:4px;padding:6px';
   const response=make('p');response.setAttribute('role','status');response.style.cssText='margin:5px 0;font-size:12px';
   const submitAnswer=create('Reply to colleague',()=>{const q=pendingQuestion(),review=q&&window.AvighnaWorkplace?.reviewAnswer(q,answer.value);if(!review)return;if(review.ok){answers.set(q,answer.value.trim());answer.value='';syncQuestions();draw();(next.disabled?finish:next).focus();}response.textContent=review.feedback;});
   questionPanel.append(questionText,answer,submitAnswer);controls.append(computer,pick,draftNote,retro,before,next,read,finish,stop);hud.append(summary,controls,questionPanel,response);document.body.append(hud);hud.hidden=true;
-  const style=make('style');style.textContent='body.av-presenting #brief,body.av-presenting .office-brief,body.av-presenting #deskInteraction,body.av-presenting .office-move,body.av-presenting .av-shift-entry{display:none!important} body.av-presenting .av-conference-tv{left:10px!important;right:auto!important;bottom:10px!important;width:min(360px,calc(100vw - 20px))!important;padding:8px!important} body.av-presenting .av-conference-tv [role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px!important;font-size:13px} body.av-presenting .av-conference-tv button{font-size:12px!important;padding:5px 7px!important;min-height:34px!important} @media(max-width:800px),(max-height:550px){body.av-presenting .av-conference-tv{bottom:6px!important;padding:6px!important;width:min(345px,calc(100vw - 20px))!important}}';document.head.append(style);
+  const style=make('style');style.textContent='dialog.av-conference-computer{width:min(740px,calc(100vw - 24px))!important;background:#f5f7fa!important;color:#17333d!important;border:1px solid #8ea9b4!important} .av-conference-computer h2{margin:8px 0 12px;font:600 22px system-ui} .av-conference-computer .room-chrome{background:#15566a;color:white;border-radius:7px;padding:9px 12px;font:600 12px system-ui;letter-spacing:.04em} .av-conference-computer p{margin:9px 0} .av-conference-computer button{margin:4px 5px 4px 0!important} body.av-presenting #brief,body.av-presenting .office-brief,body.av-presenting #deskInteraction,body.av-presenting .office-move,body.av-presenting .av-shift-entry{display:none!important} body.av-presenting .av-conference-tv{left:10px!important;right:auto!important;bottom:10px!important;width:min(360px,calc(100vw - 20px))!important;padding:8px!important} body.av-presenting .av-conference-tv [role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px!important;font-size:13px} body.av-presenting .av-conference-tv button{font-size:12px!important;padding:5px 7px!important;min-height:34px!important} @media(max-width:800px),(max-height:550px){body.av-presenting .av-conference-tv{bottom:6px!important;padding:6px!important;width:min(345px,calc(100vw - 20px))!important}}';document.head.append(style);
   const dialog=make('dialog');dialog.setAttribute('aria-label','Conference presentation');
   dialog.style.cssText='width:min(510px,calc(100vw - 20px));max-height:80dvh;overflow:auto;background:#13272a;color:#e6f5ef;border:1px solid #6f9c91;border-radius:14px;padding:16px;font:15px/1.5 system-ui';
   document.body.append(dialog);
-  let deck=null,index=0,near=false,terminalNear=false,boardNear=false,reading=false,presenting=false,beforePose=null,visited=new Set(),questions=[],answers=new Map();
+  let deck=null,index=0,near=false,terminalNear=false,boardNear=false,reading=false,presenting=false,beforePose=null,visited=new Set(),questions=[],answers=new Map(),finished=false;
+  const checkpointKey='avighna-conference-presentation-checkpoint';
+  let resumeSaved=null;try{resumeSaved=JSON.parse(localStorage.getItem(checkpointKey)||'null');}catch{}
+  function savePresentation(){if(!deck||!presenting)return;try{localStorage.setItem(checkpointKey,JSON.stringify({id:deck.id,index,visited:[...visited],responses:[...answers].map(([q,value])=>({speaker:q.speaker,question:q.question,value})),draft:answer.value,finished}));}catch{}}
+  answer.addEventListener('input',savePresentation);
+  function clearPresentation(){try{localStorage.removeItem(checkpointKey);}catch{}}
+  function present(item,saved=null){deck=item;index=Math.min(deck.slides.length-1,Math.max(0,Number(saved?.index)||0));visited=new Set(saved?.visited||[]);questions=window.AvighnaWorkplace?.presentationQuestions(deck)||[];answers=new Map();
+   for(const q of questions){const old=saved?.responses?.find(a=>a.speaker===q.speaker&&a.question===q.question);if(old)answers.set(q,old.value);}
+   finished=!!saved?.finished;if(dialog.open)dialog.close();startPresentation();syncQuestions();if(saved?.draft&&pendingQuestion())answer.value=saved.draft;draw();pendingQuestion()?answer.focus():next.disabled?read.focus():next.focus();}
+
   const pendingQuestion=()=>questions.find(q=>q.slide===index&&!answers.has(q));
   function syncQuestions(){const q=pendingQuestion();questionPanel.hidden=!q;for(const actor of audience)actor.userData.meetingSpeaker=!!q&&actor.userData.coworker?.name===q.speaker;if(q){questionText.textContent=q.speaker+': '+q.question;response.textContent='';}else answer.value='';}
   function pose(){if(!presenting||!presenter)return;const portrait=innerWidth<innerHeight;camera.position.set(...(portrait?presenter.portrait||presenter.position:presenter.position));camera.lookAt(...presenter.target);const wanted=portrait?105:72;if(camera.fov!==wanted){camera.fov=wanted;camera.updateProjectionMatrix();}}
   function startPresentation(){if(!presenter)return;beforePose={position:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,pointer:canvas?.style.pointerEvents};presenting=true;document.body.classList.add('av-presenting');if(canvas)canvas.style.pointerEvents='none';for(const actor of audience)actor.visible=true;if(terminal)terminal.material=terminalLive;pose();}
-  function stopPresentation(){deck=null;index=0;questions=[];answers.clear();response.textContent='';syncQuestions();if(presenting){presenting=false;document.body.classList.remove('av-presenting');if(terminal)terminal.material=terminalIdle;if(canvas)canvas.style.pointerEvents=beforePose?.pointer||'';for(const actor of audience)actor.visible=false;if(beforePose){camera.position.copy(beforePose.position);camera.quaternion.copy(beforePose.rotation);camera.fov=beforePose.fov;camera.updateProjectionMatrix();beforePose=null;}}if(dialog.open)dialog.close();draw();}
+  function stopPresentation(){clearPresentation();finished=false;deck=null;index=0;questions=[];answers.clear();response.textContent='';syncQuestions();if(presenting){presenting=false;document.body.classList.remove('av-presenting');if(terminal)terminal.material=terminalIdle;if(canvas)canvas.style.pointerEvents=beforePose?.pointer||'';for(const actor of audience)actor.visible=false;if(beforePose){camera.position.copy(beforePose.position);camera.quaternion.copy(beforePose.rotation);camera.fov=beforePose.fov;camera.updateProjectionMatrix();beforePose=null;}}if(dialog.open)dialog.close();draw();}
   window.addEventListener('keydown',e=>{if(!presenting||dialog.open||e.target?.matches?.('input,textarea,select,[contenteditable]'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();stopPresentation();}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e','f'].includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();}},true);
   let glare=.10;
   function widthLines(text,limit,font){
@@ -79,10 +88,10 @@ window.AvighnaConferenceTV=(()=>{
    texture.needsUpdate=true;if(deck)visited.add(index);
    summary.textContent=deck?(presenting?'Presenter view · ':'')+deck.title+' · Slide '+(index+1)+' of '+deck.slides.length:'Conference TV';
    before.disabled=!deck||index===0;next.disabled=!deck||index===deck.slides.length-1||!!pendingQuestion();read.disabled=!deck;
-   before.hidden=next.hidden=read.hidden=stop.hidden=finish.hidden=!deck;finish.disabled=!deck||visited.size!==deck.slides.length||questions.some(q=>!answers.has(q));computer.hidden=pick.hidden=!terminalNear||presenting;draftNote.hidden=!terminalNear||presenting||!retroApi();retro.hidden=!boardNear||presenting||!retroApi();hud.hidden=!(near&&(terminalNear||boardNear||deck));
+   before.hidden=next.hidden=read.hidden=stop.hidden=finish.hidden=!deck;finish.disabled=finished||!deck||visited.size!==deck.slides.length||questions.some(q=>!answers.has(q));computer.hidden=pick.hidden=!terminalNear||presenting;draftNote.hidden=!terminalNear||presenting||!retroApi();retro.hidden=!boardNear||presenting||!retroApi();hud.hidden=!(near&&(terminalNear||boardNear||deck));savePresentation();
   }
-  function showDialog(title){
-   reading=false;dialog.replaceChildren(make('h2',title));
+  function showDialog(title,computer=false){
+   reading=false;dialog.classList.toggle('av-conference-computer',computer);dialog.replaceChildren();if(computer){const chrome=make('div','AVIGHNA OS · CONFERENCE LAPTOP');chrome.className='room-chrome';dialog.append(chrome);}dialog.append(make('h2',title));
    if(!dialog.open)dialog.showModal();
   }
   const boardCanvas=document.createElement('canvas');boardCanvas.width=900;boardCanvas.height=560;
@@ -139,7 +148,7 @@ window.AvighnaConferenceTV=(()=>{
   }
   function openInbox(){
    if(!terminalNear)return;
-   showDialog('Conference TV · conf@avighna.com');
+   showDialog('Mail · Conference inbox',true);
    dialog.append(make('p','This is the simulated conference computer inbox (conf@avighna.com). Send your saved PowerPoint here from Mail at your desk.'));
    const messages=window.AvighnaConferenceDeck?.inbox()||[];
    if(!messages.length)dialog.append(make('p','No messages addressed to the conference computer yet.'));
@@ -150,8 +159,8 @@ window.AvighnaConferenceTV=(()=>{
   }
   function openMessage(item){
    if(!terminalNear)return;
-   showDialog(item.subject);
-   dialog.append(make('p','From: '+item.sender));
+   showDialog(item.subject,true);
+   dialog.append(make('p','From: '+item.sender),make('p','To: Conference room <conf@avighna.com>'));
    const message=make('p',item.body);message.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';dialog.append(message);
    const status=make('p');status.setAttribute('role','status');
    if(!item.attachments.length)dialog.append(make('p','No PowerPoint attachments in this message.'));
@@ -168,12 +177,12 @@ window.AvighnaConferenceTV=(()=>{
   }
   function openPicker(){
    if(!terminalNear)return;
-   showDialog('Conference TV · Room Downloads');
+   showDialog('File Explorer · Room Downloads',true);
    const saved=window.AvighnaConferenceDeck?.downloaded()||[];
    if(!saved.length)dialog.append(make('p','Nothing downloaded yet. Open the conference inbox, then download a PowerPoint attachment.'));
    for(const item of saved){
     const row=make('p');
-    row.append(create('Present '+item.title,()=>{deck=item;index=0;visited=new Set();questions=window.AvighnaWorkplace?.presentationQuestions(deck)||[];answers=new Map();dialog.close();startPresentation();syncQuestions();draw();pendingQuestion()?answer.focus():next.disabled?read.focus():next.focus();}));dialog.append(row);
+    row.append(create('Present '+item.title,()=>present(item)));dialog.append(row);
    }
    dialog.append(create('Back to conference inbox',openInbox),create('Close',()=>dialog.close()));
   }
@@ -182,10 +191,10 @@ window.AvighnaConferenceTV=(()=>{
     const slide=deck.slides[index],body=[slide.evidence,slide.notes,slide.action,...(slide.shapes||[]).map(o=>o.label)].filter(Boolean);
     for(const section of body){const p=make('p',section);p.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';dialog.append(p);}
     dialog.append(make('p','Slide '+(index+1)+' of '+deck.slides.length));
-    const back=create('Previous',()=>go(-1)),forward=create('Next',()=>go(1));back.disabled=index===0;forward.disabled=index===deck.slides.length-1;
+    const back=create('Previous',()=>go(-1)),forward=create('Next',()=>go(1));back.disabled=index===0;forward.disabled=index===deck.slides.length-1||!!pendingQuestion();
     dialog.append(back,forward,create('Close',()=>dialog.close()));
   }
-  function openReader(){if(!deck||!near)return;reading=true;renderReader();if(!dialog.open)dialog.showModal();}
+  function openReader(){if(!deck||!near)return;dialog.classList.remove('av-conference-computer');reading=true;renderReader();if(!dialog.open)dialog.showModal();}
   function go(delta){if(!deck||!near||delta>0&&pendingQuestion())return;index=Math.max(0,Math.min(deck.slides.length-1,index+delta));syncQuestions();draw();if(reading&&dialog.open)renderReader();}
   dialog.addEventListener('close',()=>{reading=false;});
   window.addEventListener('keydown',e=>{
@@ -205,6 +214,7 @@ window.AvighnaConferenceTV=(()=>{
   });
   draw();drawRetro();document.addEventListener('avighna:workday-updated',drawRetro);
   return {screen,update(){
+   if(resumeSaved&&active()){const saved=resumeSaved;resumeSaved=null;const item=window.AvighnaConferenceDeck?.downloaded().find(d=>d.id===saved.id);if(item)present(item,saved);else clearPresentation();}
    if(near&&!presenting)startCollection();updateCollection();
    if(presenting){if(!active()){stopPresentation();return;}pose();for(const actor of audience)actor.userData.update?.(.016);}
    const pos=camera.position;

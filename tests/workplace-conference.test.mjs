@@ -73,3 +73,11 @@ test('private work items include explicit recipient and attachments, team announ
  assert.match(mail,/button\('Open attachment'/);
  assert.match(mail,/function updateUnread\(/);
 });
+
+test('presentation questions use actual slide topics and receipt retains typed responses',()=>{
+ const api=setup(),deck={id:'demo',assignment:'test',title:'Executive evidence',slides:[{title:'Revenue',notes:'7,050 net paid'},{title:'Refund metric',notes:'30% unique eligible orders and 1,900 refunded'},{title:'Incomplete refresh',notes:'1,150 gap; hold publishing'}]};
+ const questions=api.presentationQuestions(deck);assert.equal(questions[0].slide,1);assert.match(questions[0].question,/Refund metric/);assert.equal(questions[1].slide,2);
+ const visited=new Set([0,1,2]);assert.equal(api.receipt(deck,visited,[]).ok,false);
+ const answers=JSON.parse(JSON.stringify(questions.map(q=>({speaker:q.speaker,question:q.question,answer:'Verify the unique order IDs and reconcile the refresh.'}))));
+ assert.equal(api.receipt(deck,visited,answers).ok,true);assert.equal(api.currentReceipt().answers.length,2);
+});
