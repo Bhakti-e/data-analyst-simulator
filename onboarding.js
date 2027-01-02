@@ -134,7 +134,8 @@ function runReport({pass,day,mode,ledger,run,error,note,earlier}){
  return {pass,headline,hint,columns,rows,raw,kept:pass?'':kept};
 }
 
-const api=window.AvighnaOnboarding={nextStep,pathSteps,runHint,errorHint,runReport};
+const tuckApp=(app,day,past,allApps,workplace)=>!workplace&&!past&&!allApps&&!["dashboard","analysis","files","mail","notepad",...(day>=2?["notebook"]:[])].includes(app);
+const api=window.AvighnaOnboarding={nextStep,pathSteps,runHint,errorHint,runReport,tuckApp};
 if(typeof document==='undefined')return;
 
 /* ---------- Page wiring ---------- */
@@ -240,14 +241,14 @@ function renderStrips(step){
  }
 }
 
-/* Fewer desktop icons during the foundation. Start and programmatic opens still reach every app. */
+/* Only guided practice may simplify the launcher. Real jobs retain every original app. */
 const toggle=$('daAllApps');
 if(toggle)toggle.onclick=()=>{store.allApps=!store.allApps;save();refresh();};
 function renderApps(s){
  const past=s.complete||s.careerDone>0||(read('avighna-analyst-v1',null)?.history||[]).some?.(r=>r?.complete);
- const essential=['dashboard','analysis','files','mail','notepad',...(s.day>=2?['notebook']:[])];
- for(const icon of document.querySelectorAll('#workstationHome .desktop-apps [data-launch]'))icon.toggleAttribute('data-da-tucked',!past&&!store.allApps&&!essential.includes(icon.dataset.launch));
- if(toggle){toggle.hidden=past;put(toggle,store.allApps?'Show fewer apps':'Show all apps');toggle.setAttribute('aria-expanded',String(store.allApps));}
+ const workplace=new URLSearchParams(location.search).has('workplace');
+ for(const icon of document.querySelectorAll('#workstationHome .desktop-apps [data-launch]'))icon.toggleAttribute('data-da-tucked',tuckApp(icon.dataset.launch,s.day,past,store.allApps,workplace));
+ if(toggle){toggle.hidden=workplace||past;put(toggle,store.allApps?'Show fewer apps':'Show all apps');toggle.setAttribute('aria-expanded',String(store.allApps));}
  // Saved icon positions are recalculated when the icon group reports a child change.
  const group=document.querySelector('#workstationHome .desktop-apps'), marker=document.createTextNode('');
  group?.append(marker);marker.remove();

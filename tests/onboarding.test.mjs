@@ -154,3 +154,14 @@ test('the run report keeps the original error and tables the result',()=>{
  const noted=runReport({pass:false,day:0,mode:'sql',ledger,run:{actual:3,rows:[[3]]},note:'Recalculate from the table.'});
  assert.equal(noted.hint,'Recalculate from the table.');
 });
+
+
+test('workplace keeps all original desktop apps available even on day one',()=>{
+ const {tuckApp}=window.AvighnaOnboarding;
+ const html=readFileSync(new URL('../classic.html',import.meta.url),'utf8');
+ const icons=[...html.matchAll(/data-launch="([^"]+)"/g)].map(m=>m[1]);
+ assert.equal(new Set(icons).size,17);
+ for(const app of icons)assert.equal(tuckApp(app,1,false,false,true),false,app);
+ assert.equal(tuckApp('sheets',1,false,false,false),true);
+ assert.equal(tuckApp('mail',1,false,false,false),false);
+});

@@ -80,3 +80,8 @@
  #desk #workstationHome .desktop-taskbar{margin-inline:-12px;gap:4px;padding-inline:7px}
  #workstationHome .desktop-taskbar>button{min-height:44px;padding-inline:7px;font-size:.74rem}
 }
+
+/* Same File Explorer artwork as the shared virtual desktop. */
+.folder-art{position:relative;background:none!important;box-shadow:none!important;border-color:transparent!important}
+.folder-art::before,.folder-art::after{content:"";position:absolute;left:12%;background:#ffd365;border-radius:4px;box-shadow:0 2px 6px #0004}
+.folder-art::before{width:38%;height:22%;top:24%;background:#ffbc43}.folder-art::after{width:76%;height:53%;top:34%;background:linear-gradient(#ffe08a,#ffc146)}
