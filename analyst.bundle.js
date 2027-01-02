@@ -58,7 +58,7 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
  function go(app,keep=false){
   if(current==='paint'&&app!=='paint'&&!keep){resetSketch();running.delete('paint');}
   if(Object.hasOwn(apps,app))running.add(app);
-  current=app;
+  current=app;if(!desk.hidden)window.AvighnaCheckpoint?.record(app);
   $('workstationHome').hidden=app!=='desktop';$('desktopHome').hidden=app==='desktop';
   $('windowTitle').textContent=app==='desktop'?'DESKTOP':apps[app].toUpperCase();
   ia(Object.hasOwn(apps,app)?app:'desktop'); docs.hidden=app!=='docs';dashboard.hidden=app!=='dashboard';$('app-prep').hidden=app!=='prep';$('app-team-chat').hidden=app!=='teamChat';$('app-notebook').hidden=app!=='notebook';$('app-reporting').hidden=app!=='reporting';$('app-sheets').hidden=app!=='sheets';
@@ -79,7 +79,7 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
   desk.scrollTop=0;
   window.AVFileShelf.resetSelection();updateWindows();
  }
- new MutationObserver(()=>{if(desk.hidden&&current==='paint'){resetSketch();running.delete('paint');}}).observe(desk,{attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(()=>{if(desk.hidden){window.AvighnaCheckpoint?.record('office');if(current==='paint'){resetSketch();running.delete('paint');}}}).observe(desk,{attributes:true,attributeFilter:['hidden']});
  window.AvighnaAnalystNotes.mount(go);
  const open=()=>{desk.hidden=false;last=0;choose('');go('desktop');icons[0]?.focus({preventScroll:true});};
  $('open').addEventListener('click',open);
@@ -100,6 +100,8 @@ function Rc(){if(window.AvighnaAnalystSlides){window.AvighnaAnalystSlides.refres
  document.addEventListener("avighna:open-coached-app",ev=>{if(Object.hasOwn(apps,ev.detail)){desk.hidden=false;go(ev.detail);}});
  window.avighnaDashboardRows=()=>Rn.map(row=>({...row}));
  go('desktop');
+ const checkpoint=window.AvighnaCheckpoint;
+ if(checkpoint?.enabled){window.addEventListener('load',()=>{const last=checkpoint.saved;checkpoint.ready();if(last?.app&&last.app!=='office'){open();if(Object.hasOwn(apps,last.app))go(last.app);if(last.app==='mail')window.AvighnaMail?.resume(last);}else checkpoint.record('office');if(last?.assignment)window.AvighnaWorkday?.open(last.assignment);},{once:true});}
 })();
 
 (() => {

@@ -100,18 +100,22 @@ if(!state||typeof state!=='object'||!state.answers||!state.finished||!state.even
 if(!state.shiftId)state.shiftId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36);
 // Retain elapsed workplace time and evidence when moving legacy accelerated shifts to real time.
 if(state.mode!=='real'){
- const now=Date.now(),running=Boolean(state.since);
- state.elapsed=(state.elapsed+(running?Math.max(0,now-state.since):0))*510/120;
+ const now=Date.now(),running=Boolean(state.resumeClock??state.since);
+ state.elapsed=state.elapsed*510/120;
  state.since=running?now:0;state.mode='real';
  try{localStorage.setItem(key,JSON.stringify(state));}catch{}
 }
+const checkpoint=window.AvighnaCheckpoint;
+if(checkpoint)checkpoint.restoreClock(state);
+let backgroundPaused=false,lastClockSave=Date.now();
 let busy=false,warning='',notice='',noticeTarget='',timer;
 const reviews=new Map(); // open self-review panels; memory only, so a reload returns to the draft
 const resumeHint='Resume the clock to submit.';
 const span=(mode)=>mode==='real'?510:120;
 const virtual=()=>Math.max(0,(state.elapsed+(state.since?Math.max(0,Date.now()-state.since):0))/60000*510/span(state.mode));
 const clock=m=>{const total=540+Math.floor(Math.max(0,m));return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +'+Math.floor(total/1440)+'d':'');};
-function save(){try{localStorage.setItem(key,JSON.stringify(state));warning='';}catch{warning='Progress could not be saved in this browser.';}document.dispatchEvent(new Event('avighna:workday-updated'));}
+function persistClock(){checkpoint?.advanceClock(state);lastClockSave=Date.now();try{localStorage.setItem(key,JSON.stringify(checkpoint?checkpoint.snapshotClock(state,backgroundPaused):state));warning='';}catch{warning='Progress could not be saved in this browser.';}}
+function save(){persistClock();document.dispatchEvent(new Event('avighna:workday-updated'));}
 function addLog(msg){state.log.unshift({at:Math.round(virtual()),msg});state.log=state.log.slice(0,120);}
 const done=t=>Boolean(state.finished[t.id]);
 const selfReviewed=t=>t.steps.some((_,i)=>record(t,i).reviewVersion===3);
@@ -217,26 +221,26 @@ async function grade(step,value){
 const dialog=make('dialog',undefined,'av-shift-dialog');dialog.id='avighnaWorkday';dialog.setAttribute('aria-label','AVIGHNA workday');
 const shell=make('div',undefined,'av-shift-shell');dialog.append(shell);document.body.append(dialog);
 const floating=button('Workday',openPanel,'av-shift-float');floating.hidden=true;document.body.append(floating);
-function openPanel(){if(state.started)trigger();render();if(!dialog.open)dialog.showModal();floating.hidden=true;if(notice)reveal(dialog.querySelector(noticeTarget));}
+function openPanel(){if(state.started)trigger();render();if(!dialog.open)dialog.showModal();checkpoint?.overlay({assignment:state.selected});floating.hidden=true;if(notice)reveal(dialog.querySelector(noticeTarget));}
 function reveal(element,heading=element){
  if(!element)return;
  heading.tabIndex=-1;heading.focus({preventScroll:true});element.scrollIntoView({block:'start'});
 }
 // A newly chosen assignment starts at its top, with focus on its heading.
 function openTask(id){
- state.selected=id;if(id===tasks[4].id)notice='';save();render();
+ state.selected=id;if(id===tasks[4].id)notice='';save();render();checkpoint?.overlay({assignment:id});
  const meta=dialog.querySelector('.av-shift-meta');reveal(meta,meta?.nextElementSibling);
 }
 function showAlert(){
  if(noticeTarget==='.av-shift-incident'){openTask(tasks[4].id);return;}
  render();reveal(dialog.querySelector(noticeTarget));
 }
-function closePanel(){if(dialog.open)dialog.close();updateClock();}
-dialog.addEventListener('close',()=>{notice='';updateClock();});
+function closePanel(){if(dialog.open)dialog.close();checkpoint?.overlay({assignment:null});updateClock();}
+dialog.addEventListener('close',()=>{notice='';checkpoint?.overlay({assignment:null});updateClock();});
 dialog.addEventListener('keydown',e=>e.stopPropagation());
 dialog.addEventListener('keyup',e=>e.stopPropagation());
 function start(){state.started=true;state.mode='real';state.since=Date.now();addLog('Workday started · real-time shift');save();render();if(analyst&&new URLSearchParams(location.search).has('workplace')){closePanel();document.dispatchEvent(new Event('avighna:workday-updated'));}}
-function pause(){if(busy||completedAll())return;if(state.since){state.elapsed+=Math.max(0,Date.now()-state.since);state.since=0;addLog('Training clock paused.');}else{state.since=Date.now();addLog('Training clock resumed.');}save();render();}
+function pause(){if(busy||completedAll())return;backgroundPaused=false;if(state.since){state.elapsed+=Math.max(0,Date.now()-state.since);state.since=0;addLog('Training clock paused.');}else{state.since=Date.now();addLog('Training clock resumed.');}save();render();}
 function status(t){return done(t)?(selfReviewed(t)?(state.finished[t.id].late?'Late · complete':'Complete'):state.finished[t.id].late?'Late · verified':'Verified'):!available(t)?(t.event?'Awaiting alert':'Blocked'):virtual()>deadline(t)?'Overdue':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'Assigned';}
 function updateClock(){
  const completed=tasks.filter(done).length;
@@ -331,7 +335,7 @@ function render(){
   const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected assignments, '+miniTotal+' '+(analyst?'subtasks':'assessed subtasks')+', a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Work at real-time speed; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
   const options=make('div',undefined,'av-shift-start-options');
   const item=make('div');item.append(make('h3','Real-time workday'),make('p','One real minute is one workplace minute. Includes a suggested lunch break.'),button('Start shift',start));options.append(item);
-  startbox.append(options,make('small','Your timer and evidence save in this browser. The active clock continues across reloads until you pause or finish.'));shell.append(startbox);return;
+  startbox.append(options,make('small','Your progress is saved in this browser. Your clock pauses when you leave and continues when you return.'));shell.append(startbox);return;
  }
  const top=make('div',undefined,'av-shift-overview');const progress=make('strong');progress.id='avShiftProgress';top.append(progress,make('small','09:00–17:30 · Lunch target 12:30–13:00 · '+'Real time'),button('Download work log',report,'av-shift-secondary'));shell.append(top);
  // The alert lives in the sticky header, so it stays in view wherever the learner has scrolled.
@@ -417,6 +421,7 @@ function render(){
  updateClock();
 }
 function tick(){
+ checkpoint?.advanceClock(state);if(Date.now()-lastClockSave>=5000)persistClock();
  const before=Object.keys(state.events).length;trigger();
  // While the learner is typing, only the sticky alert changes; "Show" redraws the panel.
  if(Object.keys(state.events).length!==before&&dialog.open&&!busy){const active=document.activeElement;if(!active||!['TEXTAREA','INPUT','SELECT'].includes(active.tagName)&&!active.closest?.('.note-review'))render();}
@@ -452,7 +457,7 @@ if(analyst)window.AvighnaWorkday={
  },
  announcements(){if(!state.started)return [];
   const id='shift:'+state.shiftId+':';
-  const posts=[{id:id+'standup',channel:'general',author:'Ananya · Analytics lead',text:'Good morning, Analytics team! Daily stand-up today: share progress, your plan and any blockers. Individual assignments will arrive in your own Mail.',time:new Date(state.since||Date.now()).toISOString()}];
+  const posts=[{id:id+'standup',channel:'general',author:'Ananya · Analytics lead',text:'Good morning, Analytics team! Daily stand-up today: share progress, your plan and any blockers. Individual assignments will arrive in your own Mail.',time:null}];
   if(state.events.incident)posts.push({id:id+'refresh',channel:'report',author:'Ananya · Incident coordinator',text:'Team update: the reporting refresh is incomplete. Hold publication until the responsible analyst confirms reconciliation. Please flag any dependencies here.'});
   if(available(tasks[5])||done(tasks[5]))posts.push({id:id+'review',channel:'general',author:'Devika · Finance director',text:'Team reminder: the review and retrospective will take place in the conference room. Bring your own findings and improvement ideas.'});
   return posts;
@@ -466,7 +471,12 @@ if(workplaceMode){
  if(!state.started){state.started=true;state.mode='real';state.since=Date.now();addLog('Workday started · real-time shift');save();}
  // Mail is the source of assignments. A quiet clock sits next to the arrival notification.
  if(!state.shiftId)state.shiftId=globalThis.crypto?.randomUUID?.()||Date.now().toString(36);
+ document.dispatchEvent(new Event('avighna:workday-updated'));
 }
+function suspendClock(){if(state.since){checkpoint?.advanceClock(state);state.since=0;backgroundPaused=true;}persistClock();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){suspendClock();}else if(backgroundPaused){backgroundPaused=false;state.since=Date.now();save();updateClock();}});
+window.addEventListener('pagehide',suspendClock);
+window.addEventListener('pageshow',()=>{if(!document.hidden&&backgroundPaused){backgroundPaused=false;state.since=Date.now();save();updateClock();}});
 setInterval(tick,1000);updateClock();
 // Explicit preview link opens the briefing without starting the clock.
 if(new URLSearchParams(location.search).has('workday'))setTimeout(openPanel,150);

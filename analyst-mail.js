@@ -117,6 +117,7 @@
  }
  // Records arrival order so the newest message is first, and returns the inbox in that order.
  function inboxEntries(){
+   if(workplaceMode&&!window.AvighnaWorkday)return [];
    const entries=chronological(), present=new Set(entries.map(m=>m.key)), before=JSON.stringify([order,[...seen]]);
    order=order.filter(k=>present.has(k));seen=new Set([...seen].filter(k=>present.has(k)));
    for(const m of entries)if(!order.includes(m.key)){order.push(m.key);if(markOldRead)seen.add(m.key);}
@@ -147,7 +148,7 @@
      row.append(from,title,preview,paper);list.append(row);
    }
  }
- function showFolder(next){folder=next;clearReader();renderList();}
+ function showFolder(next){folder=next;clearReader();renderList();window.AvighnaCheckpoint?.overlay({mailFolder:next,mailItem:null});}
  function attachmentPreview(a){
    if(!viewer){viewer=node('dialog');viewer.className='sim-mail-picker sim-mail-preview';viewer.setAttribute('aria-label','Attachment preview');panel.append(viewer);}
    viewer.replaceChildren(node('h2',a.name),button('Close attachment',()=>viewer.close()),button('Download to virtual Downloads',()=>{saveIncoming(a);viewStatus.textContent=$('simMailFeedback').textContent;}));
@@ -174,10 +175,10 @@
    display(name?'Saved '+name+' in File Explorer → Downloads.':a.kind==='txt'||a.kind==='xlsx'||a.kind==='docx'||a.kind==='pptx'||a.kind==='csv'||a.kind==='sql'?'Could not save the attachment to your virtual Downloads.':'This format has no Downloads adapter. You can preview it in Mail.');
  }
  function read(entry){
-   active=entry;const e=$('simMailRead');e.hidden=false;e.replaceChildren();
+   active=entry;window.AvighnaCheckpoint?.overlay({mailFolder:folder,mailItem:entry.key||entry.id});const e=$('simMailRead');e.hidden=false;e.replaceChildren();
    if(folder==='inbox'&&entry.key&&!seen.has(entry.key)){seen.add(entry.key);persist();renderList();changed();}
    const back=button('← Back to '+(folder==='sent'?'Sent':'Inbox'),()=>{
-     clearReader();[...$('simMailList').children].find(row=>row.dataset.mailKey===entry.key)?.focus();
+     clearReader();window.AvighnaCheckpoint?.overlay({mailItem:null});[...$('simMailList').children].find(row=>row.dataset.mailKey===entry.key)?.focus();
    });
    e.append(back,node('h3',entry.subject||'(No subject)'),node('strong',folder==='sent'?'To: '+(roster.get(entry.to)||'Colleague'):'From: '+entry.sender));
    if(folder==='inbox')e.append(node('p','To: '+(entry.recipient==='player'?'You · Junior Data Analyst'+(entry.address?' <'+entry.address+'>':''):'You')));
@@ -220,18 +221,18 @@
    }
    ownOption.hidden=draft.kind==='audit';ownOption.disabled=ownOption.hidden;conferenceOption.hidden=conferenceOption.disabled=ownOption.hidden;
    closeReview();syncNextStep();
-   compose.hidden=false;to.value=draft.to||'';subject.value=draft.subject||'';body.value=draft.body||'';
+   compose.hidden=false;window.AvighnaCheckpoint?.overlay({compose:true});to.value=draft.to||'';subject.value=draft.subject||'';body.value=draft.body||'';
    $('simMailComposeTitle').textContent=draft.kind==='audit'?'Audit handoff':'New message';
    $('simMailAuditHint').hidden=draft.kind!=='audit';$('simMailSend').textContent=draft.kind==='audit'?'Send for review':'Send';
    message.textContent='';currentRecord();mountChips();persist();(to.value?subject:to).focus();
  }
- function closeComposer(){closeReview();currentRecord();persist();compose.hidden=true;if(folder==='drafts')renderList();}
+ function closeComposer(){closeReview();currentRecord();persist();compose.hidden=true;if(!panel.hidden)window.AvighnaCheckpoint?.overlay({compose:false});if(folder==='drafts')renderList();}
  function clearComposer(){
    draft=null;to.value='';subject.value='';body.value='';$('attachSlide').checked=false;
    closeReview();syncNextStep();
    for(const el of [to,body,$('attachSlide')])el.dispatchEvent(new Event('input',{bubbles:true}));
    $('attachSlide').dispatchEvent(new Event('change',{bubbles:true}));
-   compose.hidden=true;persist();mountChips();
+   compose.hidden=true;if(!panel.hidden)window.AvighnaCheckpoint?.overlay({compose:false});persist();mountChips();
  }
  function complete(){
    const ctx=window.AvighnaWorkplace?.context();const record={...clone(draft),id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),assignment:draft.to===conference&&ctx?.conference?ctx.shiftId:''};
@@ -333,6 +334,7 @@
    if(folder==='inbox')renderList();else inboxEntries();
  });
  window.AvighnaMail={
+   resume(last){showFolder(['inbox','sent','drafts'].includes(last.mailFolder)?last.mailFolder:'inbox');const entries=folder==='inbox'?inboxEntries():folder==='sent'?sent:[];const entry=entries.find(m=>(m.key||m.id)===last.mailItem);if(entry)read(entry);if(last.compose&&draft)openComposer(draft.kind);},
    reply(){const m=latestReply();return m?{unread:!seen.has(m.key)}:null;},
    openReply,
    openAudit(){document.dispatchEvent(new CustomEvent('avighna:open-coached-app',{detail:'mail'}));openComposer('audit');}
