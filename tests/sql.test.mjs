@@ -55,7 +55,11 @@ const workdayQueries = {
   'Count extra repeated rows beyond the number of distinct order IDs': 'SELECT COUNT(*) - COUNT(DISTINCT order_id) FROM case_source',
   'Calculate the percentage of unique eligible orders that were refunded': "SELECT 100.0 * SUM(status='Refunded') / COUNT(*) FROM (SELECT DISTINCT order_id, status FROM case_source WHERE status IN ('Paid','Refunded'))",
   'Calculate total refunded amount (INR), removing exact duplicate records': "SELECT SUM(amount) FROM (SELECT DISTINCT order_id, amount, status FROM case_source) WHERE status='Refunded'",
-  'Recalculate the gross eligible total from the incomplete extract (unique records)': "SELECT SUM(amount) FROM (SELECT DISTINCT * FROM case_source) WHERE status IN ('Paid','Refunded')"
+  'Recalculate the gross eligible total from the incomplete extract (unique records)': "SELECT SUM(amount) FROM (SELECT DISTINCT * FROM case_source) WHERE status IN ('Paid','Refunded')",
+  'Count extra repeated support ticket rows': 'SELECT COUNT(*) - COUNT(DISTINCT ticket_id) FROM case_source',
+  'Count distinct closed tickets missing first-response time': "SELECT COUNT(DISTINCT ticket_id) FROM case_source WHERE status='Closed' AND first_response_min IS NULL",
+  'Count eligible closed support tickets': "SELECT COUNT(DISTINCT ticket_id) FROM case_source WHERE status='Closed' AND first_response_min IS NOT NULL",
+  'Calculate the percentage of eligible support tickets over 60 minutes': "SELECT 100.0*SUM(first_response_min>60)/COUNT(*) FROM (SELECT DISTINCT ticket_id,first_response_min FROM case_source WHERE status='Closed' AND first_response_min IS NOT NULL)"
 };
 
 test('analyst workday SQL steps follow the data', async () => {

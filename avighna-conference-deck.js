@@ -1,5 +1,5 @@
 /* Read-only bridge from the existing in-game PowerPoint file APIs to the conference display.
-   Does not read drafts, upload files, use real email, or mutate virtual storage. */
+   Does not read drafts, upload files or use real email. Room downloads and inbox deletions are local only. */
 window.AvighnaConferenceDeck=(()=>{
  'use strict';
  const layouts=new Set(['summary','evidence','action','blank']),folders=new Set(['Desktop','Documents','Downloads']);
@@ -44,8 +44,10 @@ window.AvighnaConferenceDeck=(()=>{
   }catch{return [];}
  }
  // Room Downloads are separate from the workstation's File Explorer.
- const roomKey='avighna-conference-downloads-v1';
- function inbox(){
+ const roomKey='avighna-conference-downloads-v1',deletedKey='avighna-conference-inbox-deleted-v1';
+ const deleted=new Set();
+ try{const stored=parse(localStorage.getItem(deletedKey)||'[]');if(Array.isArray(stored))stored.forEach(id=>deleted.add(id));}catch{}
+ function rawInbox(){
   const messages=window.AvighnaConferenceMailSource?.()||[];
   return messages.slice(0,20).map(m=>({id:text(m.id,110),sender:text(m.sender,90)||'You',subject:text(m.subject,120)||'(No subject)',body:text(m.body,1800),
    attachments:(m.attachments||[]).slice(0,12).flatMap((f,i)=>{
@@ -55,6 +57,11 @@ window.AvighnaConferenceDeck=(()=>{
     return deck?[{...deck,assignment:text(m.assignment,110)}]:[];
    })})).filter(m=>m.id);
  }
+ const signature=m=>JSON.stringify([m.subject,m.body,m.sender,m.attachments.map(a=>[a.title,a.slides])]);
+ function inbox(){const seen=new Set();return rawInbox().filter(m=>{if(deleted.has(m.id)||!m.attachments.length)return false;const k=signature(m);if(seen.has(k))return false;seen.add(k);return true;});}
+ function saveDeleted(){try{localStorage.setItem(deletedKey,JSON.stringify([...deleted]));return true;}catch{return false;}}
+ function deleteMessage(id){const raw=rawInbox(),target=raw.find(m=>m.id===id);if(!target)return false;const key=signature(target);raw.filter(m=>m.id===id||signature(m)===key).forEach(m=>deleted.add(m.id));saveDeleted();return true;}
+ function clearInbox(){const count=inbox().length;rawInbox().forEach(m=>deleted.add(m.id));saveDeleted();return count;}
  function parse(value){try{return JSON.parse(value);}catch{return null;}}
  const memory=new Map();
  function downloaded(){
@@ -78,5 +85,5 @@ window.AvighnaConferenceDeck=(()=>{
   try{localStorage.setItem(roomKey,JSON.stringify([...memory.values()]));return {saved:true,persistent:true};}
   catch{return {saved:true,persistent:false};}
  }
- return {list,inbox,download,downloaded,open:(id,role)=>list(role).find(deck=>deck.id===id)||null};
+ return {list,inbox,deleteMessage,clearInbox,download,downloaded,open:(id,role)=>list(role).find(deck=>deck.id===id)||null};
 })();

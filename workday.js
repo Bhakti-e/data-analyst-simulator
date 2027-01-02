@@ -13,6 +13,11 @@ const ALT=CSV+'\nA112,West,200,Refunded\nA112,West,200,Refunded';
 const PARTIAL=CSV.split('\n').filter(r=>!/^A108,|^A111,/.test(r)).join('\n');
 const PARTIAL_ALT=PARTIAL+'\nA112,West,200,Refunded\nA112,West,200,Refunded';
 const SUMMARY='region,gross_eligible,refund_amount,net_paid\nNorth,2900,600,2300\nWest,2500,800,1700\nSouth,3550,500,3050';
+// Original fictional customer-support export: 10 distinct tickets, two exact duplicate rows.
+// The SLA applies to closed tickets with a recorded first response; >60 minutes is a breach.
+const SUPPORT='ticket_id,channel,status,first_response_min,queue\nS001,Email,Closed,42,Account\nS002,Chat,Closed,8,Account\nS003,Email,Closed,90,Delivery\nS004,Chat,Closed,45,Delivery\nS005,Phone,Closed,16,Account\nS006,Email,Closed,,Delivery\nS007,Chat,Open,,Delivery\nS008,Phone,Closed,70,Delivery\nS009,Email,Closed,31,Account\nS010,Chat,Closed,22,Account\nS003,Email,Closed,90,Delivery\nS008,Phone,Closed,70,Delivery';
+const SUPPORT_ALT=SUPPORT+'\nS011,Email,Closed,75,Account\nS011,Email,Closed,75,Account\nS012,Chat,Closed,,Account';
+const SUPPORT_SUMMARY='channel,complete_closed,breaches,breach_pct\nEmail,3,1,33.3333\nChat,3,0,0\nPhone,2,1,50';
 const choice=(title,options,correct,feedback)=>({type:'choice',title,options,correct,feedback});
 // Notes with a model answer are self-reviewed; notes without one (developer track) keep rule-based grading.
 const note=(title,criteria,hint,min=12,model)=>({type:'note',title,criteria,hint,min,model});
@@ -50,13 +55,30 @@ const tasks=analyst?[
   note('Send an incident update: impact, action and next checkpoint',[['States the INR 1,150 gap',/1150|1,150/i],['Pauses or holds publication',/hold|pause|freeze|stop|unpublish/i],['Names who is involved in the fix',/upstream|owner|finance/i],['Asks for a reconciled or refreshed extract',/reconcil|retry|re-export|refresh/i]],'Report the INR 1,150 gap, pause publication, name an owner and request a reconciled refresh.',16,
    'The new extract totals INR 7,800 gross eligible against the approved INR 8,950, a gap of INR 1,150. I have put publication on hold and asked the upstream export owner for a reconciled re-export. I will update Finance as soon as the new file has been checked.')
  ]},
- {id:'DA-106',title:'Executive handoff & retrospective',owner:'Finance director · Devika',due:495,estimate:'45–60 min',app:'mail',requires:['DA-104','DA-105'],brief:'The incident has been contained; no corrected upstream delivery has arrived. Prepare the executive handoff using the last approved figures and explicitly withhold the incomplete refresh.',steps:[
+ {id:'DA-106',title:'Analysis handoff & retrospective',owner:'Ananya · Analytics lead',due:495,estimate:'45–60 min',app:'mail',requires:['DA-104','DA-105'],brief:'Share the verified order analysis, saved dashboard and data-quality limitation with your analytics lead. The replacement export is still incomplete. Finance owns financial forecasts and decisions; your responsibility is evidence, metric definitions and the publication hold. A deck is optional if requested for an analytics review.',steps:[
   choice('Decide what can safely be shared',['Publish the incomplete refresh as final','Share the last approved numbers with a freshness warning; hold the new data','Silently replace missing orders with estimates'],1,'The last approved baseline is usable with a clear caveat. The incomplete refresh remains on hold.'),
-  note('Write the executive handoff (findings, caveat, action, owner)',[['Reports the 30% refunded-order rate',/30\s*%|30\s*percent/i],['Reports INR 1,900 refunded',/1900|1,900/i],['Reports INR 7,050 net paid',/7050|7,050/i],['Reports the INR 1,150 refresh gap',/1150|1,150/i],['Warns that the new refresh is incomplete or on hold',/hold|incomplete|stale|not final/i],['Names an owner for the next action',/owner|finance|upstream/i]],'Include the 30% order rate, INR 1,900 refunded, INR 7,050 net paid, INR 1,150 refresh gap and an accountable next action.',25,
+  note('Write the analyst handoff (findings, caveat, escalation, owner)',[['Reports the 30% refunded-order rate',/30\s*%|30\s*percent/i],['Reports INR 1,900 refunded',/1900|1,900/i],['Reports INR 7,050 net paid',/7050|7,050/i],['Reports the INR 1,150 refresh gap',/1150|1,150/i],['Warns that the new refresh is incomplete or on hold',/hold|incomplete|stale|not final/i],['Names an owner for the next action',/owner|finance|upstream/i]],'Include the 30% order rate, INR 1,900 refunded, INR 7,050 net paid, INR 1,150 refresh gap and an accountable next action.',25,
    'From the last approved data, the refunded-order rate is 30%, refunds total INR 1,900 and net paid revenue is INR 7,050. The latest refresh is incomplete, with INR 1,150 of gross eligible value missing, so it is on hold and these figures may be stale. The upstream export owner needs to send a corrected file, and I will reconcile it with Finance before anything is republished.'),
   note('Retrospective: what control would prevent a repeat?',[['Proposes a specific control, check or alert',/control|rule|check|alert|validat/i],['Targets duplicates, missing records or reconciliation',/duplicate|unique|reconcil|missing/i],['Says when it runs, around refresh or release',/before|publish|refresh|release/i]],'Propose a specific data-quality control and state when it must run.',12,
-   'I would add an automated check that reconciles row counts, unique order IDs and the gross eligible total against the approved control total. It should run after every refresh and before publishing, and block the release if records are missing or duplicated.'),
-  verify('Email your executive slides to the conference room and present them to the team','conference','Create a saved presentation with your findings and caveat, send it to conf@avighna.com in Mail, then open it on the conference computer and finish presenting every slide.')
+   'I would add an automated check that reconciles row counts, unique order IDs and the gross eligible total against the approved control total. It should run after every refresh and before publishing, and block the release if records are missing or duplicated.')
+ ]},
+ {id:'DA-201',project:'support',title:'Audit the customer support export',owner:'Vikram · Senior Analyst',due:630,estimate:'60–90 min',app:'prep',source:SUPPORT,filename:'meridian-support-tickets.csv',requires:['DA-106'],brief:'Support Operations needs a reliable first-response SLA report before today’s staffing review. The previous day’s ticket export has exact repeats and missing response durations. Preserve the raw file, count distinct tickets, and flag closed tickets missing first-response time. Do not fill missing values with zero.',steps:[
+  sql('Count extra repeated support ticket rows',SUPPORT,SUPPORT_ALT,2,3,'Compare all source rows with distinct ticket IDs. The changed sample also contains a repeated ticket.'),
+  sql('Count distinct closed tickets missing first-response time',SUPPORT,SUPPORT_ALT,1,2,'Deduplicate ticket IDs, include Closed only, and use IS NULL for missing response minutes.'),
+  note('Send a source quality exception to Support Operations',[['Reports repeated tickets',/duplicat|repeat/i],['Names missing closed-ticket response time',/missing|null|blank/i],['Preserves raw source or audit trail',/raw|preserv|audit/i],['Escalates missing timestamps rather than inventing values',/ask|confirm|owner|request|exclude|escalat/i]],'Identify the exact repeats and missing closed-ticket response times, preserve the source, and ask the source owner to confirm.',15,
+   'I found two exact duplicate ticket rows and one closed ticket with no recorded first response. I preserved the raw export, will deduplicate copies for analysis and exclude missing durations from the SLA metric. Support Operations should confirm the missing timestamp; it must not be treated as zero.')
+ ]},
+ {id:'DA-202',project:'support',title:'Measure the first-response SLA',owner:'Ananya · Analytics lead',due:750,estimate:'60–90 min',app:'analysis',source:SUPPORT,filename:'meridian-support-tickets.csv',requires:['DA-201'],brief:'The agreed service KPI is the share of distinct CLOSED tickets with a recorded first response that exceeded 60 minutes. Open tickets and missing timestamps are outside this denominator; record them as limitations. Compute the eligible count and breach rate. Support managers own staffing decisions, not the analyst.',steps:[
+  sql('Count eligible closed support tickets',SUPPORT,SUPPORT_ALT,8,9,'Count distinct Closed tickets with a non-null first_response_min.'),
+  sql('Calculate the percentage of eligible support tickets over 60 minutes',SUPPORT,SUPPORT_ALT,25,100/3,'Use distinct ticket IDs, Closed and non-null durations; count durations strictly greater than 60 and divide by the eligible count. Return 0–100.'),
+  note('Explain the result and the missing-data limitation',[['States the verified 25% breach rate',/25\s*%|25\s*percent/i],['States the eligible closed-ticket denominator',/closed|eligible|denominator/i],['Excludes open or missing durations explicitly',/missing|open|null/i],['Avoids deciding staffing; requests more detail or escalation',/investigat|sample|confirm|owner|support|staffing/i]],'State the measured rate and eligibility rule, identify excluded data and propose a follow-up rather than prescribing staffing.',15,
+   'Two of eight distinct closed tickets with a recorded first response exceeded 60 minutes (25%). The open ticket and closed ticket with missing response time are outside the denominator. I would ask Support Operations to confirm missing time and compare by channel before making any claim about staffing.')
+ ]},
+ {id:'DA-203',project:'support',title:'Publish channel SLA comparison & handoff',owner:'Aditi · Reporting analyst',due:1005,estimate:'75–105 min',app:'reporting',source:SUPPORT_SUMMARY,filename:'meridian-support-channel-summary.csv',requires:['DA-202'],brief:'Use this deduplicated channel-level summary to create a report for the Support lead. Compare channel rates, not raw breach counts. Each summary row is one channel. The dashboard overall-average tile is unweighted; use your verified ticket-level result for the overall KPI. Show sample sizes and the missing-data caveat, and recommend what to investigate. Support leadership owns staffing. A short findings presentation is optional; the saved report and handoff are the deliverables.',steps:[
+  number('Identify the highest channel breach rate (%)',50,'Compare the supplied breach_pct values by channel.'),
+  verify('Build and save a channel SLA comparison in Dashboard Studio','support-dashboard','Import the supplied summary, select channel and breach_pct, Average, bar or column, remove filters and save a named report. A saved matching report is required.'),
+  note('Send a stakeholder-ready analyst handoff',[['Names Phone as the highest observed rate',/phone/i],['States its 50% rate and small eligible sample',/50\s*%|50\s*percent/i],['Mentions the missing-response caveat',/missing|excluded|no recorded/i],['Suggests investigation instead of owning staffing decisions',/investigat|follow.up|confirm|sample|owner|staffing/i]],'Use the measured comparison, mention two eligible Phone tickets and the missing timestamp, and recommend a next validation step.',20,
+   'Phone had the highest observed breach rate at 50%, but it is based on just two eligible tickets; Email was 33.33% and Chat was 0%. One closed ticket has no recorded response time. I recommend comparing a longer complete period and queue mix with Support Operations before the lead decides staffing changes.')
  ]}
 ]:[
  {id:'DEV-101',title:'Stand-up & clarify the tickets',owner:'Rohan · Engineering lead',due:30,estimate:'20–30 min',app:'team',brief:'Meridian Service Desk is in Sprint 04. You own two existing defects. The BA has clarified scope: do not redesign the whole app or add unrelated authentication, payment or notification features.',steps:[
@@ -93,7 +115,8 @@ const tasks=analyst?[
 const managerNote=analyst?{min:12,hint:'Mention the validation in progress, that numbers are not final, and when you will update.',
  criteria:[['Says validation or reconciliation is still in progress',/audit|validat|reconcil/i],['Says the numbers are not final or ready',/not final|prelim|hold|pending|not ready/i],['Says when you will update next',/next|by|update|time/i]],
  model:'I am still validating the refund data, so the numbers are not final and I would rather not quote a figure yet. The audit of repeated order rows is under way and I will send the next update within the hour. If you need something sooner, I can share what has been checked so far and what is still open.'}:null;
-const miniTotal=tasks.reduce((n,t)=>n+t.steps.length,0);
+const activeTasks=()=>tasks.filter(t=>!t.project||state.nextProjectStarted);
+const miniTotal=()=>activeTasks().reduce((n,t)=>n+t.steps.length,0);
 const fresh=()=>({shiftId:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),mode:'real',elapsed:0,since:0,started:false,selected:tasks[0].id,answers:{},finished:{},events:{},log:[]});
 let state=read(key,fresh());
 if(!state||typeof state!=='object'||!state.answers||!state.finished||!state.events||!Array.isArray(state.log))state=fresh();
@@ -113,27 +136,29 @@ const reviews=new Map(); // open self-review panels; memory only, so a reload re
 const resumeHint='Resume the clock to submit.';
 const span=(mode)=>mode==='real'?510:120;
 const virtual=()=>Math.max(0,(state.elapsed+(state.since?Math.max(0,Date.now()-state.since):0))/60000*510/span(state.mode));
-const clock=m=>{const total=540+Math.floor(Math.max(0,m));return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +'+Math.floor(total/1440)+'d':'');};
+const clock=m=>{const elapsed=Math.floor(Math.max(0,m)),nextDay=analyst&&state.nextProjectStarted&&elapsed>=state.nextProjectStart;const total=540+(nextDay?elapsed%510:elapsed);return (nextDay?'Day '+(Math.floor(elapsed/510)+1)+' · ':'')+String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +'+Math.floor(total/1440)+'d':'');};
 function persistClock(){checkpoint?.advanceClock(state);lastClockSave=Date.now();try{localStorage.setItem(key,JSON.stringify(checkpoint?checkpoint.snapshotClock(state,backgroundPaused):state));warning='';}catch{warning='Progress could not be saved in this browser.';}}
 function save(){persistClock();document.dispatchEvent(new Event('avighna:workday-updated'));}
 function addLog(msg){state.log.unshift({at:Math.round(virtual()),msg});state.log=state.log.slice(0,120);}
 const done=t=>Boolean(state.finished[t.id]);
 const selfReviewed=t=>t.steps.some((_,i)=>record(t,i).reviewVersion===3);
 const record=(task,i)=>state.answers[task.id+':'+i]||(state.answers[task.id+':'+i]={value:'',attempts:0,passed:false,feedback:''});
-const available=t=>state.started&&(!t.event||!!state.events[t.event])&&(t.requires||[]).every(id=>state.finished[id]);
-const deadline=t=>t.event&&state.events[t.event]?state.events[t.event].due:t.due;
+const available=t=>state.started&&(!t.project||state.nextProjectStarted)&&(!t.event||!!state.events[t.event])&&(t.requires||[]).every(id=>state.finished[id]);
+const deadline=t=>t.project?t.due+(state.nextProjectStart||510)-510:t.event&&state.events[t.event]?state.events[t.event].due:t.due;
 function trigger(){
  if(!state.started||!state.since)return;
  const now=virtual();
  if(!state.events.manager&&(now>=120||state.finished[tasks[1].id])){
   state.events.manager={at:now,due:now+30,response:'',done:false};
-  addLog('Manager requested an unplanned executive update.');notice='New: manager has requested an urgent update.';noticeTarget='.av-shift-interrupt';save();
+  addLog('Analytics lead requested an unplanned stakeholder status update.');notice='New: manager has requested an urgent update.';noticeTarget='.av-shift-interrupt';save();
  }
  if(!state.events.incident&&(now>=255||state.finished[tasks[2].id])){
   state.events.incident={at:now,due:now+75};addLog(tasks[4].title+' assigned.');notice='Urgent incident assigned. Reprioritize your work.';noticeTarget='.av-shift-incident';save();
  }
 }
-function completedAll(){return tasks.every(done)&&!!state.events.manager?.done;}
+function completedAll(){return activeTasks().every(done)&&!!state.events.manager?.done;}
+function nextProjectReady(){return analyst&&!state.nextProjectStarted&&completedAll();}
+function startNextProject(){if(!nextProjectReady())return;state.nextProjectStart=Math.max(510,Math.ceil(virtual()/510)*510);state.elapsed=state.nextProjectStart*60000;state.since=Date.now();state.nextProjectStarted=true;backgroundPaused=false;state.selected='DA-201';notice='New assignment · Customer Support SLA project';noticeTarget='.av-shift-meta';addLog('Customer Support SLA project started · distinct second workday');save();render();}
 const paused=()=>state.started&&!state.since&&!completedAll();
 function launch(app){
  if(!app)return;
@@ -156,24 +181,27 @@ function saveSource(task){
  const name=old?.name||window.AvighnaAnalystCsv?.save(task.source,task.filename);
  return name?'Available in File Explorer → Downloads: '+name:'Could not save source. You can still view the CSV in this assignment.';
 }
-function query(csv,statement){
+function query(csv,alternate,statement){
  return new Promise((resolve,reject)=>{
-  let worker,timer;
+  let worker,timer;const results=[];
   const close=()=>{clearTimeout(timer);worker?.terminate();};
-  try{worker=new Worker('./career-sql-worker.js');timer=setTimeout(()=>{close();reject(Error('SQL timed out. Check the query.'));},10000);
-   worker.onmessage=({data:r})=>{close();if(r?.error)reject(Error(r.error));else resolve(r);};
+  // Reuse the local SQLite runtime for the changed-sample check, then terminate it.
+  // A slower device may need longer for the first SQL engine load; the timeout is still bounded.
+  const send=data=>{clearTimeout(timer);timer=setTimeout(()=>{close();reject(Error('Local SQL runner timed out. Retry the same query.'));},30000);worker.postMessage({csv:data,sql:statement});};
+  try{worker=new Worker('./career-sql-worker.js');
+   worker.onmessage=({data:r})=>{if(r?.error){close();reject(Error(r.error));return;}results.push(r);if(results.length===1)send(alternate);else{close();resolve(results);}};
    worker.onerror=()=>{close();reject(Error('SQLite worker unavailable; reload and retry.'));};
-   worker.postMessage({csv,sql:statement});
+   send(csv);
   }catch(e){close();reject(e);}
  });
 }
 const normalizeCsv=s=>String(s??'').trim().replace(/\r/g,'');
 async function checkNative(kind){
- if(kind==='conference'){const proof=window.AvighnaWorkplace?.currentReceipt();if(!proof)throw Error('No completed presentation for this workday. Send a saved deck to conf@avighna.com, open it in the room and finish presenting.');return 'Presented '+proof.title+' ('+proof.slideCount+' slides) from the current shift’s conference inbox.';}
- if(kind==='dashboard'){
+ if(kind==='dashboard'||kind==='support-dashboard'){
   const reports=read('avighna.powerbi.practice.recent.v1',[]);
-  const r=Array.isArray(reports)&&reports.find(x=>normalizeCsv(x.csv)===normalizeCsv(SUMMARY)&&String(x.group)==='0'&&String(x.metric)==='3'&&x.agg==='Sum'&&['bar','column'].includes(x.chart)&&(!x.filter||x.filter==='all'||x.filter==='All'));
-  if(!r)throw Error('No saved chart with the required source and settings was found. Import the provided summary, use region / net_paid / Sum / bar or column, remove filters, then Save.');
+  const support=kind==='support-dashboard',source=support?SUPPORT_SUMMARY:SUMMARY,aggregate=support?'Average':'Sum';
+  const r=Array.isArray(reports)&&reports.find(x=>normalizeCsv(x.csv)===normalizeCsv(source)&&String(x.group)==='0'&&String(x.metric)==='3'&&x.agg===aggregate&&['bar','column'].includes(x.chart)&&(!x.filter||x.filter==='all'||x.filter==='All'));
+  if(!r)throw Error('No saved chart with the required source and settings was found. Import the provided summary, use '+(support?'channel / breach_pct / Average':'region / net_paid / Sum')+' / bar or column, remove filters, then Save.');
   return 'Saved report: '+r.name+' · correct source, grouping, metric and chart.';
  }
  const bridge=window.AvighnaWorkdayBridge;
@@ -209,7 +237,7 @@ async function grade(step,value){
  }
  if(step.type==='sql'){
   if(!String(value).trim())throw Error('Enter a read-only SQL SELECT or WITH query.');
-  const one=await query(step.source,value),two=await query(step.alt,value);
+  const [one,two]=await query(step.source,step.alt,value);
   const scalar=r=>r.rows?.length===1&&r.columns?.length===1&&typeof r.rows[0][0]==='number'?r.rows[0][0]:NaN;
   if(!Number.isFinite(scalar(one))||Math.abs(scalar(one)-step.value)>0.015)throw Error('Source result did not match. Received: '+JSON.stringify(one.rows).slice(0,180)+'. '+step.hint);
   if(!Number.isFinite(scalar(two))||Math.abs(scalar(two)-step.altValue)>0.015)throw Error('Source result matched, but the changed sample did not. Use the rows rather than a fixed answer. '+step.hint);
@@ -243,13 +271,14 @@ function start(){state.started=true;state.mode='real';state.since=Date.now();add
 function pause(){if(busy||completedAll())return;backgroundPaused=false;if(state.since){state.elapsed+=Math.max(0,Date.now()-state.since);state.since=0;addLog('Training clock paused.');}else{state.since=Date.now();addLog('Training clock resumed.');}save();render();}
 function status(t){return done(t)?(selfReviewed(t)?(state.finished[t.id].late?'Late · complete':'Complete'):state.finished[t.id].late?'Late · verified':'Verified'):!available(t)?(t.event?'Awaiting alert':'Blocked'):virtual()>deadline(t)?'Overdue':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'Assigned';}
 function updateClock(){
- const completed=tasks.filter(done).length;
+ const active=activeTasks(),completed=active.filter(done).length;
  floating.hidden=workplaceMode||!state.started||dialog.open;
- const shiftClock=$('workplaceClock');if(shiftClock)shiftClock.textContent=clock(virtual())+' · '+(completedAll()?'Shift complete':paused()?'Paused':tasks.filter(done).length+'/6 assignments');
- floating.textContent=(notice||'Workday')+' · '+clock(virtual())+' · '+completed+'/6';floating.title=notice||'Open workday assignments';
- const time=$('avShiftClock');if(time)time.textContent=clock(virtual())+(completedAll()?' · Finished':state.since?'':' · Paused')+(virtual()>510?' · Overtime':'');
+ if(workplaceMode){const badge=$('day');if(badge)badge.textContent='WORKING DAY '+String(state.nextProjectStarted?Math.floor(virtual()/510)+1:1).padStart(2,'0');}
+ const shiftClock=$('workplaceClock');if(shiftClock)shiftClock.textContent=clock(virtual())+' · '+(completedAll()?'Shift complete':paused()?'Paused':completed+'/'+active.length+' assignments');
+ floating.textContent=(notice||'Workday')+' · '+clock(virtual())+' · '+completed+'/'+active.length;floating.title=notice||'Open workday assignments';
+ const time=$('avShiftClock');if(time)time.textContent=clock(virtual())+(completedAll()?' · Finished':state.since?'':' · Paused')+(virtual()>(state.nextProjectStarted?state.nextProjectStart+510:510)?' · Overtime':'');
  const alert=$('avShiftNewAlert');if(alert){alert.hidden=!notice;const text=alert.firstChild;if(text.textContent!==notice)text.textContent=notice;}
- const summary=$('avShiftProgress');if(summary){const onTime=tasks.filter(t=>done(t)&&!state.finished[t.id].late).length;summary.textContent=completed+'/6 assignments · '+tasks.reduce((n,t)=>n+t.steps.filter((_,i)=>record(t,i).passed).length,0)+'/'+miniTotal+' subtasks · '+onTime+' on time';}
+ const summary=$('avShiftProgress');if(summary){const onTime=active.filter(t=>done(t)&&!state.finished[t.id].late).length;summary.textContent=completed+'/'+active.length+' assignments · '+active.reduce((n,t)=>n+t.steps.filter((_,i)=>record(t,i).passed).length,0)+'/'+miniTotal()+' subtasks · '+onTime+' on time';}
  for(const t of tasks){
   const item=dialog.querySelector('[data-shift-task="'+t.id+'"] .av-shift-state');
   if(item){item.textContent=status(t);item.dataset.state=status(t);}
@@ -264,11 +293,11 @@ function selfReviewLines(rubric,entry,finalText){
  return lines;
 }
 function report(){
- const lines=['AVIGHNA WORKDAY · '+(analyst?'Data Analyst':'Full Stack Developer'),'Fictional workplace training — not a professional certificate',new Date().toISOString(),'Mode: '+state.mode,'Virtual time: '+clock(virtual()),(analyst?'Assignments completed: ':'Assignments verified: ')+tasks.filter(done).length+'/6','On-time submissions: '+tasks.filter(t=>done(t)&&!state.finished[t.id].late).length+'/6','Manager response: '+(state.events.manager?.response||'Not submitted')];
+ const lines=['AVIGHNA WORKDAY · '+(analyst?'Data Analyst':'Full Stack Developer'),'Fictional workplace training — not a professional certificate',new Date().toISOString(),'Mode: '+state.mode,'Virtual time: '+clock(virtual()),(analyst?'Assignments completed: ':'Assignments verified: ')+activeTasks().filter(done).length+'/'+activeTasks().length,'On-time submissions: '+activeTasks().filter(t=>done(t)&&!state.finished[t.id].late).length+'/'+activeTasks().length,'Manager response: '+(state.events.manager?.response||'Not submitted')];
  const manager=state.events.manager;
  if(manager?.done&&manager.reviewVersion===3)lines.push(...selfReviewLines(managerNote,manager,manager.response));
  lines.push('');
- for(const t of tasks){
+ for(const t of activeTasks()){
   lines.push(t.id+' · '+t.title+' · '+status(t)+' · deadline '+clock(deadline(t)));
   t.steps.forEach((s,i)=>{const r=record(t,i);lines.push('  '+(r.passed?(r.reviewVersion===3?'SELF-REVIEWED':'VERIFIED'):'OPEN')+' · '+s.title+' · attempts '+r.attempts, '  Response: '+r.value,'  Review: '+r.feedback);if(r.reviewVersion===3)lines.push(...selfReviewLines(s,r,r.value));});
  }
@@ -295,7 +324,7 @@ function managerDone(response){
 function renderManager(parent){
  const e=state.events.manager;if(!e)return;
  const box=make('section',undefined,'av-shift-interrupt');box.dataset.note='manager';box.tabIndex=-1;
- box.append(make('strong','Manager interruption · '+(e.done?'Responded':clock(e.due)+' deadline')),make('p',analyst?'Ananya: Finance needs a quick update now. A full dashboard is not ready. What can you say without compromising quality?':'Rohan: Customer success wants a status update now. They also asked for an unplanned feature. How will you protect the sprint while keeping them informed?'));
+ box.append(make('strong','Manager interruption · '+(e.done?'Responded':clock(e.due)+' deadline')),make('p',analyst?'Ananya: A stakeholder needs a quick analytics status update now. A full dashboard is not ready. What can you say without compromising quality?':'Rohan: Customer success wants a status update now. They also asked for an unplanned feature. How will you protect the sprint while keeping them informed?'));
  parent.append(box);
  if(e.done){box.append(make('p',e.response),make('small','Response logged at '+clock(e.completedAt)+(e.completedAt>e.due?' · late':'')+(e.reviewVersion===3?' · Self-reviewed':'')));return;}
  let pending=managerNote&&reviews.get('manager');
@@ -328,11 +357,11 @@ function settle(task){
 function render(){
  const head=make('header',undefined,'av-shift-head'),title=make('div');title.append(make('small',analyst?'AVIGHNA / ANALYTICS':'AVIGHNA / ENGINEERING'),make('h2',workplaceMode?'Your assignment':'Your workday'));
  const headActions=make('div',undefined,'av-shift-actions');
- if(state.started){const time=make('strong','', 'av-shift-clock');time.id='avShiftClock';headActions.append(time);if(!completedAll())headActions.append(button(state.since?'Pause':'Resume',pause,'av-shift-secondary'));}
+ if(state.started){const time=make('strong','', 'av-shift-clock');time.id='avShiftClock';headActions.append(time);if(!completedAll())headActions.append(button(state.since?'Pause':'Resume',pause,'av-shift-secondary'));if(nextProjectReady())headActions.append(button('Start next workday · Support SLA',startNextProject,'av-shift-secondary'));}
  headActions.append(button('Close',closePanel,'av-shift-secondary'));head.append(title,headActions);
  shell.replaceChildren(head);
  if(!state.started){
-  const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected assignments, '+miniTotal+' '+(analyst?'subtasks':'assessed subtasks')+', a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Work at real-time speed; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
+  const startbox=make('section',undefined,'av-shift-start');startbox.append(make('h3','Monday · 09:00–17:30'),make('p','Six connected initial assignments, '+miniTotal()+' '+(analyst?'subtasks':'assessed subtasks')+', a stand-up, interruptions and an incident. Work in the existing office tools and deliver evidence to your team. Work at real-time speed; overdue work is recorded, not locked.'),make('p',analyst?'Client: Meridian Retail · refund and revenue reporting':'Client: Meridian Facilities · Service Desk Sprint 04'));
   const options=make('div',undefined,'av-shift-start-options');
   const item=make('div');item.append(make('h3','Real-time workday'),make('p','One real minute is one workplace minute. Includes a suggested lunch break.'),button('Start shift',start));options.append(item);
   startbox.append(options,make('small','Your progress is saved in this browser. Your clock pauses when you leave and continues when you return.'));shell.append(startbox);return;
@@ -344,14 +373,14 @@ function render(){
  if(warning)shell.append(make('p',warning,'av-shift-alert'));
  const layout=make('div',undefined,'av-shift-layout'),list=make('nav',undefined,'av-shift-list'),detail=make('section',undefined,'av-shift-detail');
  list.setAttribute('aria-label','Work assignments');
- for(const t of (workplaceMode?tasks.filter(t=>available(t)||done(t)):tasks)){
+ for(const t of (workplaceMode?activeTasks().filter(t=>available(t)||done(t)):activeTasks())){
   const b=button('',()=>openTask(t.id),'av-shift-task');b.dataset.shiftTask=t.id;b.setAttribute('aria-current',String(t.id===state.selected));
   b.append(make('small',t.id+' · '+(t.event?'Incident':clock(t.due))),make('strong',t.title),make('span',status(t),'av-shift-state'));list.append(b);
  }
- const reset=button('Restart this workday',()=>{if(busy||!confirm('Restart the workday clock and evidence? Your original career curriculum, code and files will remain.'))return;state=fresh();reviews.clear();notice='';if(workplaceMode)start();else{save();render();}},'av-shift-secondary');list.append(reset);
+ const reset=button('Restart workplace assignments',()=>{if(busy||!confirm('Restart all workplace assignment clocks and evidence, including the follow-up project? Your original career curriculum, code and files will remain.'))return;state=fresh();reviews.clear();notice='';if(workplaceMode)start();else{save();render();}},'av-shift-secondary');list.append(reset);
  layout.append(list,detail);shell.append(layout);
  renderManager(detail);
- const task=tasks.find(t=>t.id===state.selected)||tasks[0];
+ const task=activeTasks().find(t=>t.id===state.selected)||tasks[0];
  if(state.events.incident&&!done(tasks[4])&&task!==tasks[4]){
   const urgent=make('div',undefined,'av-shift-incident');urgent.append(make('strong','Incident alert · due '+clock(state.events.incident.due)),make('p','Your current work is still due. Consider the priority and communicate any delay.'),button('Open incident',()=>openTask(tasks[4].id)));detail.append(urgent);
  }
@@ -367,8 +396,8 @@ function render(){
   const source=make('details',undefined,'av-shift-source');source.append(make('summary','Source attachment · '+task.filename),make('pre',task.source));
   const sf=make('p','','av-shift-feedback');sf.setAttribute('role','status');source.append(button('Save to virtual Downloads',()=>{sf.textContent=saveSource(task);},'av-shift-secondary'),button('Copy CSV',async()=>{try{await navigator.clipboard.writeText(task.source);sf.textContent='Copied. Paste the CSV into your tool.';}catch{sf.textContent='Clipboard unavailable. Select the CSV above and copy it manually.';}},'av-shift-secondary'),sf);
   detail.append(source);
-  if(task.id==='DA-104')tools.append(button('Load summary in Dashboard Studio',()=>{
-   launch('reporting');setTimeout(()=>{const root=$('dashboardStudio')?.shadowRoot;if(!root)return;if(!root.getElementById('biWelcome')?.hidden)root.getElementById('biWelcomeNew')?.click();if(root.getElementById('dataSource')?.hidden)root.getElementById('getData')?.click();const input=root.getElementById('csv');if(input){input.value=SUMMARY;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}},200);
+  if(task.id==='DA-104'||task.id==='DA-203')tools.append(button('Load summary in Dashboard Studio',()=>{
+   launch('reporting');setTimeout(()=>{const root=$('dashboardStudio')?.shadowRoot;if(!root)return;if(!root.getElementById('biWelcome')?.hidden)root.getElementById('biWelcomeNew')?.click();if(root.getElementById('dataSource')?.hidden)root.getElementById('getData')?.click();const input=root.getElementById('csv');if(input){input.value=task.source;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}},200);
   },'av-shift-secondary'));
  }
  detail.append(tools);
@@ -416,7 +445,7 @@ function render(){
   }),pending);
  });
  if(done(task))detail.append(make('p',(selfReviewed(task)?'Assignment complete · ':'Assignment verified · ')+(state.finished[task.id].late?'Submitted after deadline. Reflect on the delay.':'Submitted on time.'),'av-shift-success'));
- if(completedAll())detail.append(make('p','Workday complete. Download your evidence log for mentor review.','av-shift-success'));
+ if(completedAll()){detail.append(make('p','Workday complete. Download your evidence log for mentor review.','av-shift-success'));if(nextProjectReady())detail.append(button('Start next workday · Customer Support SLA',startNextProject));}
  const log=make('details',undefined,'av-shift-log');log.append(make('summary','Activity log'));for(const e of state.log.slice(0,12))log.append(make('p',clock(e.at)+' · '+e.msg));detail.append(log);
  updateClock();
 }
@@ -435,7 +464,7 @@ if(analyst&&workplaceMode){
  const launcher=document.querySelector('[data-launch="dashboard"]');if(launcher){launcher.querySelector('span:last-child').textContent='Work items';launcher.title='Issued analytics work items and status';}
  const board=make('section',undefined,'av-analytics-tickets');$('app-dashboard')?.prepend(board);
  function renderTickets(){
-  board.replaceChildren(make('h2','Meridian · Analytics work items'),make('p','Assigned to you. Only work received through Mail appears here.'));
+  board.replaceChildren(make('h2','Meridian · Analytics work items'),make('p','Assigned to you. Only work received through Mail appears here.'));if(nextProjectReady())board.append(button('Start next workday · Customer Support SLA',startNextProject,'av-shift-secondary'));
   for(const column of ['To do','In progress','Done']){
    const section=make('section',undefined,'av-ticket-column');section.append(make('h3',column));
    const visible=tasks.filter(t=>available(t)||done(t)).filter(t=>(done(t)?'Done':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'To do')===column);
@@ -445,27 +474,28 @@ if(analyst&&workplaceMode){
  }
  document.addEventListener('avighna:workday-updated',renderTickets);setTimeout(()=>{renderTickets();window.AvighnaAgile?.mountReport($('app-dashboard'));},0);
 }else if(analyst)$('app-dashboard')?.prepend(dashboardEntry);else $('sprint-board')?.before(dashboardEntry);
-window.AvighnaAgileProgress=()=>({items:tasks.filter(t=>available(t)||done(t)).map(t=>({key:t.id,title:t.title,points:({"DA-101":3,"DA-102":3,"DA-103":5,"DA-104":5,"DA-105":5,"DA-106":3})[t.id]||3,done:done(t),status:status(t),owner:t.owner})),bugs:state.events.incident?[{key:"DA-105",title:"Incomplete reporting refresh",priority:"Blocker",verified:done(tasks[4])}]:[]});
+window.AvighnaAgileProgress=()=>({items:tasks.filter(t=>available(t)||done(t)).map(t=>({key:t.id,title:t.title,points:({"DA-101":3,"DA-102":3,"DA-103":5,"DA-104":5,"DA-105":5,"DA-106":3,"DA-201":3,"DA-202":5,"DA-203":5})[t.id]||3,done:done(t),status:status(t),owner:t.owner})),bugs:state.events.incident?[{key:"DA-105",title:"Incomplete reporting refresh",priority:"Blocker",verified:done(tasks[4])}]:[]});
 if(analyst)window.AvighnaWorkday={
- context(){const task=tasks.find(t=>t.id===state.selected)||tasks[0];return {started:state.started,shiftId:state.shiftId,clock:clock(virtual()),conference:state.started&&available(tasks[5]),incidentPending:!!state.events.incident&&!done(tasks[4]),task:{id:task.id,title:task.title,filename:task.filename,sender:task.owner,deadline:clock(deadline(task))}};},
+ context(){const task=activeTasks().find(t=>t.id===state.selected)||tasks[0],issued=activeTasks().filter(t=>available(t)||done(t));return {role:'Junior Data Analyst',started:state.started,shiftId:state.shiftId,clock:clock(virtual()),conference:state.started,reviewAvailable:state.started&&(available(tasks[5])||issued.some(t=>t.id==='DA-203')),project:task.project||'retail_reporting',incidentPending:!!state.events.incident&&!done(tasks[4]),completedTaskIds:issued.filter(done).map(t=>t.id),task:{id:task.id,title:task.title,project:task.project||'retail_reporting',filename:task.filename,sender:task.owner,brief:task.brief,deadline:clock(deadline(task)),steps:task.steps.map((s,i)=>({title:s.title,passed:!!state.answers[task.id+':'+i]?.passed,evidence:state.answers[task.id+':'+i]?.passed?s.type==='note'?'Self-reviewed note; not graded':state.answers[task.id+':'+i]?.feedback||'Verified':null}))}};},
  mail(){if(!state.started)return [];
   const direct={recipient:'player',to:'You · Junior Data Analyst',address:'analyst@avighna.test'};
   const messages=tasks.filter(t=>available(t)||done(t)).map(t=>{
-   const body=t.brief+'\n\nDue: '+clock(deadline(t))+(t.id==='DA-106'?'\nPrepare a saved presentation and send it to conf@avighna.com. Present it in the conference room.':'');
+   const body=t.brief+'\n\nDue: '+clock(deadline(t));
    return {...direct,id:'shift:'+state.shiftId+':'+t.id,taskId:t.id,sender:t.owner,subject:t.id+' · '+t.title,body,attachments:t.source?[{kind:'csv',name:t.filename,body:t.source}]:[{kind:'txt',name:t.id+'-assignment-brief.txt',body:t.title+'\nAssigned to: '+direct.to+'\n\n'+body}]};
   });
-  if(state.events.manager)messages.push({...direct,id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent executive update',body:'Finance needs an update now. A full dashboard is not ready. Please send your individual status update.\n\nDue: '+clock(state.events.manager.due),attachments:[]});
+  if(typeof nextProjectReady==='function'&&nextProjectReady())messages.push({...direct,id:'shift:'+state.shiftId+':next-project',taskId:'next-project',sender:'Ananya · Analytics lead',subject:'Next workday · Customer Support SLA project',body:'The retail reporting workday is complete. Your next assignment is a service-response analysis requested by Support Operations. Start the next workday when ready; three connected tickets will arrive through Mail.',attachments:[]});
+  if(state.events.manager)messages.push({...direct,id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent analytics status update',body:'Finance needs an update now. A full dashboard is not ready. Please send your individual status update.\n\nDue: '+clock(state.events.manager.due),attachments:[]});
   return [...messages,...(globalThis.AvighnaAgile?.mail()||[])];
  },
  announcements(){if(!state.started)return [];
   const id='shift:'+state.shiftId+':';
   const posts=[{id:id+'standup',channel:'general',author:'Ananya · Analytics lead',text:'Good morning, Analytics team! Daily stand-up today: share progress, your plan and any blockers. Individual assignments will arrive in your own Mail.',time:null}];
   if(state.events.incident)posts.push({id:id+'refresh',channel:'report',author:'Ananya · Incident coordinator',text:'Team update: the reporting refresh is incomplete. Hold publication until the responsible analyst confirms reconciliation. Please flag any dependencies here.'});
-  if(available(tasks[5])||done(tasks[5]))posts.push({id:id+'review',channel:'general',author:'Devika · Finance director',text:'Team reminder: the review and retrospective will take place in the conference room. Bring your own findings and improvement ideas.'});
+  if(available(tasks[5])||done(tasks[5]))posts.push({id:id+'review',channel:'general',author:'Ananya · Analytics lead',text:'Bring verified analysis, source limitations and improvement ideas to your team review. Use your saved dashboard or concise handoff; a slide deck is optional.'});
   return posts;
  },
  source(){const t=tasks.find(t=>t.id===state.selected);return t?.source&&available(t)?{shiftId:state.shiftId,taskId:t.id,filename:t.filename,csv:t.source}:null;},
- open(id){if(id==='manager'&&state.events.manager){openPanel();reveal(dialog.querySelector('.av-shift-interrupt'));return dialog.open;}const task=tasks.find(t=>t.id===id);if(!task||!available(task)&&!done(task))return false;state.selected=id;save();openPanel();reveal(dialog.querySelector('.av-shift-meta'));return dialog.open;},
+ open(id){if(id==='next-project'&&nextProjectReady()){openPanel();return dialog.open;}if(id==='manager'&&state.events.manager){openPanel();reveal(dialog.querySelector('.av-shift-interrupt'));return dialog.open;}const task=tasks.find(t=>t.id===id);if(!task||!available(task)&&!done(task))return false;state.selected=id;save();openPanel();reveal(dialog.querySelector('.av-shift-meta'));return dialog.open;},
  currentFeedback(){const t=tasks.find(x=>x.id===state.selected);return t?.steps.map((_,i)=>record(t,i).feedback).filter(Boolean).at(-1)||'';}
 };
 if(workplaceMode){
@@ -479,6 +509,8 @@ function suspendClock(){if(state.since){checkpoint?.advanceClock(state);state.si
 document.addEventListener('visibilitychange',()=>{if(document.hidden){suspendClock();}else if(backgroundPaused){backgroundPaused=false;state.since=Date.now();save();updateClock();}});
 window.addEventListener('pagehide',suspendClock);
 window.addEventListener('pageshow',()=>{if(!document.hidden&&backgroundPaused){backgroundPaused=false;state.since=Date.now();save();updateClock();}});
+// Upgrade existing workdays that already completed the analyst handoff but were waiting only on the former PPT check.
+if(analyst&&state.started&&!done(tasks[5])&&available(tasks[5])&&tasks[5].steps.every((_,i)=>state.answers[tasks[5].id+':'+i]?.passed)){settle(tasks[5]);save();}
 setInterval(tick,1000);updateClock();
 // Explicit preview link opens the briefing without starting the clock.
 if(new URLSearchParams(location.search).has('workday'))setTimeout(openPanel,150);

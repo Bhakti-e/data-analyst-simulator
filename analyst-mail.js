@@ -239,7 +239,7 @@
    sent=[...sent,record].slice(-20);clearComposer();
    if(record.kind==='audit'&&showReply())return;
    showFolder(record.to===self?'inbox':'sent');
-   display(record.to===conference?'Delivered to conf@avighna.com. Open the conference room computer to present.':record.to===self?'Message delivered to My inbox inside the simulator.':'Message sent inside the simulator.');
+   display(record.to===conference?'Delivered to conf@avighna.com. Open the conference room computer for an optional presentation.':record.to===self?'Message delivered to My inbox inside the simulator.':'Message sent inside the simulator.');
  }
  function openReply(){
    const reply=latestReply();if(!reply)return;

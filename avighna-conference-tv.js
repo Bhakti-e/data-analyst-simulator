@@ -74,7 +74,7 @@ window.AvighnaConferenceTV=(()=>{
    pen.fillStyle='#daeee3';pen.font='700 22px system-ui';pen.fillText('AVIGHNA  /  CONFERENCE',42,43);
    if(!deck){
     fillLines('Conference TV',42,171,876,62,2,'700 62px system-ui','#163a30');
-    fillLines('Open the conference inbox (conf@avighna.com) and present a downloaded PowerPoint.',44,249,820,39,5,'30px system-ui','#39594c');
+    fillLines('Open the conference inbox (conf@avighna.com) for an optional review or team presentation.',44,249,820,39,5,'30px system-ui','#39594c');
    }else{
     const slide=deck.slides[index];
     if(slide.titleStyle||slide.bodyStyle||slide.background||slide.shapes?.length){
@@ -183,12 +183,13 @@ window.AvighnaConferenceTV=(()=>{
   function openInbox(){
    if(!terminalNear)return;
    showDialog('Mail · Conference inbox',true,'Mail');
-   dialog.append(make('p','This is the simulated conference computer inbox (conf@avighna.com). Send your saved PowerPoint here from Mail at your desk.'));
+   dialog.append(make('p','This is the simulated conference inbox (conf@avighna.com). Send a saved presentation only when it is useful for a team review. Clearing this inbox does not remove your desk files, sent mail or room Downloads.'));
    const messages=window.AvighnaConferenceDeck?.inbox()||[];
    if(!messages.length)dialog.append(make('p','No messages addressed to the conference computer yet.'));
    for(const item of messages){
-    const row=make('p');row.append(create(item.subject,()=>openMessage(item)));dialog.append(row);
+    const row=make('p');row.append(create(item.subject,()=>openMessage(item)),create('Delete',()=>{window.AvighnaConferenceDeck?.deleteMessage(item.id);openInbox();}));dialog.append(row);
    }
+   if(messages.length)dialog.append(create('Clear conference inbox',()=>{window.AvighnaConferenceDeck?.clearInbox();openInbox();}));
    dialog.append(create('Room Downloads',openPicker),create('Close',()=>dialog.close()));
   }
   function openMessage(item){

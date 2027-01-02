@@ -7,19 +7,30 @@ function setup(conference=true){
  const data=new Map(),ctx={AvighnaWorkday:{context:()=>({conference,shiftId:'test'})},localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)}};
  vm.createContext(ctx);vm.runInContext(source,ctx);return ctx.AvighnaWorkplace;
 }
-test('executive questions interrupt distinct slides; no questions before assignment',()=>{
- const deck={slides:[{},{},{},{}]};
+test('questions use actual slide content and leave empty slides alone',()=>{
+ const deck={slides:[{title:'Refund metric',notes:'Unique eligible orders'},{title:'Project logo'},{title:'Incomplete refresh',notes:'Missing data'}]};
  const api=setup();
  assert.equal(api.presentationQuestions(deck).length,2);
  assert.equal(api.presentationQuestions(deck)[0].slide,0);
  assert.equal(api.presentationQuestions(deck)[1].slide,2);
  assert.equal(setup(false).presentationQuestions(deck).length,0);
+ assert.equal(api.presentationQuestions({slides:[{},{}]}).length,0);
 });
-test('local meeting response needs a meaningful sentence and provides feedback',()=>{
- const api=setup(),q=api.presentationQuestions({slides:[{},{}]})[0];
+test('local meeting response needs a meaningful sentence, allows escalation and provides feedback',()=>{
+ const api=setup(),q=api.presentationQuestions({slides:[{title:'Refund metric'}]})[0];
  assert.equal(api.reviewAnswer(q,'yes').ok,false);
  assert.equal(api.reviewAnswer(q,'I counted unique orders after removing duplicate records.').ok,true);
  assert.match(api.reviewAnswer(q,'I just looked at all rows.').feedback,/Revisit/);
+ assert.match(api.reviewAnswer(q,'I need to check with the data owner.').feedback,/missing information/);
+});
+test('a support SLA deck never asks about unrelated finance decisions',()=>{
+ const api=setup(),deck={id:'test2',title:'Support SLA',slides:[{title:'First response breach rate',notes:'Eligible closed ticket IDs'},{title:'Channel comparison',notes:'Missing response timestamps'}]};
+ const questions=api.presentationQuestions(deck);
+ assert.equal(questions.length,2);assert.match(questions[0].question,/service-response metric/);
+ assert.doesNotMatch(questions.map(q=>q.question).join(' '),/refund|finance|revenue|forecast/i);
+ const answers=questions.map(q=>({speaker:q.speaker,question:q.question,answer:'I will check missing data with the owner.'}));
+ assert.equal(api.receipt(deck,new Set([0,1]),answers).ok,true);
+ assert.match(api.currentReceipt().title,/Support SLA/);
 });
 test('a single job entry retains practice in the virtual browser',()=>{
  const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
@@ -51,7 +62,8 @@ test('workday clock does not shadow assignment status while rendering',()=>{
  let called=0;
  const clockNode={},statusNode={dataset:{}},card={querySelector:()=>null};
  const floating={};
- const ctx={tasks:[{id:'DA-101',steps:[]}],done:()=>false,workplaceMode:true,state:{started:true,selected:'DA-101',since:1},dialog:{open:false,querySelector:()=>statusNode},floating,notice:'',clock:()=> '09:00',virtual:()=>0,completedAll:()=>false,paused:()=>false,status:()=>{called++;return 'Assigned';},deadline:()=>30,$:id=>id==='workplaceClock'?clockNode:null};
+ const sample=[{id:'DA-101',steps:[]}];
+ const ctx={tasks:sample,activeTasks:()=>sample,done:()=>false,workplaceMode:true,state:{started:true,selected:'DA-101',since:1},dialog:{open:false,querySelector:()=>statusNode},floating,notice:'',clock:()=> '09:00',virtual:()=>0,completedAll:()=>false,paused:()=>false,status:()=>{called++;return 'Assigned';},deadline:()=>30,$:id=>id==='workplaceClock'?clockNode:null};
  vm.createContext(ctx);vm.runInContext(body+'\nupdateClock()',ctx);
  assert.equal(statusNode.textContent,'Assigned');assert.equal(called,2);assert.match(clockNode.textContent,/09:00/);
 });

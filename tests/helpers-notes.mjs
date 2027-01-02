@@ -22,7 +22,7 @@ export function loadWorkday(analyst){
  assert.ok(block.includes('const tasks=analyst?['),'sliced block holds the task list');
  assert.ok(block.includes('const managerNote=analyst?'),'sliced block holds the manager rubric');
  const data=vm.runInContext('const analyst='+Boolean(analyst)+';\n'+block+';({tasks,managerNote,CSV,PARTIAL,SUMMARY})',vm.createContext({}));
- assert.equal(data.tasks.length,6,'six assignments');
+ assert.equal(data.tasks.length,analyst?9:6,'initial assignments and the scheduled analyst follow-up project');
  return data;
 }
 

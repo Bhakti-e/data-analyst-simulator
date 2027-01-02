@@ -5,16 +5,16 @@
  const read=(key,fallback)=>{try{return JSON.parse(root.localStorage.getItem(key))??fallback}catch{return fallback}};
  const key='avighna-workplace-presentation-v2';
  function context(){return root.AvighnaWorkday?.context?.()||null;}
+ // Optional presentation receipt; it is not a work-item completion condition.
  function receipt(deck,visited,answers=[]){
    const ctx=context();
-   if(!ctx?.conference||deck?.assignment!==ctx.shiftId||!Array.isArray(deck.slides)||deck.slides.length<2||
-      deck.slides.some((_,i)=>!visited.has(i))||answers.length!==presentationQuestions(deck).length)return {ok:false,message:'Present every slide in a deck emailed for this shift’s executive assignment (at least two slides).'};
-   const body=deck.slides.map(s=>[s.title,s.notes,s.evidence,s.action].join(' ')).join(' ');
-   const missing=[[/30\s*(%|percent)/i,'refund rate'],[/\b1,?900\b/,'refund amount'],[/\b7,?050\b/,'net paid'],[/\b1,?150\b/,'refresh gap'],[/\b(hold|incomplete|stale|not final)\b/i,'freshness warning']].filter(([re])=>!re.test(body)).map(([,name])=>name);
-   if(missing.length)return {ok:false,message:'Bring an executive deck with the required evidence: '+missing.join(', ')+'. Revise and send a new deck.'};
-   const proof={shiftId:ctx.shiftId,deckId:deck.id,slideCount:deck.slides.length,title:deck.title,answers,at:Date.now()};
+   if(!ctx?.conference||!Array.isArray(deck?.slides)||!deck.slides.length||
+      deck.slides.some((_,i)=>!visited.has(i)))return {ok:false,message:'Review every slide before finishing your optional presentation.'};
+   const questions=presentationQuestions(deck);
+   if(answers.length!==questions.length||questions.some(q=>!answers.some(a=>a.speaker===q.speaker&&a.question===q.question&&text(a.answer).trim().split(/\s+/).length>=5)))return {ok:false,message:'Answer the colleagues’ relevant questions or explain what needs checking.'};
+   const proof={shiftId:ctx.shiftId,deckId:deck.id,slideCount:deck.slides.length,title:deck.title,answers,at:Date.now(),assignment:ctx.task?.id||null};
    try{root.localStorage.setItem(key,JSON.stringify(proof));}catch{return {ok:false,message:'Unable to record presentation evidence. Check browser storage.'}}
-   return {ok:true,message:'Presentation recorded: '+deck.title+'. The team can now review your evidence.'};
+   return {ok:true,message:'Optional presentation recorded: '+deck.title+'. Your actual work items are assessed separately.'};
  }
  function currentReceipt(){const c=context(),p=read(key,null);return c?.conference&&p?.shiftId===c.shiftId?p:null;}
  function advice(name,question,ctx=context(),actual=''){
@@ -27,7 +27,12 @@
       'Your current deadline is '+task.deadline+'. Decide what you can safely commit to.';
    }
    if(/\b(present|conference|slides|ppt|deck)\b/.test(q)){
-     return ctx.conference?'Devika is waiting for your executive handoff. Build a new deck from the approved baseline, explicitly mark the incomplete refresh, then send it to conf@avighna.com. Present the whole deck in the conference room.':'The conference is not ready yet. Complete reporting and incident reconciliation before preparing the executive handoff.';
+     return 'A presentation is optional. If your analytics lead requests one, use your assigned dataset, verified findings and limitations. You can share the saved dashboard and written handoff instead. Finance and Support leadership own their business decisions.';
+   }
+   if(/\b(forecast|budget|profit target|pricing|staffing|hire|recruit|financial decision)\b/.test(q))return prefix+'That decision belongs to the responsible business team. Share only your verified findings and caveats, ask the relevant owner for missing requirements, and do not invent a forecast or decision.';
+   if(task.project==='support'&&/\b(sql|query|error|count|duplicate|join|sla|breach|response|ticket|missing|rate)\b/.test(q)){
+      if(/syntax error|no such column|no such table|incomplete input/i.test(actual))return prefix+'Check the source and column names against the reported query error. Test a small read-only query first.';
+      return prefix+'Use distinct ticket IDs and the provided first-response SLA definition. Closed tickets with recorded duration are eligible; open tickets and missing durations are out. Escalate missing timestamps to Support Operations rather than filling them with zero.';
    }
    if(/\b(sql|query|error|count|duplicate|join|refund)\b/.test(q)){
      if(/syntax error|no such column|no such table|incomplete input/i.test(actual)) return prefix+'Your last run reported: '+actual.slice(0,180)+'. Start by checking the table and column names against the source. Run a small read-only query before the full calculation.';
@@ -42,21 +47,27 @@
    return prefix+'Tell me what you have tried so far. '+(ctx.incidentPending?'The new refresh also needs investigation.':'Keep your work traceable to the source and ask a specific question.');
  }
  const slideText=s=>[s?.title,s?.notes,s?.body,s?.evidence,s?.action,...(s?.shapes||[]).map(o=>o.label)].join(' ');
- function slideQuestion(deck,pattern,fallback,excluded=-1){
-   const i=deck.slides.findIndex((s,n)=>n!==excluded&&pattern.test(slideText(s)));
-   if(i>=0)return i;
-   return Math.min(deck.slides.length-1,Math.max(0,fallback===excluded?excluded+1:fallback));
- }
  const titleCue=(deck,i)=>{const title=text(deck.slides[i]?.title).trim().slice(0,100);return title?'On your “'+title+'” slide: ':'';};
  function presentationQuestions(deck){
-   if(!context()?.conference||!deck?.slides?.length)return [];
-   const first=slideQuestion(deck,/refund|eligible|duplicate|cohort/i,0),second=slideQuestion(deck,/refresh|reconcil|gap|hold|incomplete/i,Math.max(1,Math.floor(deck.slides.length/2)),first);
-   return [
-    {slide:first,speaker:'Vikram',question:titleCue(deck,first)+'How did you establish that the refund metric uses unique eligible orders?',hint:'Explain how you verified the eligible cohort and handled duplicates.',check:/unique|distinct|deduplic|once|repeat/i},
-    {slide:second,speaker:'Ananya',question:titleCue(deck,second)+'Finance needs the new figures. What must happen before we publish them?',hint:'Explain the incomplete refresh, reconciliation and the next action.',check:/reconcil|verif|check|confirm|validat/i}
-   ].filter(q=>q.slide<deck.slides.length).sort((a,b)=>a.slide-b.slide);
+   if(!context()?.conference||!Array.isArray(deck?.slides)||!deck.slides.length)return [];
+   const questions=[],used=new Set();
+   function add(pattern,speaker,question,hint,check){
+    if(questions.length>=2)return;
+    const slide=deck.slides.findIndex((s,i)=>!used.has(i)&&pattern.test(slideText(s)));
+    if(slide<0)return;
+    used.add(slide);questions.push({slide,speaker,question:titleCue(deck,slide)+question,hint,check});
+   }
+   // Ask about content the player actually put on a slide, never force unrelated finance questions.
+   add(/refund|eligible order|cohort/i,'Vikram','How did you define the eligible cohort and verify that repeated order IDs did not change the result?','Explain the source and unique eligible records, or identify what still needs checking.',/unique|distinct|deduplic|cohort|once|repeat|source/i);
+   add(/sla|breach|first.response|support ticket/i,'Vikram','Which records were eligible for your service-response metric, and what did you exclude?','Explain your supplied service KPI and eligibility, including limitations.',/closed|eligible|response|missing|open|denominator|source/i);
+   add(/refresh|reconcil|incomplete|quality|missing|duplicate|discrepancy/i,'Ananya','What did you verify in the source, and what needs confirmation from its owner before sharing the result?','Separate checked evidence from missing or unverified data; escalate any dependency.',/reconcil|verif|check|confirm|validat|owner|missing/i);
+   add(/chart|dashboard|channel|region|visual|metric|report/i,'Aditi','Why did you choose this measure or grouping, and what limitation should a reader know?','Describe the metric, grouping, source and any limitation.',/group|metric|rate|source|limit|sample|compar|chart/i);
+   // Other analyst-created decks remain useful without assuming facts or an assignment the player never received.
+   if(!questions.length)add(/\S/,'Ananya','What source or assigned analysis supports this point? What is still unknown?','Use your available evidence, or say what you need to verify with your senior.',/source|data|evidence|analys|check|verify|unknown/i);
+   return questions.sort((a,b)=>a.slide-b.slide);
  }
- function reviewAnswer(q,value){const answer=text(value).trim();if(answer.split(/\s+/).length<5)return {ok:false,feedback:'Please explain your reasoning in an actual sentence.'};
+ function reviewAnswer(q,value){const answer=text(value).trim();if(answer.split(/\s+/).length<5)return {ok:false,feedback:'Please explain your reasoning or what information you need in a sentence.'};
+   if(/not sure|don.t know|need to (?:check|confirm|ask|verify)|not (?:given|provided|available)|outside (?:my|the) role|ask (?:my|the) (?:lead|senior|owner)/i.test(answer))return {ok:true,feedback:q.speaker+': Good. Make the missing information explicit and follow up with the responsible owner before promising a result.'};
    return {ok:true,feedback:q.check.test(answer)?q.speaker+': Thanks. Let’s continue.':q.speaker+': I noted your answer. Revisit this point: '+q.hint};
  }
  const retroKey=()=> 'avighna-retro:'+ (context()?.shiftId||'practice')+':'+(root.AvighnaAgile?.now().release||1)+':'+(root.AvighnaAgile?.now().sprint||0);
@@ -68,8 +79,9 @@
    stage(column,value){const note=text(value).trim();if(!['well','wrong'].includes(column)||!note||note.length>220)return false;
      const state=snapshot();state.pending.push({id:root.crypto?.randomUUID?.()||Date.now()+':'+(state.pending.length+state.published.length),column,note,appreciated:false,action:''});return saveRetro(state);},
    collectTeam(){const state=snapshot();if(state.teamCollected)return true;
-     const examples=context()?.conference?
-       [['well','We reconciled the approved baseline before the review.'],['wrong','The incomplete refresh needs a data-quality alert.'],['well','The team kept Finance informed about the hold.']]:
+     const ctx=context(),examples=ctx?.task?.project==='support'?
+       [['well','The service KPI has a written eligibility definition.'],['wrong','Missing response times need a quality alert.'],['well','Support Operations owns staffing; Analytics reports the measured trend.']]:ctx?.reviewAvailable?
+       [['well','We reconciled the approved baseline before the review.'],['wrong','The incomplete refresh needs a data-quality alert.'],['well','The team kept stakeholders informed about the hold.']]:
        [['well','The assignment has a clear owner and deadline.'],['wrong','We should clarify ambiguous KPI definitions early.'],['well','The team has a shared scope for the work.']];
      for(const [column,note] of examples)state.pending.push({id:root.crypto?.randomUUID?.()||'team:'+state.pending.length,column,note,appreciated:false,action:''});
      state.teamCollected=true;return saveRetro(state);},

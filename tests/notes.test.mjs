@@ -57,6 +57,12 @@ const noteSamples={
              'The refund rate is 30% and everything else is final, so please publish the newest refresh to leadership as soon as you possibly can today.'],
  'DA-106:3':['An automated check should compare unique order counts and control totals before we publish, and stop the release if rows are missing.',
              'In future everyone should simply try to be more careful with the files and pay closer attention when something looks a bit strange.'],
+ 'DA-201:3':['I found repeated support ticket rows and a blank first response for a closed case; preserve the raw export and ask the source owner to confirm.',
+             'I removed records without reading the archive, filled all blanks and overwrote the original spreadsheet to make it look tidy.'],
+ 'DA-202:3':['The rate of breached first responses is 25 percent among eight eligible closed tickets. Missing and open cases are excluded; Support should verify the timestamps.',
+             'I included open tickets and blank responses in the calculation, and I will instruct the managers to immediately change staff schedules.'],
+ 'DA-203:3':['Phone had the highest breach rate, 50 percent, but only two eligible cases. One missing timestamp was excluded; investigate more complete data with Support.',
+             'The best-looking channel is Chat, so we should immediately move everyone there without checking the sample or asking the team.'],
 };
 const managerSamples=['I am still reconciling the data, so nothing is final yet. I will send an update by three this afternoon with what is confirmed.',
  'Here are the final numbers straight from the export, go ahead and share them with whoever you like because I am sure they are fine.'];
@@ -68,10 +74,10 @@ const everything=[
 ];
 const missed=result=>result.items.filter(item=>!item.spotted).map(item=>item.label);
 
-test('covers 17 cases, 7 analyst notes and the manager update',()=>{
+test('covers 17 practice cases, 10 workplace notes and the manager update',()=>{
  assert.equal(cases.length,17);
- assert.equal(notes.length,7);
- assert.equal(everything.length,25);
+ assert.equal(notes.length,10);
+ assert.equal(everything.length,28);
 });
 
 for(const {id,rubric,model,samples} of everything){
