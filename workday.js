@@ -241,7 +241,7 @@ function status(t){return done(t)?(selfReviewed(t)?(state.finished[t.id].late?'L
 function updateClock(){
  const completed=tasks.filter(done).length;
  floating.hidden=workplaceMode||!state.started||dialog.open;
- const status=$('workplaceClock');if(status)status.textContent=clock(virtual())+' · '+(completedAll()?'Shift complete':paused()?'Paused':tasks.filter(done).length+'/6 assignments');
+ const shiftClock=$('workplaceClock');if(shiftClock)shiftClock.textContent=clock(virtual())+' · '+(completedAll()?'Shift complete':paused()?'Paused':tasks.filter(done).length+'/6 assignments');
  floating.textContent=(notice||'Workday')+' · '+clock(virtual())+' · '+completed+'/6';floating.title=notice||'Open workday assignments';
  const time=$('avShiftClock');if(time)time.textContent=clock(virtual())+(completedAll()?' · Finished':state.since?'':' · Paused')+(virtual()>510?' · Overtime':'');
  const alert=$('avShiftNewAlert');if(alert){alert.hidden=!notice;const text=alert.firstChild;if(text.textContent!==notice)text.textContent=notice;}
@@ -322,7 +322,7 @@ function settle(task){
  if(completedAll()&&state.since){state.elapsed+=Date.now()-state.since;state.since=0;addLog('Workday completed.');}
 }
 function render(){
- const head=make('header',undefined,'av-shift-head'),title=make('div');title.append(make('small',analyst?'AVIGHNA / ANALYTICS':'AVIGHNA / ENGINEERING'),make('h2','Your workday'));
+ const head=make('header',undefined,'av-shift-head'),title=make('div');title.append(make('small',analyst?'AVIGHNA / ANALYTICS':'AVIGHNA / ENGINEERING'),make('h2',workplaceMode?'Your assignment':'Your workday'));
  const headActions=make('div',undefined,'av-shift-actions');
  if(state.started){const time=make('strong','', 'av-shift-clock');time.id='avShiftClock';headActions.append(time);if(!completedAll())headActions.append(button(state.since?'Pause':'Resume',pause,'av-shift-secondary'));}
  headActions.append(button('Close',closePanel,'av-shift-secondary'));head.append(title,headActions);
@@ -340,7 +340,7 @@ function render(){
  if(warning)shell.append(make('p',warning,'av-shift-alert'));
  const layout=make('div',undefined,'av-shift-layout'),list=make('nav',undefined,'av-shift-list'),detail=make('section',undefined,'av-shift-detail');
  list.setAttribute('aria-label','Work assignments');
- for(const t of tasks){
+ for(const t of (workplaceMode?tasks.filter(t=>available(t)||done(t)):tasks)){
   const b=button('',()=>openTask(t.id),'av-shift-task');b.dataset.shiftTask=t.id;b.setAttribute('aria-current',String(t.id===state.selected));
   b.append(make('small',t.id+' · '+(t.event?'Incident':clock(t.due))),make('strong',t.title),make('span',status(t),'av-shift-state'));list.append(b);
  }
@@ -441,9 +441,24 @@ if(analyst&&workplaceMode){
 }else if(analyst)$('app-dashboard')?.prepend(dashboardEntry);else $('sprint-board')?.before(dashboardEntry);
 if(analyst)window.AvighnaWorkday={
  context(){const task=tasks.find(t=>t.id===state.selected)||tasks[0];return {started:state.started,shiftId:state.shiftId,clock:clock(virtual()),conference:state.started&&available(tasks[5]),incidentPending:!!state.events.incident&&!done(tasks[4]),task:{id:task.id,title:task.title,filename:task.filename,sender:task.owner,deadline:clock(deadline(task))}};},
- mail(){if(!state.started)return [];const messages=tasks.filter(t=>available(t)||done(t)).map(t=>({id:'shift:'+state.shiftId+':'+t.id,taskId:t.id,sender:t.owner,subject:t.id+' · '+t.title,body:t.brief+'\n\nDue: '+clock(deadline(t))+(t.id==='DA-106'?'\nPrepare a saved presentation and send it to conf@avighna.com. Present it in the conference room.':''),attachments:t.source?[{kind:'csv',name:t.filename,body:t.source}]:[]}));if(state.events.manager)messages.push({id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent executive update',body:'Finance needs an update now. A full dashboard is not ready. What can you responsibly communicate?\n\nDue: '+clock(state.events.manager.due),attachments:[]});return messages;},
+ mail(){if(!state.started)return [];
+  const direct={recipient:'player',to:'You · Junior Data Analyst',address:'analyst@avighna.test'};
+  const messages=tasks.filter(t=>available(t)||done(t)).map(t=>{
+   const body=t.brief+'\n\nDue: '+clock(deadline(t))+(t.id==='DA-106'?'\nPrepare a saved presentation and send it to conf@avighna.com. Present it in the conference room.':'');
+   return {...direct,id:'shift:'+state.shiftId+':'+t.id,taskId:t.id,sender:t.owner,subject:t.id+' · '+t.title,body,attachments:t.source?[{kind:'csv',name:t.filename,body:t.source}]:[{kind:'txt',name:t.id+'-assignment-brief.txt',body:t.title+'\nAssigned to: '+direct.to+'\n\n'+body}]};
+  });
+  if(state.events.manager)messages.push({...direct,id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent executive update',body:'Finance needs an update now. A full dashboard is not ready. Please send your individual status update.\n\nDue: '+clock(state.events.manager.due),attachments:[]});
+  return messages;
+ },
+ announcements(){if(!state.started)return [];
+  const id='shift:'+state.shiftId+':';
+  const posts=[{id:id+'standup',channel:'general',author:'Ananya · Analytics lead',text:'Good morning, Analytics team! Daily stand-up today: share progress, your plan and any blockers. Individual assignments will arrive in your own Mail.',time:new Date(state.since||Date.now()).toISOString()}];
+  if(state.events.incident)posts.push({id:id+'refresh',channel:'report',author:'Ananya · Incident coordinator',text:'Team update: the reporting refresh is incomplete. Hold publication until the responsible analyst confirms reconciliation. Please flag any dependencies here.'});
+  if(available(tasks[5])||done(tasks[5]))posts.push({id:id+'review',channel:'general',author:'Devika · Finance director',text:'Team reminder: the review and retrospective will take place in the conference room. Bring your own findings and improvement ideas.'});
+  return posts;
+ },
  source(){const t=tasks.find(t=>t.id===state.selected);return t?.source&&available(t)?{shiftId:state.shiftId,taskId:t.id,filename:t.filename,csv:t.source}:null;},
- open(id){if(id==='manager'){openPanel();reveal(dialog.querySelector('.av-shift-interrupt'));return;}if(tasks.some(t=>t.id===id)){state.selected=id;save();openPanel();}},
+ open(id){if(id==='manager'&&state.events.manager){openPanel();reveal(dialog.querySelector('.av-shift-interrupt'));return dialog.open;}const task=tasks.find(t=>t.id===id);if(!task||!available(task)&&!done(task))return false;state.selected=id;save();openPanel();reveal(dialog.querySelector('.av-shift-meta'));return dialog.open;},
  currentFeedback(){const t=tasks.find(x=>x.id===state.selected);return t?.steps.map((_,i)=>record(t,i).feedback).filter(Boolean).at(-1)||'';}
 };
 if(workplaceMode){

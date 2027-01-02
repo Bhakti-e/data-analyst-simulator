@@ -44,3 +44,32 @@ test('facilitator publishes the player and anonymous scripted group notes in one
  assert.equal(r.collectTeam(),true);assert.equal(r.pending(),4);assert.equal(r.publish(),true);
  assert.equal(r.list().length,4);assert.ok(r.list().every(n=>!('author' in n)));
 });
+
+test('workday clock does not shadow assignment status while rendering',()=>{
+ const source=fs.readFileSync(new URL('../workday.js',import.meta.url),'utf8');
+ const body=source.slice(source.indexOf('function updateClock(){'),source.indexOf('function selfReviewLines('));
+ let called=0;
+ const clockNode={},statusNode={dataset:{}},card={querySelector:()=>null};
+ const floating={};
+ const ctx={tasks:[{id:'DA-101',steps:[]}],done:()=>false,workplaceMode:true,state:{started:true,selected:'DA-101',since:1},dialog:{open:false,querySelector:()=>statusNode},floating,notice:'',clock:()=> '09:00',virtual:()=>0,completedAll:()=>false,paused:()=>false,status:()=>{called++;return 'Assigned';},deadline:()=>30,$:id=>id==='workplaceClock'?clockNode:null};
+ vm.createContext(ctx);vm.runInContext(body+'\nupdateClock()',ctx);
+ assert.equal(statusNode.textContent,'Assigned');assert.equal(called,2);assert.match(clockNode.textContent,/09:00/);
+});
+test('private work items include explicit recipient and attachments, team announcements stay separate',()=>{
+ const source=fs.readFileSync(new URL('../workday.js',import.meta.url),'utf8');
+ const block=source.slice(source.indexOf(' mail(){if(!state.started)'),source.indexOf(' source(){const t='));
+ const first={id:'DA-101',title:'Morning stand-up & scope',owner:'Ananya',brief:'Prepare scope'},second={id:'DA-102',title:'Audit source',owner:'Vikram',brief:'Inspect rows',source:'id,amount\nA,10',filename:'orders.csv'};
+ const tasks=[first,second,{},{},{},{}],ctx={tasks,state:{started:true,since:1,shiftId:'demo',events:{}},available:t=>t===first,done:()=>false,clock:()=> '09:30',deadline:()=>30,Date};
+ vm.createContext(ctx);const api=vm.runInContext('({'+block+'})',ctx);
+ const inbox=api.mail();
+ assert.equal(inbox.length,1);assert.equal(inbox[0].recipient,'player');
+ assert.match(inbox[0].to,/Junior Data Analyst/);assert.equal(inbox[0].attachments[0].kind,'txt');
+ assert.match(inbox[0].attachments[0].body,/Prepare scope/);
+ assert.equal(api.announcements()[0].channel,'general');
+ ctx.available=t=>t===first||t===second;
+ assert.equal(api.mail()[1].attachments[0].body,second.source);
+ const mail=fs.readFileSync(new URL('../analyst-mail.js',import.meta.url),'utf8');
+ assert.match(mail,/filter\(m=>m.recipient==='player'\)/);
+ assert.match(mail,/button\('Open attachment'/);
+ assert.match(mail,/function updateUnread\(/);
+});

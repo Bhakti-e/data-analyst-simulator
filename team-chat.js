@@ -35,11 +35,12 @@ const store=()=>{try{localStorage.setItem(key,JSON.stringify(state));return true
 let room=rooms[0],thread=null,compactOpen=false;
 const drafts=new Map();
 root.classList.add('avtc');
-root.innerHTML='<div class="avtc-banner"><b>AVIGHNA Team Chat</b><span>Fictional workspace · messages saved on this device</span></div><div class="avtc-shell"><nav class="avtc-channels" aria-label="Team channels"></nav><section class="avtc-convo" aria-label="Conversation"><header><button type="button" data-action="channels">Channels</button><button type="button" data-action="back" hidden>Back to channel</button><div><h2></h2><p class="avtc-topic"></p></div></header><div class="avtc-log" tabindex="0" aria-label="Conversation messages"></div><form class="avtc-compose"><label for="avtc-message">Message</label><div><textarea id="avtc-message" rows="2" maxlength="800" required></textarea><button type="submit">Send</button></div><small role="status"></small></form></section></div>';
+root.innerHTML='<div class="avtc-banner"><b>'+ (analyst?'AVIGHNA Teams':'AVIGHNA Team Chat') +'</b><span>Fictional workspace · messages saved on this device</span></div><div class="avtc-shell"><nav class="avtc-channels" aria-label="Team channels"></nav><section class="avtc-convo" aria-label="Conversation"><header><button type="button" data-action="channels">Channels</button><button type="button" data-action="back" hidden>Back to channel</button><div><h2></h2><p class="avtc-topic"></p></div></header><div class="avtc-log" tabindex="0" aria-label="Conversation messages"></div><form class="avtc-compose"><label for="avtc-message">Message</label><div><textarea id="avtc-message" rows="2" maxlength="800" required></textarea><button type="submit">Send</button></div><small role="status"></small></form></section></div>';
 const $=s=>root.querySelector(s),nav=$('nav'),log=$('.avtc-log'),box=$('textarea'),status=$('[role=status]'),back=$('[data-action=back]'),channels=$('[data-action=channels]');
 const entry=(author,text)=>({id:'m'+state.next++,author,text,time:new Date().toISOString()});
 const seed=()=>({id:'intro-'+room[0],author:room[3],text:room[4],time:null});
-const list=()=>state.messages[room[0]]??[];
+const announcements=()=>analyst?(window.AvighnaWorkday?.announcements?.()||[]):[];
+const list=()=>[...announcements().filter(message=>message.channel===room[0]),...(state.messages[room[0]]??[])];
 const threadTarget=()=>[seed(),...list()].find(item=>item.id===thread);
 const draftKey=()=>thread??room[0];
 function side(){
@@ -85,5 +86,7 @@ $('form').onsubmit=e=>{
  if(items.length>60){for(const item of items.splice(0,items.length-60))delete state.replies[item.id];}
  drafts.delete(draftKey());const saved=store();render();status.textContent=saved?'Message posted. A fictional teammate replied.':'Message posted for this session. Browser storage is unavailable.';box.focus();
 };
+let announcementIds='';
+document.addEventListener('avighna:workday-updated',()=>{const ids=announcements().map(m=>m.id).join('|');if(ids!==announcementIds){announcementIds=ids;render();}});
 render();
 })();

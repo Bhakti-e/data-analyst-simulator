@@ -75,7 +75,7 @@
    }))
  }));
  function fetchInbox(){
-   if(workplaceMode)return [...myMessages().map(record=>({...record,sender:'You'})),...(window.AvighnaWorkday?.mail()||[])];
+   if(workplaceMode)return [...myMessages().map(record=>({...record,sender:'You',recipient:'player'})),...(window.AvighnaWorkday?.mail()||[]).filter(m=>m.recipient==='player')];
    const rows=[...$('officeInbox').children].filter(row=>row.dataset.mailSender&&!row.dataset.mailSender.startsWith('You'));
    const list=rows.map((row,index)=>{
      const sender=row.dataset.mailSender, title=row.dataset.mailSubject;
@@ -150,7 +150,8 @@
  function showFolder(next){folder=next;clearReader();renderList();}
  function attachmentPreview(a){
    if(!viewer){viewer=node('dialog');viewer.className='sim-mail-picker sim-mail-preview';viewer.setAttribute('aria-label','Attachment preview');panel.append(viewer);}
-   viewer.replaceChildren(node('h2',a.name),button('Close preview',()=>viewer.close()));
+   viewer.replaceChildren(node('h2',a.name),button('Close attachment',()=>viewer.close()),button('Download to virtual Downloads',()=>{saveIncoming(a);viewStatus.textContent=$('simMailFeedback').textContent;}));
+   const viewStatus=node('p');viewStatus.setAttribute('role','status');viewer.append(viewStatus);
    if(a.kind==='txt'||a.kind==='csv'||a.kind==='sql')viewer.append(node('pre',a.body));
    else if(a.kind==='docx')viewer.append(node('pre',a.plain||'This document has no plain-text preview. Save it to open it in Documents.'));
    else if(a.kind==='pptx'){const first=a.deck?.slides?.[0];viewer.append(node('p',(a.deck?.slides?.length||0)+' slides. Save to Downloads to open in Slides.'));if(first)viewer.append(node('h3',first.title),node('p',first.body));}
@@ -178,11 +179,13 @@
    const back=button('← Back to '+(folder==='sent'?'Sent':'Inbox'),()=>{
      clearReader();[...$('simMailList').children].find(row=>row.dataset.mailKey===entry.key)?.focus();
    });
-   e.append(back,node('h3',entry.subject||'(No subject)'),node('strong',folder==='sent'?'To: '+(roster.get(entry.to)||'Colleague'):entry.sender),node('p',entry.body||''));
-   if(entry.taskId)e.append(button('Open assignment',()=>window.AvighnaWorkday?.open(entry.taskId)));
+   e.append(back,node('h3',entry.subject||'(No subject)'),node('strong',folder==='sent'?'To: '+(roster.get(entry.to)||'Colleague'):'From: '+entry.sender));
+   if(folder==='inbox')e.append(node('p','To: '+(entry.recipient==='player'?'You · Junior Data Analyst'+(entry.address?' <'+entry.address+'>':''):'You')));
+   e.append(node('p',entry.body||''));
+   if(entry.taskId){const status=node('p');status.setAttribute('role','status');e.append(button('Open assignment',()=>{try{status.textContent=window.AvighnaWorkday?.open(entry.taskId)?'':'This assignment is not available yet.';}catch(error){status.textContent='Could not open assignment: '+error.message;console.error(error);}}),status);}
    if(entry.subject==='Your first shift'&&available())e.append(button('Write audit handoff',()=>openComposer('audit')));
    for(const file of entry.attachments||[]){
-     const row=node('div');row.className='sim-mail-read-file';row.append(node('strong',file.name),button('Preview',()=>attachmentPreview(file)));
+     const row=node('div');row.className='sim-mail-read-file';row.append(button(file.name,()=>attachmentPreview(file)),button('Open attachment',()=>attachmentPreview(file)));
      if(file.kind==='xlsx'||file.kind==='txt'||file.kind==='docx'||file.kind==='pptx'||file.kind==='csv'||file.kind==='sql')row.append(button('Download to virtual Downloads',()=>saveIncoming(file)));
      e.append(row);
    }
