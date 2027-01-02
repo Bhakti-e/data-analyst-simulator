@@ -421,6 +421,7 @@ function render(){
  updateClock();
 }
 function tick(){
+ window.AvighnaAgile?.sync({started:workplaceMode&&state.started,elapsed:virtual(),completed:tasks.filter(done).length});
  checkpoint?.advanceClock(state);if(Date.now()-lastClockSave>=5000)persistClock();
  const before=Object.keys(state.events).length;trigger();
  // While the learner is typing, only the sticky alert changes; "Show" redraws the panel.
@@ -442,8 +443,9 @@ if(analyst&&workplaceMode){
    if(!visible.length)section.append(make('small','No items'));board.append(section);
   }
  }
- document.addEventListener('avighna:workday-updated',renderTickets);setTimeout(renderTickets,0);
+ document.addEventListener('avighna:workday-updated',renderTickets);setTimeout(()=>{renderTickets();window.AvighnaAgile?.mountReport($('app-dashboard'));},0);
 }else if(analyst)$('app-dashboard')?.prepend(dashboardEntry);else $('sprint-board')?.before(dashboardEntry);
+window.AvighnaAgileProgress=()=>({items:tasks.filter(t=>available(t)||done(t)).map(t=>({key:t.id,title:t.title,points:({"DA-101":3,"DA-102":3,"DA-103":5,"DA-104":5,"DA-105":5,"DA-106":3})[t.id]||3,done:done(t),status:status(t),owner:t.owner})),bugs:state.events.incident?[{key:"DA-105",title:"Incomplete reporting refresh",priority:"Blocker",verified:done(tasks[4])}]:[]});
 if(analyst)window.AvighnaWorkday={
  context(){const task=tasks.find(t=>t.id===state.selected)||tasks[0];return {started:state.started,shiftId:state.shiftId,clock:clock(virtual()),conference:state.started&&available(tasks[5]),incidentPending:!!state.events.incident&&!done(tasks[4]),task:{id:task.id,title:task.title,filename:task.filename,sender:task.owner,deadline:clock(deadline(task))}};},
  mail(){if(!state.started)return [];
@@ -453,7 +455,7 @@ if(analyst)window.AvighnaWorkday={
    return {...direct,id:'shift:'+state.shiftId+':'+t.id,taskId:t.id,sender:t.owner,subject:t.id+' · '+t.title,body,attachments:t.source?[{kind:'csv',name:t.filename,body:t.source}]:[{kind:'txt',name:t.id+'-assignment-brief.txt',body:t.title+'\nAssigned to: '+direct.to+'\n\n'+body}]};
   });
   if(state.events.manager)messages.push({...direct,id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent executive update',body:'Finance needs an update now. A full dashboard is not ready. Please send your individual status update.\n\nDue: '+clock(state.events.manager.due),attachments:[]});
-  return messages;
+  return [...messages,...(globalThis.AvighnaAgile?.mail()||[])];
  },
  announcements(){if(!state.started)return [];
   const id='shift:'+state.shiftId+':';

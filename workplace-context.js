@@ -59,7 +59,7 @@
  function reviewAnswer(q,value){const answer=text(value).trim();if(answer.split(/\s+/).length<5)return {ok:false,feedback:'Please explain your reasoning in an actual sentence.'};
    return {ok:true,feedback:q.check.test(answer)?q.speaker+': Thanks. Let’s continue.':q.speaker+': I noted your answer. Revisit this point: '+q.hint};
  }
- const retroKey=()=> 'avighna-retro:'+ (context()?.shiftId||'practice');
+ const retroKey=()=> 'avighna-retro:'+ (context()?.shiftId||'practice')+':'+(root.AvighnaAgile?.now().release||1)+':'+(root.AvighnaAgile?.now().sprint||0);
  const snapshot=()=>{const v=read(retroKey(),{published:[],pending:[]});return Array.isArray(v)?{published:v,pending:[]}:v;};
  const saveRetro=value=>{try{root.localStorage.setItem(retroKey(),JSON.stringify(value));return true;}catch{return false;}};
  const retrospective={
