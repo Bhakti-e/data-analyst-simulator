@@ -426,7 +426,7 @@ const entry=button('Start / resume workday',openPanel,'av-shift-entry');entry.id
 const anchor=analyst?$('open'):$('devDesk');if(anchor)anchor.before(entry);
 const dashboardEntry=button('Open workday assignments',openPanel,'av-shift-entry');
 if(analyst&&workplaceMode){
- const launcher=document.querySelector('[data-launch="dashboard"]');if(launcher){launcher.querySelector('span:last-child').textContent='Jira';launcher.title='Issued analytics work items and status';}
+ const launcher=document.querySelector('[data-launch="dashboard"]');if(launcher){launcher.querySelector('span:last-child').textContent='Work items';launcher.title='Issued analytics work items and status';}
  const board=make('section',undefined,'av-analytics-tickets');$('app-dashboard')?.prepend(board);
  function renderTickets(){
   board.replaceChildren(make('h2','Meridian · Analytics work items'),make('p','Assigned to you. Only work received through Mail appears here.'));

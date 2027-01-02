@@ -62,7 +62,7 @@ body.workplace-mode #workplaceClock{background:#3e201cdd;color:#fff5eb}
  #workstationHome.desktop-surface{background-position:65% center}
 }
 
-/* Optional Jira-style tracker: issued work only, not a curriculum or future-task list. */
+/* Optional work item tracker: issued work only, not a curriculum or future-task list. */
 .av-analytics-tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .av-analytics-tickets>h2,.av-analytics-tickets>p{grid-column:1/-1}
 .av-ticket-column{padding:12px;border:1px solid #bd8d7b;background:#fff5eb;color:#38221e;border-radius:7px}
