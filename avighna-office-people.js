@@ -197,7 +197,7 @@ window.AvighnaOfficePeople=(()=>{
    firstMovement=false;lastX=g.position.x;lastZ=g.position.z;
    pace+=(Math.min(1,speed*.6)-pace)*Math.min(1,dt*7);
    body.position.y=Math.sin(elapsed*2.1)*.007;head.rotation.y=Math.sin(elapsed*.59)*.065;
-   if(seated){for(let i=0;i<2;i++)arms[i].rotation.x=Math.sin(elapsed*(executive?1.7:8+i)+i*.6)*(executive?.01:.025);}
+   if(seated){for(let i=0;i<2;i++)arms[i].rotation.x=g.userData.meetingSpeaker&&i===1?-1.85+Math.sin(elapsed*3)*.08:Math.sin(elapsed*(executive?1.7:8+i)+i*.6)*(executive?.01:.025);}
    else{for(let i=0;i<2;i++){
     const swing=Math.sin(elapsed*11+i*Math.PI)*pace;
     arms[i].rotation.x=swing*.30;legs[i].rotation.x=-swing*.24;

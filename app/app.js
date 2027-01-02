@@ -94,7 +94,10 @@ const contextFor = target => ({
 
 /* ---------- Navigation ---------- */
 
+const referenceMode=new URLSearchParams(location.search).has('reference');
+if(referenceMode)document.body.classList.add('reference-mode');
 function show(next, { push = true, focus = true } = {}) {
+  if(referenceMode && (next==='home'||next==='office'))next='month';
   view = next;
   if (!shell.outside(next) && next !== 'closing') {
     mount(day);

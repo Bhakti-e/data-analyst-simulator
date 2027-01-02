@@ -3,6 +3,7 @@
   const panel=document.querySelector('#app-browser');
   if(!panel)return;
   const catalog=[
+    {title:'Skills reference library',terms:['skills reference library','practice library','training lessons','learn and practice'],summary:'Optional exercises and references while working in the virtual office.',library:true},
     {title:'Practice Assistant',terms:['practice assistant','assistant','chatgpt','chat gpt','gpt','work coach','analytics coach'],summary:'Ask the local analyst coach about your current work. Scripted replies only, not an AI service.',coach:true},
     {title:'Dashboard Studio practice',guide:true,terms:['power bi','powerbi','dashboard','dashboard studio','charts','visualization','visualisation','reporting'],summary:'Build and filter charts with practice data or pasted CSV in Dashboard Studio, which is similar to Power BI.',body:'Choose a data source, group rows by a category, then select a measure to compare. Check the resulting bar chart against the source rows before using it as evidence.',app:'reporting',label:'Open Dashboard Studio'},
     {title:'Software downloads · unavailable here',terms:['power bi','powerbi','software downloads','install powerbi','install power bi'],summary:'This training browser cannot download or install real software. Use the built-in practice instead.',body:'No software is installed on your device. The practice app opens from this workstation and lets you build charts, apply filters and explore sample data.',app:'reporting',label:'Open Dashboard Studio'},
@@ -13,7 +14,7 @@
     {title:'Mail practice · analyst handoff',terms:['mail','email','handoff','attachment','attach','inbox','send to vikram'],summary:'Attach a saved work file to simulated Mail and send it to a fictional colleague.',body:'Open Mail, write a subject and a brief explanation, then use the paperclip to browse in-game files. Check Sent for your message or Inbox for reviewer feedback.',app:'mail',label:'Open Mail practice'},
     {title:'File Explorer · training files',terms:['file explorer','downloads','documents','dataset location','datasets'],summary:'Browse this game’s training and saved files.',body:'Open Downloads for summaries saved by Dashboard Studio, or Work files for the ledger and assignment materials. This does not access your device folders.',app:'files',label:'Open File Explorer'}
   ];
-  const topics=[['Practice Assistant','practice assistant'],['Dashboard practice','dashboard'],['Software downloads','software downloads'],['Build a chart','How do I build a chart?'],['Run a SQL query','How do I run a SQL query?']];
+  const topics=[['Skills reference library','skills reference library'],['Practice Assistant','practice assistant'],['Dashboard practice','dashboard'],['Software downloads','software downloads'],['Build a chart','How do I build a chart?'],['Run a SQL query','How do I run a SQL query?']];
   panel.innerHTML=`<div class="dab-tabbar"><div class="dab-tabs" aria-label="Browser tabs"></div><button type="button" class="dab-newtab" aria-label="New tab">＋</button></div>
     <div class="dab-toolbar"><button type="button" class="dab-back" aria-label="Back">‹</button><button type="button" class="dab-next" aria-label="Forward">›</button><button type="button" class="dab-home" aria-label="Browser home">⌂</button>
     <form class="dab-address"><label class="dab-sr" for="daBrowserAddress">Address and search bar</label><input id="daBrowserAddress" type="search" maxlength="240" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Search training resources or enter an address"><button type="submit" aria-label="Search from address bar">↵</button></form><span class="dab-badge">Training browser</span></div>
@@ -110,6 +111,8 @@
       body.append(message);
     }else if(current.kind==='coach'){
       coachScreen(current);
+    }else if(current.kind==='library'){
+      const frame=node('iframe');frame.title='AVIGHNA optional skills reference';frame.src='./index.html?reference=1#month';frame.style.cssText='width:100%;height:100%;min-height:460px;border:0';body.append(frame);
     }else if(current.kind==='article'){
       const item=current.item;
       const main=node('article');main.className='dab-message';
@@ -121,7 +124,7 @@
       if(found[0]?.guide){const quick=node('section');quick.className='dab-guide';quick.append(node('strong','Quick guide · Dashboard Studio'),node('p','Pick a practice dataset, group values by one column, then compare the chart to the rows before writing your finding.'),button('Open Dashboard Studio',()=>launch(found[0]),'dab-open'));section.append(quick);}
       for(const item of found){
         const card=node('article');
-        card.append(node('small','AVIGHNA TRAINING RESOURCE'),button(item.title,()=>push(item.coach?{kind:'coach',q:current.q,title:item.title,turns:[]}:{kind:'article',q:current.q,item,title:item.title}),'dab-result-link'),node('p',item.summary));
+        card.append(node('small','AVIGHNA TRAINING RESOURCE'),button(item.title,()=>push(item.library?{kind:'library',title:item.title}:item.coach?{kind:'coach',q:current.q,title:item.title,turns:[]}:{kind:'article',q:current.q,item,title:item.title}),'dab-result-link'),node('p',item.summary));
         section.append(card);
       }
       const reference=window.AvighnaBrowserReference;

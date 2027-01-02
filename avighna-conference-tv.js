@@ -1,7 +1,7 @@
 /* Fictional conference computer and presentation screen; no real email or file transfers. */
 window.AvighnaConferenceTV=(()=>{
  const make=(tag,text)=>Object.assign(document.createElement(tag),text===undefined?{}:{textContent:text});
- function mount(T,{screen,terminal,camera,active,front,roomMaxZ,canvas,presenter,audience=[]}){
+ function mount(T,{screen,terminal,camera,active,front,roomMaxZ,canvas,presenter,audience=[],retroBoard}){
   const source=document.createElement('canvas');source.width=960;source.height=540;
   const pen=source.getContext('2d'), texture=new T.CanvasTexture(source);texture.colorSpace=T.SRGBColorSpace;
   screen.material=new T.MeshBasicMaterial({map:texture});screen.name='Conference presentation TV';
@@ -10,18 +10,25 @@ window.AvighnaConferenceTV=(()=>{
   hud.style.cssText='position:fixed;z-index:23;right:clamp(10px,2vw,26px);bottom:clamp(12px,3vh,28px);width:min(333px,calc(100vw - 20px));background:#153039f5;color:#eef6f2;border:1px solid #6f9c91;border-radius:10px;padding:10px;font:14px/1.35 system-ui;box-shadow:0 8px 25px #0006';
   const controls=make('div');controls.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap';const summary=make('p');summary.style.cssText='margin:4px 0 8px;overflow-wrap:anywhere';summary.setAttribute('role','status');
   const create=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;b.style.cssText='margin:0;padding:7px 9px;min-height:38px;background:#264852;color:#fff;border:1px solid #749488;border-radius:5px;font:600 13px system-ui';return b;};
-  const computer=create('Conference TV computer',openInbox),pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',stopPresentation);
-  const finish=create('Finish presentation',()=>{const result=window.AvighnaWorkplace?.receipt(deck,visited);if(!result)return;summary.textContent=result.message;if(result.ok){finish.disabled=true;openQuestions();}});
-  controls.append(computer,pick,before,next,read,finish,stop);hud.append(summary,controls);document.body.append(hud);hud.hidden=true;
+  const draftNote=create('Write sticky note',writeNote),retro=create('Retrospective board',openRetro),computer=create('Conference TV computer',openInbox),pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',stopPresentation);
+  const finish=create('Finish presentation',()=>{if(pendingQuestion()||questions.some(q=>!answers.has(q)))return;const result=window.AvighnaWorkplace?.receipt(deck,visited);if(!result)return;summary.textContent=result.message;if(result.ok)finish.disabled=true;});
+  const questionPanel=make('div');questionPanel.hidden=true;questionPanel.style.cssText='margin:8px 0 0;border-top:1px solid #749488;padding-top:7px';questionPanel.setAttribute('aria-label','Audience question');
+  const questionText=make('p');questionText.style.cssText='margin:0 0 5px;font-weight:600';
+  const answer=make('textarea');answer.rows=2;answer.maxLength=1000;answer.placeholder='Explain your answer…';answer.setAttribute('aria-label','Answer the audience');answer.style.cssText='width:100%;box-sizing:border-box;color:#162f30;background:#fff;border:1px solid #749488;border-radius:4px;padding:6px';
+  const response=make('p');response.setAttribute('role','status');response.style.cssText='margin:5px 0;font-size:12px';
+  const submitAnswer=create('Reply to colleague',()=>{const q=pendingQuestion(),review=q&&window.AvighnaWorkplace?.reviewAnswer(q,answer.value);if(!review)return;if(review.ok){answers.set(q,answer.value.trim());answer.value='';syncQuestions();draw();(next.disabled?finish:next).focus();}response.textContent=review.feedback;});
+  questionPanel.append(questionText,answer,submitAnswer);controls.append(computer,pick,draftNote,retro,before,next,read,finish,stop);hud.append(summary,controls,questionPanel,response);document.body.append(hud);hud.hidden=true;
   const style=make('style');style.textContent='body.av-presenting #brief,body.av-presenting .office-brief,body.av-presenting #deskInteraction,body.av-presenting .office-move,body.av-presenting .av-shift-entry{display:none!important} body.av-presenting .av-conference-tv{left:10px!important;right:auto!important;bottom:10px!important;width:min(360px,calc(100vw - 20px))!important;padding:8px!important} body.av-presenting .av-conference-tv [role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px!important;font-size:13px} body.av-presenting .av-conference-tv button{font-size:12px!important;padding:5px 7px!important;min-height:34px!important} @media(max-width:800px),(max-height:550px){body.av-presenting .av-conference-tv{bottom:6px!important;padding:6px!important;width:min(345px,calc(100vw - 20px))!important}}';document.head.append(style);
   const dialog=make('dialog');dialog.setAttribute('aria-label','Conference presentation');
   dialog.style.cssText='width:min(510px,calc(100vw - 20px));max-height:80dvh;overflow:auto;background:#13272a;color:#e6f5ef;border:1px solid #6f9c91;border-radius:14px;padding:16px;font:15px/1.5 system-ui';
   document.body.append(dialog);
-  let deck=null,index=0,near=false,terminalNear=false,reading=false,presenting=false,beforePose=null,visited=new Set();
-  function pose(){if(!presenting||!presenter)return;const portrait=innerWidth<innerHeight;camera.position.set(...(portrait?[9.66,1.56,-3.52]:presenter.position));camera.lookAt(...(portrait?[14.55,1.32,-4.72]:presenter.target));const wanted=portrait?117:68;if(camera.fov!==wanted){camera.fov=wanted;camera.updateProjectionMatrix();}}
+  let deck=null,index=0,near=false,terminalNear=false,boardNear=false,reading=false,presenting=false,beforePose=null,visited=new Set(),questions=[],answers=new Map();
+  const pendingQuestion=()=>questions.find(q=>q.slide===index&&!answers.has(q));
+  function syncQuestions(){const q=pendingQuestion();questionPanel.hidden=!q;for(const actor of audience)actor.userData.meetingSpeaker=!!q&&actor.userData.coworker?.name===q.speaker;if(q){questionText.textContent=q.speaker+': '+q.question;response.textContent='';}else answer.value='';}
+  function pose(){if(!presenting||!presenter)return;const portrait=innerWidth<innerHeight;camera.position.set(...(portrait?presenter.portrait||presenter.position:presenter.position));camera.lookAt(...presenter.target);const wanted=portrait?105:72;if(camera.fov!==wanted){camera.fov=wanted;camera.updateProjectionMatrix();}}
   function startPresentation(){if(!presenter)return;beforePose={position:camera.position.clone(),rotation:camera.quaternion.clone(),fov:camera.fov,pointer:canvas?.style.pointerEvents};presenting=true;document.body.classList.add('av-presenting');if(canvas)canvas.style.pointerEvents='none';for(const actor of audience)actor.visible=true;if(terminal)terminal.material=terminalLive;pose();}
-  function stopPresentation(){deck=null;index=0;if(presenting){presenting=false;document.body.classList.remove('av-presenting');if(terminal)terminal.material=terminalIdle;if(canvas)canvas.style.pointerEvents=beforePose?.pointer||'';for(const actor of audience)actor.visible=false;if(beforePose){camera.position.copy(beforePose.position);camera.quaternion.copy(beforePose.rotation);camera.fov=beforePose.fov;camera.updateProjectionMatrix();beforePose=null;}}if(dialog.open)dialog.close();draw();}
-  window.addEventListener('keydown',e=>{if(!presenting||dialog.open)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();stopPresentation();}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e','f'].includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();}},true);
+  function stopPresentation(){deck=null;index=0;questions=[];answers.clear();response.textContent='';syncQuestions();if(presenting){presenting=false;document.body.classList.remove('av-presenting');if(terminal)terminal.material=terminalIdle;if(canvas)canvas.style.pointerEvents=beforePose?.pointer||'';for(const actor of audience)actor.visible=false;if(beforePose){camera.position.copy(beforePose.position);camera.quaternion.copy(beforePose.rotation);camera.fov=beforePose.fov;camera.updateProjectionMatrix();beforePose=null;}}if(dialog.open)dialog.close();draw();}
+  window.addEventListener('keydown',e=>{if(!presenting||dialog.open||e.target?.matches?.('input,textarea,select,[contenteditable]'))return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();stopPresentation();}else if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e','f'].includes(e.key.toLowerCase())){e.preventDefault();e.stopImmediatePropagation();}},true);
   let glare=.10;
   function widthLines(text,limit,font){
    pen.font=font;const lines=[];for(const p of String(text??'').split(/\r?\n/)){
@@ -71,12 +78,53 @@ window.AvighnaConferenceTV=(()=>{
    }
    texture.needsUpdate=true;if(deck)visited.add(index);
    summary.textContent=deck?(presenting?'Presenter view · ':'')+deck.title+' · Slide '+(index+1)+' of '+deck.slides.length:'Conference TV';
-   before.disabled=!deck||index===0;next.disabled=!deck||index===deck.slides.length-1;read.disabled=!deck;
-   before.hidden=next.hidden=read.hidden=stop.hidden=finish.hidden=!deck;finish.disabled=!deck||visited.size!==deck.slides.length;computer.hidden=pick.hidden=!terminalNear||presenting;hud.hidden=!(near&&(terminalNear||deck));
+   before.disabled=!deck||index===0;next.disabled=!deck||index===deck.slides.length-1||!!pendingQuestion();read.disabled=!deck;
+   before.hidden=next.hidden=read.hidden=stop.hidden=finish.hidden=!deck;finish.disabled=!deck||visited.size!==deck.slides.length||questions.some(q=>!answers.has(q));computer.hidden=pick.hidden=!terminalNear||presenting;draftNote.hidden=!terminalNear||presenting||!retroApi();retro.hidden=!boardNear||presenting||!retroApi();hud.hidden=!(near&&(terminalNear||boardNear||deck));
   }
   function showDialog(title){
    reading=false;dialog.replaceChildren(make('h2',title));
    if(!dialog.open)dialog.showModal();
+  }
+  const boardCanvas=document.createElement('canvas');boardCanvas.width=900;boardCanvas.height=560;
+  const boardPen=boardCanvas.getContext('2d'),boardMap=new T.CanvasTexture(boardCanvas);boardMap.colorSpace=T.SRGBColorSpace;
+  if(retroBoard)retroBoard.material=new T.MeshBasicMaterial({map:boardMap});
+  const retroApi=()=>window.AvighnaWorkplace?.retrospective;
+  function drawRetro(){
+   if(!retroBoard)return;const c=boardPen;c.fillStyle='#faf9f4';c.fillRect(0,0,900,560);
+   c.fillStyle='#253e42';c.font='bold 29px system-ui';c.fillText('TEAM RETROSPECTIVE  /  AGILE',24,39);
+   c.fillStyle='#ccd2cc';c.fillRect(449,62,2,480);
+   for(const [i,column] of ['well','wrong'].entries()){
+     const x=i*450+20;c.fillStyle='#273e42';c.font='bold 26px system-ui';c.fillText(i?'What went wrong':'What went well',x,84);
+     const notes=(retroApi()?.list()||[]).filter(n=>n.column===column);
+     for(const [j,n] of notes.slice(-6).entries()){
+       const px=x+(j%2)*209,py=111+Math.floor(j/2)*141;c.fillStyle=i?'#ffc3ad':'#d8e9a0';c.fillRect(px,py,197,125);
+       c.fillStyle='#25352b';c.font='18px system-ui';let row=0;for(const line of n.note.match(/.{1,20}(?:\s|$)|.{1,20}/g)?.slice(0,5)||[])c.fillText(line.trim(),px+8,py+23+19*row++,181);
+       if(n.appreciated||n.action){c.font='bold 13px system-ui';c.fillText(n.appreciated?'Appreciated':'Action agreed',px+8,py+116);}
+     }
+   }boardMap.needsUpdate=true;
+  }
+  let carriedNote='';
+  function writeNote(){
+   if(!terminalNear)return;showDialog('Write an anonymous sticky note');
+   const input=make('textarea');input.rows=4;input.maxLength=220;input.value=carriedNote;input.setAttribute('aria-label','Write sticky note');
+   dialog.append(make('p','Write your thought at the conference laptop, then walk over to the board and stick it in the appropriate column.'),input,create('Take sticky note',()=>{if(!input.value.trim())return;carriedNote=input.value.trim();dialog.close();summary.textContent='Sticky note in hand · Walk to the retrospective board.';}),create('Cancel',()=>dialog.close()));
+  }
+  function openRetro(){
+   if(!boardNear||!retroApi())return;showDialog('Team retrospective · Anonymous sticky notes');
+   const api=retroApi();dialog.append(make('p','Celebrate what worked, raise problems without naming individuals, and agree on an improvement.'));
+   if(carriedNote){dialog.append(make('p','Your sticky note: '+carriedNote));for(const [column,label] of [['well','Stick under What went well'],['wrong','Stick under What went wrong']])dialog.append(create(label,()=>{if(api.add(column,carriedNote)){carriedNote='';drawRetro();openRetro();}}));}
+   for(const column of ['well','wrong']){
+     const section=make('section');section.append(make('h3',column==='well'?'What went well':'What went wrong'));
+     for(const n of api.list().filter(n=>n.column===column)){
+       const card=make('article');card.style.cssText='margin:6px 0;padding:8px;border-radius:5px;color:#25352b;background:'+(column==='well'?'#d8e9a0':'#ffc3ad');
+       card.append(make('p',n.note));
+       if(column==='well')card.append(create(n.appreciated?'Remove appreciation':'Appreciate',()=>{api.respond(n.id);drawRetro();openRetro();}));
+       else{const action=make('input');action.maxLength=220;action.value=n.action||'';action.placeholder='Agreed improvement action';action.setAttribute('aria-label','Improvement action');card.append(action,create('Save action',()=>{if(api.respond(n.id,action.value)){drawRetro();openRetro();}}));}
+       section.append(card);
+     }
+     const input=make('textarea');input.rows=2;input.maxLength=220;input.setAttribute('aria-label',column==='well'?'What went well':'What went wrong');
+     const status=make('p');status.setAttribute('role','status');section.append(input,create('Stick anonymous note',()=>{if(api.add(column,input.value)){drawRetro();openRetro();}else status.textContent='Write a note first, or check browser storage.';}),status);dialog.append(section);
+   }dialog.append(create('Close',()=>dialog.close()));
   }
   function openInbox(){
    if(!terminalNear)return;
@@ -114,7 +162,7 @@ window.AvighnaConferenceTV=(()=>{
    if(!saved.length)dialog.append(make('p','Nothing downloaded yet. Open the conference inbox, then download a PowerPoint attachment.'));
    for(const item of saved){
     const row=make('p');
-    row.append(create('Present '+item.title,()=>{deck=item;index=0;visited=new Set();dialog.close();startPresentation();draw();next.disabled?read.focus():next.focus();}));dialog.append(row);
+    row.append(create('Present '+item.title,()=>{deck=item;index=0;visited=new Set();questions=window.AvighnaWorkplace?.presentationQuestions(deck)||[];answers=new Map();dialog.close();startPresentation();syncQuestions();draw();pendingQuestion()?answer.focus():next.disabled?read.focus():next.focus();}));dialog.append(row);
    }
    dialog.append(create('Back to conference inbox',openInbox),create('Close',()=>dialog.close()));
   }
@@ -126,9 +174,8 @@ window.AvighnaConferenceTV=(()=>{
     const back=create('Previous',()=>go(-1)),forward=create('Next',()=>go(1));back.disabled=index===0;forward.disabled=index===deck.slides.length-1;
     dialog.append(back,forward,create('Close',()=>dialog.close()));
   }
-  function openQuestions(){showDialog('Team questions · Executive review');const q=make('p','Dev: Finance wants to know when we can publish the new figures. What should happen first?');const input=make('textarea');input.rows=3;input.maxLength=1000;input.setAttribute('aria-label','Answer to the team');const feedback=make('p');feedback.setAttribute('role','status');dialog.append(q,input,create('Answer Dev',()=>{feedback.textContent=/reconcil|verif|check|confirm/i.test(input.value)&&/source|extract|refresh|finance|control/i.test(input.value)?'Dev: Good checkpoint. Confirm the source before updating the report.':'Dev: What evidence do you need from Finance or the source owner?';}),feedback,create('Return to presentation',()=>dialog.close()));}
   function openReader(){if(!deck||!near)return;reading=true;renderReader();if(!dialog.open)dialog.showModal();}
-  function go(delta){if(!deck||!near)return;index=Math.max(0,Math.min(deck.slides.length-1,index+delta));draw();if(reading&&dialog.open)renderReader();}
+  function go(delta){if(!deck||!near||delta>0&&pendingQuestion())return;index=Math.max(0,Math.min(deck.slides.length-1,index+delta));syncQuestions();draw();if(reading&&dialog.open)renderReader();}
   dialog.addEventListener('close',()=>{reading=false;});
   window.addEventListener('keydown',e=>{
    if(!near||!deck||dialog.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable]'))return;
@@ -141,17 +188,19 @@ window.AvighnaConferenceTV=(()=>{
    const prev=start;start=null;if(!near||!prev||dialog.open||Math.hypot(e.clientX-prev[0],e.clientY-prev[1])>8)return;
    const bounds=canvas.getBoundingClientRect();
    pointer.set((e.clientX-bounds.x)/bounds.width*2-1,-(e.clientY-bounds.y)/bounds.height*2+1);ray.setFromCamera(pointer,camera);
-   if(terminal&&terminalNear&&ray.intersectObject(terminal,false).length)openInbox();
+   if(retroBoard&&boardNear&&ray.intersectObject(retroBoard,false).length)openRetro();
+   else if(terminal&&terminalNear&&ray.intersectObject(terminal,false).length)openInbox();
    else if(deck&&ray.intersectObject(screen,false).length)openReader();
   });
-  draw();
+  draw();drawRetro();document.addEventListener('avighna:workday-updated',drawRetro);
   return {screen,update(){
    if(presenting){if(!active()){stopPresentation();return;}pose();for(const actor of audience)actor.userData.update?.(.016);}
    const pos=camera.position;
    const here=active()&&pos.x>front+.26&&pos.z<roomMaxZ-.10;
    const atComputer=here&&terminal&&Math.hypot(pos.x-terminal.position.x,pos.z-terminal.position.z)<2.05;
-   if(near!==here||terminalNear!==!!atComputer){near=here;terminalNear=!!atComputer;
-    if((!here||!terminalNear&&!reading)&&dialog.open)dialog.close();draw();}
+   const atBoard=here&&retroBoard&&Math.hypot(pos.x-retroBoard.position.x,pos.z-retroBoard.position.z)<3.3;
+   if(near!==here||terminalNear!==!!atComputer||boardNear!==!!atBoard){near=here;terminalNear=!!atComputer;boardNear=!!atBoard;
+    if((!here||!terminalNear&&!boardNear&&!reading)&&dialog.open)dialog.close();draw();}
 
   },setGlare(value){const v=Math.max(0,Math.min(.52,Number(value)||0));if(Math.abs(v-glare)>.045){glare=v;draw();}}};
  }

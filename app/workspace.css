@@ -761,3 +761,6 @@ kbd { padding: 1px var(--s-1); border-radius: var(--radius-small); background: v
 .split-side .code-block { margin-top: 0; }
 .split-side .bars + h3 { margin-top: var(--s-5); }
 @media (max-width: 760px) { .split .brief-body { padding: var(--s-4); font-size: var(--fs-15); } }
+
+/* The reference library stays inside the workstation. */
+.reference-mode #landingOffice,.reference-mode #officeButton,.reference-mode .home-link[href*=workplace]{display:none!important}

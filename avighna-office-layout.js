@@ -230,8 +230,12 @@ window.AvighnaOfficeLayout = (() => {
       const actor=window.AvighnaOfficePeople?.createActor(T,{name:audienceNames[i],seated:true});
       if(actor){actor.position.set(confX+1.24,0,z);actor.rotation.y=Math.PI/2;actor.visible=false;actor.name='Conference audience: '+audienceNames[i];design.add(actor);audience.push(actor);}
     }
-    const presenter={position:[10.35,1.58,-3.52],target:[14.55,1.53,-4.72]};
-    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas,presenter,audience});
+    // A physical retrospective board alongside the display, avoiding the laptop and walkways.
+    box(2.60,1.65,.10,11.18,1.85,-7.59,frame);
+    const retroBoard=new T.Mesh(new T.PlaneGeometry(2.49,1.54),new T.MeshBasicMaterial({color:0xffffff}));
+    retroBoard.name='Agile retrospective whiteboard';retroBoard.position.set(11.18,1.85,-7.53);design.add(retroBoard);
+    const presenter={position:[10.28,1.58,-3.52],target:[15.65,1.25,-3.52],portrait:[10.02,1.60,-3.52]};
+    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas,presenter,audience,retroBoard});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // The glass beside the manager is independent of the artwork on the rear wall.
     const sideBlinds=[], sideTop=3.246, sideSill=.58, sideX=EAST-.37;

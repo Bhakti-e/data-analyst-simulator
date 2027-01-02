@@ -41,5 +41,24 @@
    if(/\b(block|risk|issue|missing|help|stuck)\b/.test(q))return prefix+(role.includes('manager')||role==='dev'?'Tell me what is confirmed, what is uncertain, who owns the blocker and when you will update.':'Show me what you tried, which source you used and the result or error. I can guide you without doing the assignment.');
    return prefix+'Tell me what you have tried so far. '+(ctx.incidentPending?'The new refresh also needs investigation.':'Keep your work traceable to the source and ask a specific question.');
  }
- root.AvighnaWorkplace={context,receipt,currentReceipt,advice};
+ function presentationQuestions(deck){
+   if(!context()?.conference||!deck?.slides?.length)return [];
+   return [
+    {slide:0,speaker:'Vikram',question:'How did you establish that the refund metric uses unique eligible orders?',hint:'Explain how you verified the eligible cohort and handled duplicates.',check:/unique|distinct|deduplic/i},
+    {slide:Math.max(1,Math.floor(deck.slides.length/2)),speaker:'Ananya',question:'Finance needs the new figures. What must happen before we publish them?',hint:'Explain the incomplete refresh, reconciliation and the next action.',check:/reconcil|verif|check|confirm/i}
+   ].filter(q=>q.slide<deck.slides.length);
+ }
+ function reviewAnswer(q,value){const answer=text(value).trim();if(answer.split(/\s+/).length<5)return {ok:false,feedback:'Please explain your reasoning in an actual sentence.'};
+   return {ok:true,feedback:q.check.test(answer)?q.speaker+': Thanks. Let’s continue.':q.speaker+': I noted your answer. Revisit this point: '+q.hint};
+ }
+ const retroKey=()=> 'avighna-retro:'+ (context()?.shiftId||'practice');
+ const retrospective={
+   list:()=>read(retroKey(),[]),
+   add(column,value){const note=text(value).trim();if(!['well','wrong'].includes(column)||!note||note.length>220)return false;
+     const notes=this.list();notes.push({id:root.crypto?.randomUUID?.()||Date.now()+':'+notes.length,column,note,appreciated:false,action:''});return this.save(notes);},
+   respond(id,value=''){const notes=this.list(),note=notes.find(n=>n.id===id);if(!note)return false;
+     if(note.column==='well')note.appreciated=!note.appreciated;else{const action=text(value).trim();if(!action||action.length>220)return false;note.action=action;}return this.save(notes);},
+   save(notes){try{root.localStorage.setItem(retroKey(),JSON.stringify(notes));return true;}catch{return false;}}
+ };
+ root.AvighnaWorkplace={context,receipt,currentReceipt,advice,presentationQuestions,reviewAnswer,retrospective};
 })(typeof window==='undefined'?globalThis:window);

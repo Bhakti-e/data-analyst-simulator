@@ -14,9 +14,10 @@ Third-party components retain their respective licenses and notices.
 
 ## What is where
 
-- `index.html` and `app/`: the training month, 20 days and a final project.
+- `index.html`: a single Start Your Job entry. The existing 20-day skills library remains available inside the simulated workstation browser.
 - `app/office.js`: opens the walkable 3D office from the landing page. It loads `office-engine.js` (Three.js and the walking controls) and the `avighna-*.js` room files only when someone walks in.
-- `classic.html` and the other files in the root: the old version with the 3D office and desktop. The training month also uses some of them, such as the SQL engine, the code editor and `career-cases.json`, so keep them.
+- `classic.html?workplace=1` and the root tools: the interactive workplace with its 3D office, virtual desktop, Mail, deadlines and conference room. The optional reference library shares the same tools.
+- `workplace-context.js` handles shift-scoped retrospective notes and local deterministic questions; `avighna-conference-tv.js` draws the laptop, audience interaction and board. No AI service or microphone integration is included. Role-aware AI can later consume the meeting questions and responses while reusing these UI controls.
 
 It is a static site with no build step. All links are relative, so it works from a subfolder such as GitHub Pages.
 
