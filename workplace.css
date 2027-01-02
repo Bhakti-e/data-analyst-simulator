@@ -53,7 +53,7 @@ body.workplace-mode #workplaceClock{background:#06303cdd;color:#f0f8f6}
  background:#06303c url("./app/home.webp") center center / cover no-repeat;
 }
 #workstationHome .desktop-apps button>span:not(.app-icon),#workstationHome .desktop-apps button>svg+span{
- background:#142c3ad9;border-radius:4px;padding:2px 4px;color:#fff;text-shadow:none;
+ background:transparent;border-radius:0;padding:2px 4px;color:#173844;text-shadow:0 1px 2px #ffffffa0;
 }
 #workstationHome .desktop-apps button:is(:hover,:focus-visible,[aria-pressed=true]){
  background:#ffffff48;border-color:#fff9;
