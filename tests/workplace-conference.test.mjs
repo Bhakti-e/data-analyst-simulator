@@ -32,7 +32,15 @@ test('a single job entry retains practice in the virtual browser',()=>{
 
 test('retrospective notes are anonymous and distinguish appreciation and improvement',()=>{
  const {retrospective:r}=setup();
- assert.equal(r.add('unknown','No'),false);assert.equal(r.add('well','We checked the source first.'),true);assert.equal(r.add('wrong','The refresh was incomplete.'),true);
- const [good,bad]=r.list();assert.equal('author' in good,false);assert.equal(r.respond(good.id),true);assert.equal(r.respond(bad.id,''),false);assert.equal(r.respond(bad.id,'Add a reconciliation alert before publication.'),true);
- const [updated,issue]=r.list();assert.equal(updated.appreciated,true);assert.match(issue.action,/reconciliation/);
+ assert.equal(r.stage('unknown','No'),false);assert.equal(r.stage('well','We checked the source first.'),true);assert.equal(r.stage('wrong','The refresh was incomplete.'),true);
+ assert.equal(r.list().length,0);assert.equal(r.pending(),2);assert.equal(r.publish(),true);assert.equal(r.pending(),0);
+ const good=r.list().find(n=>n.column==='well'),bad=r.list().find(n=>n.column==='wrong');assert.equal('author' in good,false);assert.equal(r.respond(good.id),true);assert.equal(r.respond(bad.id,''),false);assert.equal(r.respond(bad.id,'Add a reconciliation alert before publication.'),true);
+ const updated=r.list().find(n=>n.column==='well'),issue=r.list().find(n=>n.column==='wrong');assert.equal(updated.appreciated,true);assert.match(issue.action,/reconciliation/);
+});
+
+test('facilitator publishes the player and anonymous scripted group notes in one batch',()=>{
+ const {retrospective:r}=setup();assert.equal(r.stage('well','My note is not displayed before collection.'),true);
+ assert.equal(r.collectTeam(),true);assert.equal(r.pending(),4);assert.equal(r.list().length,0);
+ assert.equal(r.collectTeam(),true);assert.equal(r.pending(),4);assert.equal(r.publish(),true);
+ assert.equal(r.list().length,4);assert.ok(r.list().every(n=>!('author' in n)));
 });

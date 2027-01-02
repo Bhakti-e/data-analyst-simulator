@@ -1,7 +1,7 @@
 /* Fictional conference computer and presentation screen; no real email or file transfers. */
 window.AvighnaConferenceTV=(()=>{
  const make=(tag,text)=>Object.assign(document.createElement(tag),text===undefined?{}:{textContent:text});
- function mount(T,{screen,terminal,camera,active,front,roomMaxZ,canvas,presenter,audience=[],retroBoard}){
+ function mount(T,{screen,terminal,camera,active,front,roomMaxZ,canvas,presenter,audience=[],retroBoard,facilitator}){
   const source=document.createElement('canvas');source.width=960;source.height=540;
   const pen=source.getContext('2d'), texture=new T.CanvasTexture(source);texture.colorSpace=T.SRGBColorSpace;
   screen.material=new T.MeshBasicMaterial({map:texture});screen.name='Conference presentation TV';
@@ -103,16 +103,28 @@ window.AvighnaConferenceTV=(()=>{
      }
    }boardMap.needsUpdate=true;
   }
-  let carriedNote='';
+  const route=[[12.30,-3.52],[12.30,-6.45],[11.18,-6.92]];
+  let collection=null;
+  function startCollection(){if(collection||!retroApi()?.pending())return;retroApi().collectTeam();collection={started:performance.now(),published:false};if(facilitator){facilitator.visible=true;facilitator.position.set(route[0][0],0,route[0][1]);}}
+  function updateCollection(){
+   if(!collection||!active())return;const elapsed=(performance.now()-collection.started)/1000;
+   if(facilitator){const going=elapsed<3.2,progress=Math.min(1,going?elapsed/3.2:Math.max(0,(elapsed-4.1)/3.2));const scaled=(going?progress:1-progress)*(route.length-1),i=Math.min(route.length-2,Math.floor(scaled)),part=scaled-i;
+     const a=route[i],b=route[i+1];facilitator.position.set(a[0]+(b[0]-a[0])*part,0,a[1]+(b[1]-a[1])*part);
+     facilitator.rotation.y=Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))+(going?0:Math.PI);facilitator.userData.update?.(.016);}
+   if(elapsed>=3.2&&!collection.published){collection.published=retroApi()?.publish();drawRetro();if(dialog.open&&boardNear)openRetro();}
+   if(elapsed>=7.3){if(facilitator)facilitator.visible=false;collection=null;}
+  }
   function writeNote(){
    if(!terminalNear)return;showDialog('Write an anonymous sticky note');
-   const input=make('textarea');input.rows=4;input.maxLength=220;input.value=carriedNote;input.setAttribute('aria-label','Write sticky note');
-   dialog.append(make('p','Write your thought at the conference laptop, then walk over to the board and stick it in the appropriate column.'),input,create('Take sticky note',()=>{if(!input.value.trim())return;carriedNote=input.value.trim();dialog.close();summary.textContent='Sticky note in hand · Walk to the retrospective board.';}),create('Cancel',()=>dialog.close()));
+   const input=make('textarea');input.rows=4;input.maxLength=220;input.setAttribute('aria-label','Write sticky note');
+   const status=make('p');status.setAttribute('role','status');
+   dialog.append(make('p','The facilitator collects everyone’s notes and places them on the board without names. Choose the category for your note.'),input);
+   for(const [column,label] of [['well','Hand in · What went well'],['wrong','Hand in · What went wrong']])dialog.append(create(label,()=>{if(!retroApi()?.stage(column,input.value)){status.textContent='Write a note first, or check browser storage.';return;}dialog.close();startCollection();summary.textContent='The facilitator is collecting anonymous notes.';}));
+   dialog.append(status,create('Cancel',()=>dialog.close()));
   }
   function openRetro(){
    if(!boardNear||!retroApi())return;showDialog('Team retrospective · Anonymous sticky notes');
    const api=retroApi();dialog.append(make('p','Celebrate what worked, raise problems without naming individuals, and agree on an improvement.'));
-   if(carriedNote){dialog.append(make('p','Your sticky note: '+carriedNote));for(const [column,label] of [['well','Stick under What went well'],['wrong','Stick under What went wrong']])dialog.append(create(label,()=>{if(api.add(column,carriedNote)){carriedNote='';drawRetro();openRetro();}}));}
    for(const column of ['well','wrong']){
      const section=make('section');section.append(make('h3',column==='well'?'What went well':'What went wrong'));
      for(const n of api.list().filter(n=>n.column===column)){
@@ -122,8 +134,7 @@ window.AvighnaConferenceTV=(()=>{
        else{const action=make('input');action.maxLength=220;action.value=n.action||'';action.placeholder='Agreed improvement action';action.setAttribute('aria-label','Improvement action');card.append(action,create('Save action',()=>{if(api.respond(n.id,action.value)){drawRetro();openRetro();}}));}
        section.append(card);
      }
-     const input=make('textarea');input.rows=2;input.maxLength=220;input.setAttribute('aria-label',column==='well'?'What went well':'What went wrong');
-     const status=make('p');status.setAttribute('role','status');section.append(input,create('Stick anonymous note',()=>{if(api.add(column,input.value)){drawRetro();openRetro();}else status.textContent='Write a note first, or check browser storage.';}),status);dialog.append(section);
+     dialog.append(section);
    }dialog.append(create('Close',()=>dialog.close()));
   }
   function openInbox(){
@@ -194,6 +205,7 @@ window.AvighnaConferenceTV=(()=>{
   });
   draw();drawRetro();document.addEventListener('avighna:workday-updated',drawRetro);
   return {screen,update(){
+   if(near&&!presenting)startCollection();updateCollection();
    if(presenting){if(!active()){stopPresentation();return;}pose();for(const actor of audience)actor.userData.update?.(.016);}
    const pos=camera.position;
    const here=active()&&pos.x>front+.26&&pos.z<roomMaxZ-.10;

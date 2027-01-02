@@ -52,13 +52,25 @@
    return {ok:true,feedback:q.check.test(answer)?q.speaker+': Thanks. Let’s continue.':q.speaker+': I noted your answer. Revisit this point: '+q.hint};
  }
  const retroKey=()=> 'avighna-retro:'+ (context()?.shiftId||'practice');
+ const snapshot=()=>{const v=read(retroKey(),{published:[],pending:[]});return Array.isArray(v)?{published:v,pending:[]}:v;};
+ const saveRetro=value=>{try{root.localStorage.setItem(retroKey(),JSON.stringify(value));return true;}catch{return false;}};
  const retrospective={
-   list:()=>read(retroKey(),[]),
-   add(column,value){const note=text(value).trim();if(!['well','wrong'].includes(column)||!note||note.length>220)return false;
-     const notes=this.list();notes.push({id:root.crypto?.randomUUID?.()||Date.now()+':'+notes.length,column,note,appreciated:false,action:''});return this.save(notes);},
-   respond(id,value=''){const notes=this.list(),note=notes.find(n=>n.id===id);if(!note)return false;
-     if(note.column==='well')note.appreciated=!note.appreciated;else{const action=text(value).trim();if(!action||action.length>220)return false;note.action=action;}return this.save(notes);},
-   save(notes){try{root.localStorage.setItem(retroKey(),JSON.stringify(notes));return true;}catch{return false;}}
+   list:()=>snapshot().published,
+   pending:()=>snapshot().pending.length,
+   stage(column,value){const note=text(value).trim();if(!['well','wrong'].includes(column)||!note||note.length>220)return false;
+     const state=snapshot();state.pending.push({id:root.crypto?.randomUUID?.()||Date.now()+':'+(state.pending.length+state.published.length),column,note,appreciated:false,action:''});return saveRetro(state);},
+   collectTeam(){const state=snapshot();if(state.teamCollected)return true;
+     const examples=context()?.conference?
+       [['well','We reconciled the approved baseline before the review.'],['wrong','The incomplete refresh needs a data-quality alert.'],['well','The team kept Finance informed about the hold.']]:
+       [['well','The assignment has a clear owner and deadline.'],['wrong','We should clarify ambiguous KPI definitions early.'],['well','The team has a shared scope for the work.']];
+     for(const [column,note] of examples)state.pending.push({id:root.crypto?.randomUUID?.()||'team:'+state.pending.length,column,note,appreciated:false,action:''});
+     state.teamCollected=true;return saveRetro(state);},
+   publish(){const state=snapshot();if(!state.pending.length)return true;
+     // Shuffle the batch; published notes contain no player or colleague identity.
+     const batch=state.pending;for(let i=batch.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[batch[i],batch[j]]=[batch[j],batch[i]];}
+     state.published.push(...batch);state.pending=[];return saveRetro(state);},
+   respond(id,value=''){const state=snapshot(),note=state.published.find(n=>n.id===id);if(!note)return false;
+     if(note.column==='well')note.appreciated=!note.appreciated;else{const action=text(value).trim();if(!action||action.length>220)return false;note.action=action;}return saveRetro(state);}
  };
  root.AvighnaWorkplace={context,receipt,currentReceipt,advice,presentationQuestions,reviewAnswer,retrospective};
 })(typeof window==='undefined'?globalThis:window);

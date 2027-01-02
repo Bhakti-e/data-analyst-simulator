@@ -234,8 +234,10 @@ window.AvighnaOfficeLayout = (() => {
     box(2.60,1.65,.10,11.18,1.85,-7.59,frame);
     const retroBoard=new T.Mesh(new T.PlaneGeometry(2.49,1.54),new T.MeshBasicMaterial({color:0xffffff}));
     retroBoard.name='Agile retrospective whiteboard';retroBoard.position.set(11.18,1.85,-7.53);design.add(retroBoard);
+    const facilitator=window.AvighnaOfficePeople?.createActor(T,{name:'Ananya'});
+    if(facilitator){facilitator.name='Retrospective facilitator';facilitator.visible=false;design.add(facilitator);}
     const presenter={position:[10.28,1.58,-3.52],target:[15.65,1.25,-3.52],portrait:[10.02,1.60,-3.52]};
-    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas,presenter,audience,retroBoard});
+    const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas,presenter,audience,retroBoard,facilitator});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // The glass beside the manager is independent of the artwork on the rear wall.
     const sideBlinds=[], sideTop=3.246, sideSill=.58, sideX=EAST-.37;
