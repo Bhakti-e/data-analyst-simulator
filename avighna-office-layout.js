@@ -236,7 +236,7 @@ window.AvighnaOfficeLayout = (() => {
     retroBoard.name='Agile retrospective whiteboard';retroBoard.position.set(11.18,1.85,-7.53);design.add(retroBoard);
     const facilitator=window.AvighnaOfficePeople?.createActor(T,{name:'Ananya'});
     if(facilitator){facilitator.name='Retrospective facilitator';facilitator.visible=false;design.add(facilitator);}
-    const presenter={position:[10.28,1.58,-3.52],target:[15.65,1.25,-3.52],portrait:[10.02,1.60,-3.52]};
+    const presenter={position:[10.28,1.58,-3.52],target:[15.65,1.25,-4.65],portrait:[10.02,1.60,-3.52]};
     const tv=window.AvighnaConferenceTV?.mount(T,{screen:deckSlide,terminal,camera,active:onFloor,front:FRONT,roomMaxZ:MID,canvas,presenter,audience,retroBoard,facilitator});
     const daylight=window.AvighnaOfficeDaylight?.mount(T,{scene,design,camera,canvas,active:onFloor,east:EAST,mid:MID,front:FRONT,deckSlide:tv?null:deckSlide});
     // The glass beside the manager is independent of the artwork on the rear wall.
