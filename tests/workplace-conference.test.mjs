@@ -81,3 +81,11 @@ test('presentation questions use actual slide topics and receipt retains typed r
  const answers=JSON.parse(JSON.stringify(questions.map(q=>({speaker:q.speaker,question:q.question,answer:'Verify the unique order IDs and reconcile the refresh.'}))));
  assert.equal(api.receipt(deck,visited,answers).ok,true);assert.equal(api.currentReceipt().answers.length,2);
 });
+
+test('conference laptop exposes real room app entry points and mirrors presenting slides to both displays',()=>{
+ const source=fs.readFileSync(new URL('../avighna-conference-tv.js',import.meta.url),'utf8');
+ for(const label of ['Mail','File Explorer','PowerPoint','Notepad'])assert.ok(source.includes("['"+label+"',"));
+ assert.match(source,/Room Notepad text/);assert.match(source,/localStorage.setItem\(notesKey/);
+ assert.match(source,/terminalLive=new T.MeshBasicMaterial\(\{map:texture\}\)/);
+ assert.match(source,/screen.material=new T.MeshBasicMaterial\(\{map:texture\}\)/);
+});

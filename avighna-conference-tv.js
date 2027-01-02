@@ -5,12 +5,21 @@ window.AvighnaConferenceTV=(()=>{
   const source=document.createElement('canvas');source.width=960;source.height=540;
   const pen=source.getContext('2d'), texture=new T.CanvasTexture(source);texture.colorSpace=T.SRGBColorSpace;
   screen.material=new T.MeshBasicMaterial({map:texture});screen.name='Conference presentation TV';
-  const terminalIdle=terminal?.material, terminalLive=new T.MeshBasicMaterial({map:texture});
+  const laptopCanvas=document.createElement('canvas');laptopCanvas.width=640;laptopCanvas.height=360;
+  const laptopPen=laptopCanvas.getContext('2d'),laptopMap=new T.CanvasTexture(laptopCanvas);laptopMap.colorSpace=T.SRGBColorSpace;
+  const terminalIdle=new T.MeshBasicMaterial({map:laptopMap}), terminalLive=new T.MeshBasicMaterial({map:texture});
+  if(terminal)terminal.material=terminalIdle;
+  function paintLaptop(app='Desktop'){const c=laptopPen;c.fillStyle='#dbe8e8';c.fillRect(0,0,640,360);c.fillStyle='#15566a';c.fillRect(0,0,640,47);c.font='bold 21px system-ui';c.fillStyle='#fff';c.fillText('AVIGHNA OS · CONFERENCE',16,31);c.fillStyle='#173844';c.font='600 21px system-ui';c.fillText(app,18,84);
+   const icons=[['Mail','#397d8d','✉'],['Files','#d9a83e','▰'],['PowerPoint','#ce493d','P'],['Notepad','#278ca8','≡']];
+   for(const [i,[name,color,glyph]] of icons.entries()){const x=19+i*148;c.fillStyle=color;c.fillRect(x,114,76,76);c.fillStyle='#fff';c.font='bold 44px system-ui';c.fillText(glyph,x+14,167);c.fillStyle='#173844';c.font='600 17px system-ui';c.fillText(name,x,217);}
+   c.fillStyle='#15566a';c.fillRect(0,323,640,37);c.fillStyle='#fff';c.font='17px system-ui';c.fillText('Conference laptop • connected to room TV',18,347);laptopMap.needsUpdate=true;
+  }
+  paintLaptop();
   const hud=make('section');hud.className='av-conference-tv';hud.setAttribute('aria-label','Conference TV controls');
   hud.style.cssText='position:fixed;z-index:23;right:clamp(10px,2vw,26px);bottom:clamp(12px,3vh,28px);width:min(333px,calc(100vw - 20px));background:#153039f5;color:#eef6f2;border:1px solid #6f9c91;border-radius:10px;padding:10px;font:14px/1.35 system-ui;box-shadow:0 8px 25px #0006';
   const controls=make('div');controls.style.cssText='display:flex;align-items:center;gap:6px;flex-wrap:wrap';const summary=make('p');summary.style.cssText='margin:4px 0 8px;overflow-wrap:anywhere';summary.setAttribute('role','status');
   const create=(label,fn)=>{const b=make('button',label);b.type='button';b.onclick=fn;b.style.cssText='margin:0;padding:7px 9px;min-height:38px;background:#264852;color:#fff;border:1px solid #749488;border-radius:5px;font:600 13px system-ui';return b;};
-  const draftNote=create('Write sticky note',writeNote),retro=create('Retrospective board',openRetro),computer=create('Conference TV computer',openInbox),pick=create('Open PowerPoint',openPicker),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',stopPresentation);
+  const draftNote=create('Write sticky note',writeNote),retro=create('Retrospective board',openRetro),computer=create('Conference TV computer',openComputer),pick=create('Open PowerPoint',()=>openPowerPoint()),before=create('Previous',()=>go(-1)),next=create('Next',()=>go(1)),read=create('Read slide',openReader),stop=create('Stop presenting',stopPresentation);
   const finish=create('Finish presentation',()=>{if(pendingQuestion()||questions.some(q=>!answers.has(q)))return;const result=window.AvighnaWorkplace?.receipt(deck,visited,[...answers].map(([q,answer])=>({speaker:q.speaker,question:q.question,answer})));if(!result)return;summary.textContent=result.message;if(result.ok){finished=true;finish.disabled=true;savePresentation();}});
   const questionPanel=make('div');questionPanel.hidden=true;questionPanel.style.cssText='margin:8px 0 0;border-top:1px solid #749488;padding-top:7px';questionPanel.setAttribute('aria-label','Audience question');
   const questionText=make('p');questionText.style.cssText='margin:0 0 5px;font-weight:600';
@@ -18,7 +27,7 @@ window.AvighnaConferenceTV=(()=>{
   const response=make('p');response.setAttribute('role','status');response.style.cssText='margin:5px 0;font-size:12px';
   const submitAnswer=create('Reply to colleague',()=>{const q=pendingQuestion(),review=q&&window.AvighnaWorkplace?.reviewAnswer(q,answer.value);if(!review)return;if(review.ok){answers.set(q,answer.value.trim());answer.value='';syncQuestions();draw();(next.disabled?finish:next).focus();}response.textContent=review.feedback;});
   questionPanel.append(questionText,answer,submitAnswer);controls.append(computer,pick,draftNote,retro,before,next,read,finish,stop);hud.append(summary,controls,questionPanel,response);document.body.append(hud);hud.hidden=true;
-  const style=make('style');style.textContent='dialog.av-conference-computer{width:min(740px,calc(100vw - 24px))!important;background:#f5f7fa!important;color:#17333d!important;border:1px solid #8ea9b4!important} .av-conference-computer h2{margin:8px 0 12px;font:600 22px system-ui} .av-conference-computer .room-chrome{background:#15566a;color:white;border-radius:7px;padding:9px 12px;font:600 12px system-ui;letter-spacing:.04em} .av-conference-computer p{margin:9px 0} .av-conference-computer button{margin:4px 5px 4px 0!important} body.av-presenting #brief,body.av-presenting .office-brief,body.av-presenting #deskInteraction,body.av-presenting .office-move,body.av-presenting .av-shift-entry{display:none!important} body.av-presenting .av-conference-tv{left:auto!important;right:10px!important;bottom:10px!important;width:min(360px,calc(100vw - 20px))!important;padding:8px!important} body.av-presenting .av-conference-tv [role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px!important;font-size:13px} body.av-presenting .av-conference-tv textarea{min-height:68px!important;height:78px!important;max-height:110px!important;resize:vertical} body.av-presenting .av-conference-tv button{font-size:12px!important;padding:5px 7px!important;min-height:34px!important} @media(max-width:800px),(max-height:550px){body.av-presenting .av-conference-tv{bottom:6px!important;padding:6px!important;width:min(345px,calc(100vw - 20px))!important}}';document.head.append(style);
+  const style=make('style');style.textContent='dialog.av-conference-computer{width:min(740px,calc(100vw - 24px))!important;background:#f5f7fa!important;color:#17333d!important;border:1px solid #8ea9b4!important} .av-conference-computer h2{margin:8px 0 12px;font:600 22px system-ui} .av-conference-computer .room-chrome{background:#15566a;color:white;border-radius:7px;padding:9px 12px;font:600 12px system-ui;letter-spacing:.04em} .av-conference-computer p{margin:9px 0}  .av-conference-computer button{margin:4px 5px 4px 0!important} .av-room-apps{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #c8d4da;margin:12px 0;padding-bottom:10px} .av-room-apps .room-app-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:100px;min-height:68px;background:transparent!important;border:1px solid transparent!important;color:#173844!important;font:600 12px system-ui!important} .av-room-apps .room-app-icon:hover,.av-room-apps .room-app-icon[aria-current=true]{border-color:#97b8c0!important;background:#e3eff2!important} .av-room-apps .room-app-icon .app-icon,.av-room-apps .room-app-icon .desktop-art{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;display:grid!important;place-items:center} .av-room-apps .room-app-icon span:last-child{background:transparent!important;color:#173844!important} .av-conference-computer input,.av-conference-computer textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;background:#fff;color:#173844;border:1px solid #9cb2bd;border-radius:4px;padding:8px;margin:8px 0} .av-conference-computer textarea.room-notepad{min-height:180px;font:14px monospace} .av-room-file{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d7e1e5;padding:8px 0} .av-room-slide-preview{background:white;color:#173844;border:1px solid #b9c9cf;border-radius:5px;padding:24px;margin:14px 0;min-height:120px;white-space:pre-wrap} body.av-presenting #brief,body.av-presenting .office-brief,body.av-presenting #deskInteraction,body.av-presenting .office-move,body.av-presenting .av-shift-entry{display:none!important} body.av-presenting .av-conference-tv{left:auto!important;right:10px!important;bottom:10px!important;width:min(360px,calc(100vw - 20px))!important;padding:8px!important} body.av-presenting .av-conference-tv [role=status]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 6px!important;font-size:13px} body.av-presenting .av-conference-tv textarea{min-height:68px!important;height:78px!important;max-height:110px!important;resize:vertical} body.av-presenting .av-conference-tv button{font-size:12px!important;padding:5px 7px!important;min-height:34px!important} @media(max-width:800px),(max-height:550px){body.av-presenting .av-conference-tv{bottom:6px!important;padding:6px!important;width:min(345px,calc(100vw - 20px))!important}}';document.head.append(style);
   const dialog=make('dialog');dialog.setAttribute('aria-label','Conference presentation');
   dialog.style.cssText='width:min(510px,calc(100vw - 20px));max-height:80dvh;overflow:auto;background:#13272a;color:#e6f5ef;border:1px solid #6f9c91;border-radius:14px;padding:16px;font:15px/1.5 system-ui';
   document.body.append(dialog);
@@ -90,8 +99,13 @@ window.AvighnaConferenceTV=(()=>{
    before.disabled=!deck||index===0;next.disabled=!deck||index===deck.slides.length-1||!!pendingQuestion();read.disabled=!deck;
    before.hidden=next.hidden=read.hidden=stop.hidden=finish.hidden=!deck;finish.disabled=finished||!deck||visited.size!==deck.slides.length||questions.some(q=>!answers.has(q));computer.hidden=pick.hidden=!terminalNear||presenting;draftNote.hidden=!terminalNear||presenting||!retroApi();retro.hidden=!boardNear||presenting||!retroApi();hud.hidden=!(near&&(terminalNear||boardNear||deck));savePresentation();
   }
-  function showDialog(title,computer=false){
-   reading=false;dialog.classList.toggle('av-conference-computer',computer);dialog.replaceChildren();if(computer){const chrome=make('div','AVIGHNA OS · CONFERENCE LAPTOP');chrome.className='room-chrome';dialog.append(chrome);}dialog.append(make('h2',title));
+  function showDialog(title,computer=false,app=''){
+   reading=false;dialog.classList.toggle('av-conference-computer',computer);dialog.replaceChildren();
+   if(computer){const chrome=make('div','AVIGHNA OS · CONFERENCE LAPTOP');chrome.className='room-chrome';dialog.append(chrome);const nav=make('nav');nav.className='av-room-apps';nav.setAttribute('aria-label','Conference laptop apps');
+    const apps=[['Mail','mail','mail','✉',openInbox],['File Explorer','files','files','▰',openPicker],['PowerPoint','slides','powerpoint','P',()=>openPowerPoint()],['Notepad','notepad','notepad','≡',()=>openNotepad()]];
+    for(const [name,da,dev,fallback,open] of apps){const b=create('',open);b.className='room-app-icon';b.setAttribute('aria-label',name);b.setAttribute('aria-current',String(app===name));const original=document.querySelector('[data-launch="'+da+'"] .app-icon,[data-app="'+dev+'"] .desktop-art');const icon=original?original.cloneNode(true):make('span',fallback);icon.removeAttribute('id');icon.setAttribute('aria-hidden','true');icon.style.cssText+=';width:36px;height:36px;display:grid;place-items:center;font-size:28px;';b.append(icon,make('span',name));nav.append(b);}
+    dialog.append(nav);paintLaptop(app||'Desktop');
+   }dialog.append(make('h2',title));
    if(!dialog.open)dialog.showModal();
   }
   const boardCanvas=document.createElement('canvas');boardCanvas.width=900;boardCanvas.height=560;
@@ -146,9 +160,10 @@ window.AvighnaConferenceTV=(()=>{
      dialog.append(section);
    }dialog.append(create('Close',()=>dialog.close()));
   }
+  function openComputer(){if(!terminalNear)return;showDialog('Conference laptop',true);dialog.append(make('p','Select Mail, File Explorer, PowerPoint or Notepad.'),create('Close',()=>dialog.close()));}
   function openInbox(){
    if(!terminalNear)return;
-   showDialog('Mail · Conference inbox',true);
+   showDialog('Mail · Conference inbox',true,'Mail');
    dialog.append(make('p','This is the simulated conference computer inbox (conf@avighna.com). Send your saved PowerPoint here from Mail at your desk.'));
    const messages=window.AvighnaConferenceDeck?.inbox()||[];
    if(!messages.length)dialog.append(make('p','No messages addressed to the conference computer yet.'));
@@ -159,7 +174,7 @@ window.AvighnaConferenceTV=(()=>{
   }
   function openMessage(item){
    if(!terminalNear)return;
-   showDialog(item.subject,true);
+   showDialog(item.subject,true,'Mail');
    dialog.append(make('p','From: '+item.sender),make('p','To: Conference room <conf@avighna.com>'));
    const message=make('p',item.body);message.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';dialog.append(message);
    const status=make('p');status.setAttribute('role','status');
@@ -175,16 +190,30 @@ window.AvighnaConferenceTV=(()=>{
    openFiles.disabled=!(window.AvighnaConferenceDeck?.downloaded()?.length);
    dialog.append(status,openFiles,create('Back to conference inbox',openInbox),create('Close',()=>dialog.close()));
   }
+  const notesKey='avighna-room-notepad-v1';
+  function roomNotes(){try{const notes=JSON.parse(localStorage.getItem(notesKey)||'[]');return Array.isArray(notes)?notes:[];}catch{return [];}}
+  function openNotepad(note=null){
+   if(!terminalNear)return;showDialog('Notepad',true,'Notepad');
+   const name=make('input');name.placeholder='File name';name.value=note?.name||'Meeting notes.txt';name.maxLength=80;name.setAttribute('aria-label','Room note file name');
+   const body=make('textarea');body.className='room-notepad';body.value=note?.body||'';body.maxLength=12000;body.placeholder='Type your meeting notes here…';body.setAttribute('aria-label','Room Notepad text');
+   const status=make('p');status.setAttribute('role','status');
+   dialog.append(name,body,create('Save note',()=>{const title=name.value.trim().replace(/\.txt$/i,'')+'.txt';if(!name.value.trim()){status.textContent='Enter a file name.';return;}const notes=roomNotes().filter(n=>n.name!==title);notes.push({name:title,body:body.value});try{localStorage.setItem(notesKey,JSON.stringify(notes.slice(-40)));status.textContent='Saved '+title+' in room Downloads.';}catch{status.textContent='Unable to save. Check browser storage.';}}),status,create('Close',()=>dialog.close()));
+  }
   function openPicker(){
-   if(!terminalNear)return;
-   showDialog('File Explorer · Room Downloads',true);
-   const saved=window.AvighnaConferenceDeck?.downloaded()||[];
-   if(!saved.length)dialog.append(make('p','Nothing downloaded yet. Open the conference inbox, then download a PowerPoint attachment.'));
-   for(const item of saved){
-    const row=make('p');
-    row.append(create('Present '+item.title,()=>present(item)));dialog.append(row);
-   }
+   if(!terminalNear)return;showDialog('File Explorer · Room Downloads',true,'File Explorer');
+   const saved=window.AvighnaConferenceDeck?.downloaded()||[],notes=roomNotes();
+   if(!saved.length&&!notes.length)dialog.append(make('p','Nothing downloaded yet. Open Mail and download the attachment.'));
+   for(const item of saved){const row=make('div');row.className='av-room-file';row.append(make('strong',item.title+'.pptx'),create('Open '+item.title+'.pptx',()=>openPowerPoint(item)));dialog.append(row);}
+   for(const note of notes){const row=make('div');row.className='av-room-file';row.append(make('strong',note.name),create('Open '+note.name,()=>openNotepad(note)));dialog.append(row);}
    dialog.append(create('Back to conference inbox',openInbox),create('Close',()=>dialog.close()));
+  }
+  function openPowerPoint(item=null){
+   if(!terminalNear)return;showDialog('PowerPoint',true,'PowerPoint');
+   if(!item){const files=window.AvighnaConferenceDeck?.downloaded()||[];if(!files.length)dialog.append(make('p','No presentations in room Downloads. Download the email attachment first.'));for(const file of files)dialog.append(create('Open '+file.title+'.pptx',()=>openPowerPoint(file)));dialog.append(create('Close',()=>dialog.close()));return;}
+   let slideIndex=0;const preview=make('div');preview.className='av-room-slide-preview';const caption=make('p');
+   const back=create('Previous',()=>{slideIndex=Math.max(0,slideIndex-1);displaySlide();}),forward=create('Next',()=>{slideIndex=Math.min(item.slides.length-1,slideIndex+1);displaySlide();});
+   function displaySlide(){const slide=item.slides[slideIndex];preview.replaceChildren(make('h3',slide.title||'Untitled slide'),make('p',[slide.evidence,slide.notes,slide.action,...(slide.shapes||[]).map(o=>o.label)].filter(Boolean).join('\n\n')));caption.textContent='Slide '+(slideIndex+1)+' of '+item.slides.length;back.disabled=slideIndex===0;forward.disabled=slideIndex===item.slides.length-1;}
+   dialog.append(make('h3',item.title+'.pptx'),preview,caption,back,forward,create('Present '+item.title,()=>present(item)),create('Close',()=>dialog.close()));displaySlide();
   }
   function renderReader(){
     dialog.replaceChildren(make('h2',deck.slides[index].title||'Untitled slide'));
@@ -209,7 +238,7 @@ window.AvighnaConferenceTV=(()=>{
    const bounds=canvas.getBoundingClientRect();
    pointer.set((e.clientX-bounds.x)/bounds.width*2-1,-(e.clientY-bounds.y)/bounds.height*2+1);ray.setFromCamera(pointer,camera);
    if(retroBoard&&boardNear&&ray.intersectObject(retroBoard,false).length)openRetro();
-   else if(terminal&&terminalNear&&ray.intersectObject(terminal,false).length)openInbox();
+   else if(terminal&&terminalNear&&ray.intersectObject(terminal,false).length)openComputer();
    else if(deck&&ray.intersectObject(screen,false).length)openReader();
   });
   draw();drawRetro();document.addEventListener('avighna:workday-updated',drawRetro);
