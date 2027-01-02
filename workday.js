@@ -425,7 +425,20 @@ function tick(){
 const entry=button('Start / resume workday',openPanel,'av-shift-entry');entry.id='workdayEntry';
 const anchor=analyst?$('open'):$('devDesk');if(anchor)anchor.before(entry);
 const dashboardEntry=button('Open workday assignments',openPanel,'av-shift-entry');
-if(analyst)$('app-dashboard')?.prepend(dashboardEntry);else $('sprint-board')?.before(dashboardEntry);
+if(analyst&&workplaceMode){
+ const launcher=document.querySelector('[data-launch="dashboard"]');if(launcher){launcher.querySelector('span:last-child').textContent='Jira';launcher.title='Issued analytics work items and status';}
+ const board=make('section',undefined,'av-analytics-tickets');$('app-dashboard')?.prepend(board);
+ function renderTickets(){
+  board.replaceChildren(make('h2','Meridian · Analytics work items'),make('p','Assigned to you. Only work received through Mail appears here.'));
+  for(const column of ['To do','In progress','Done']){
+   const section=make('section',undefined,'av-ticket-column');section.append(make('h3',column));
+   const visible=tasks.filter(t=>available(t)||done(t)).filter(t=>(done(t)?'Done':t.steps.some((_,i)=>record(t,i).passed)?'In progress':'To do')===column);
+   for(const t of visible)section.append(button(t.id+' · '+t.title+' · Due '+clock(deadline(t)),()=>window.AvighnaWorkday.open(t.id),'av-shift-secondary'));
+   if(!visible.length)section.append(make('small','No items'));board.append(section);
+  }
+ }
+ document.addEventListener('avighna:workday-updated',renderTickets);setTimeout(renderTickets,0);
+}else if(analyst)$('app-dashboard')?.prepend(dashboardEntry);else $('sprint-board')?.before(dashboardEntry);
 if(analyst)window.AvighnaWorkday={
  context(){const task=tasks.find(t=>t.id===state.selected)||tasks[0];return {started:state.started,shiftId:state.shiftId,clock:clock(virtual()),conference:state.started&&available(tasks[5]),incidentPending:!!state.events.incident&&!done(tasks[4]),task:{id:task.id,title:task.title,filename:task.filename,sender:task.owner,deadline:clock(deadline(task))}};},
  mail(){if(!state.started)return [];const messages=tasks.filter(t=>available(t)||done(t)).map(t=>({id:'shift:'+state.shiftId+':'+t.id,taskId:t.id,sender:t.owner,subject:t.id+' · '+t.title,body:t.brief+'\n\nDue: '+clock(deadline(t))+(t.id==='DA-106'?'\nPrepare a saved presentation and send it to conf@avighna.com. Present it in the conference room.':''),attachments:t.source?[{kind:'csv',name:t.filename,body:t.source}]:[]}));if(state.events.manager)messages.push({id:'shift:'+state.shiftId+':manager',taskId:'manager',sender:'Ananya · Analytics lead',subject:'Urgent executive update',body:'Finance needs an update now. A full dashboard is not ready. What can you responsibly communicate?\n\nDue: '+clock(state.events.manager.due),attachments:[]});return messages;},
